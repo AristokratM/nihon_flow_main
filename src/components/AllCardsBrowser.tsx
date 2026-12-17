@@ -184,8 +184,16 @@ export const AllCardsBrowser: React.FC<AllCardsBrowserProps> = ({
             <tbody className="divide-y divide-stone-200/70 dark:divide-stone-800/70">
               {filteredCards.map((card) => {
                 const masteryInfo = getMasteryLabel(card.mastery);
-                const displayMeaning = card.meaningUk || card.meaning;
-                const secondaryMeaning = card.meaningUk && card.meaning ? card.meaning : null;
+                const displayMeaning =
+                  lang === 'uk' ? (card.meaningUk || card.meaning) : card.meaning;
+                const secondaryMeaning =
+                  lang === 'uk'
+                    ? card.meaningUk && card.meaning && card.meaningUk !== card.meaning
+                      ? `EN: ${card.meaning}`
+                      : null
+                    : card.meaningUk && card.meaningUk !== card.meaning
+                      ? `UK: ${card.meaningUk}`
+                      : null;
                 const displayPos = lang === 'uk' && card.partOfSpeechUk ? card.partOfSpeechUk : card.partOfSpeech;
 
                 return (
@@ -217,14 +225,14 @@ export const AllCardsBrowser: React.FC<AllCardsBrowserProps> = ({
                       </div>
                     </td>
 
-                    {/* Meaning (Ukrainian primary + English secondary) */}
+                    {/* Meaning (Primary + Secondary) */}
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-stone-900 dark:text-stone-100 capitalize">
                         {displayMeaning}
                       </div>
                       {secondaryMeaning && (
                         <div className="text-[11px] text-stone-400">
-                          EN: {secondaryMeaning}
+                          {secondaryMeaning}
                         </div>
                       )}
                       <div className="text-[11px] text-stone-500">

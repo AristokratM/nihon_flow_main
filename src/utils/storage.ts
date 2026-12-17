@@ -73,7 +73,23 @@ export function loadCards(): Flashcard[] {
     const raw = localStorage.getItem(STORAGE_KEYS.CARDS);
     if (!raw) return INITIAL_CARDS;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_CARDS;
+    if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_CARDS;
+
+    const standardById = new Map(INITIAL_CARDS.map((c) => [c.id, c]));
+    return parsed.map((cached: Flashcard) => {
+      const standard = standardById.get(cached.id);
+      if (!standard) return cached;
+      // Refresh static text & Ukrainian localization from INITIAL_CARDS while preserving all user progress/SRS fields
+      return {
+        ...standard,
+        mastery: cached.mastery ?? 0,
+        reviewsCount: cached.reviewsCount ?? 0,
+        lastReviewed: cached.lastReviewed,
+        nextReviewAt: cached.nextReviewAt,
+        intervalDays: cached.intervalDays,
+        easeFactor: cached.easeFactor,
+      };
+    });
   } catch (e) {
     console.error('Error loading cards from storage:', e);
     return INITIAL_CARDS;
@@ -93,7 +109,13 @@ export function loadDecks(): Deck[] {
     const raw = localStorage.getItem(STORAGE_KEYS.DECKS);
     if (!raw) return INITIAL_DECKS;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : INITIAL_DECKS;
+    if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_DECKS;
+
+    const standardById = new Map(INITIAL_DECKS.map((d) => [d.id, d]));
+    return parsed.map((cached: Deck) => {
+      const standard = standardById.get(cached.id);
+      return standard ? { ...cached, ...standard } : cached;
+    });
   } catch (e) {
     console.error('Error loading decks from storage:', e);
     return INITIAL_DECKS;
