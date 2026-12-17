@@ -20,6 +20,12 @@ import {
 import { AppLanguage, Deck } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
 import { useTranslation } from '../utils/i18n';
+import {
+  WritingSystemsIllustration,
+  GrammarBlueprintIllustration,
+  CafeSceneIllustration,
+  GreetingSceneIllustration,
+} from './ManualIllustrations';
 
 interface LearningManualProps {
   lang: AppLanguage;
@@ -135,7 +141,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
   ];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8 animate-in fade-in duration-200">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12 space-y-10 animate-in fade-in duration-200">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-rose-50 via-amber-50/30 to-stone-50 dark:from-rose-950/30 dark:via-stone-900 dark:to-stone-900 border border-rose-200/80 dark:border-rose-900/40 rounded-3xl p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -157,7 +163,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
           <div className="flex flex-col sm:flex-row gap-2.5 shrink-0 w-full md:w-auto">
             <button
               onClick={() => onOpenDeckStudy('deck-zero-survival')}
-              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs flex items-center justify-center gap-2"
+              className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{lang === 'uk' ? 'Вчити базову колоду фраз' : 'Study Survival Deck'}</span>
@@ -169,7 +175,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
       {/* Main Two-Zone Layout: Chapter Navigation + Content Body */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Sidebar: Chapters Index */}
-        <div className="lg:col-span-4 space-y-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 shadow-xs sticky top-20">
+        <div className="lg:col-span-4 space-y-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 shadow-xs lg:sticky lg:top-24">
           <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800 text-xs font-semibold text-stone-500">
             <span>{lang === 'uk' ? 'Зміст курсу' : 'Manual Chapters'}</span>
             <span>6 {lang === 'uk' ? 'розділів' : 'modules'}</span>
@@ -231,19 +237,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
               </p>
 
               {/* Educational Illustration */}
-              <div className="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-xs">
-                <img
-                  src="/src/assets/images/manual_writing_systems_1794440083072.jpg"
-                  alt="Traditional Japanese calligraphy brush, sumi ink, and characters"
-                  className="w-full h-auto max-h-[380px] object-cover"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="p-3 bg-stone-50 dark:bg-stone-950/60 text-[11px] text-stone-500 text-center border-t border-stone-200 dark:border-stone-800">
-                  {lang === 'uk' 
-                    ? 'Ілюстрація: Традиційні інструменти каліграфії (фуде, сумі, сузурі) та знаки Хірагани і Кандзі'
-                    : 'Illustration: Traditional calligraphy tools (fude brush, sumi ink) and sample script forms'}
-                </div>
-              </div>
+              <WritingSystemsIllustration lang={lang} />
 
               {/* 3 Writing Scripts Breakdown */}
               <div className="space-y-3">
@@ -511,20 +505,8 @@ export const LearningManual: React.FC<LearningManualProps> = ({
                   : 'In English we say "I [verb] eat [object] an apple" (SVO). In Japanese, the verb ALWAYS comes at the very end: "I apple eat" (SOV). Tiny postposition particles glue the sentence together.'}
               </p>
 
-              {/* Architectural Grammar Blueprint Image */}
-              <div className="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-xs">
-                <img
-                  src="/src/assets/images/manual_grammar_blocks_1794440086627.jpg"
-                  alt="Japanese sentence structure SOV word order diagram with house blocks"
-                  className="w-full h-auto max-h-[360px] object-cover"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="p-3 bg-stone-50 dark:bg-stone-950/60 text-[11px] text-stone-500 text-center border-t border-stone-200 dark:border-stone-800">
-                  {lang === 'uk'
-                    ? 'Схема: 1. Підмет (わたしは) → 2. Об\'єкт (りんごを) → 3. Дієслово завжди в кінці (たべます)'
-                    : 'Blueprint: 1. Subject (watashi wa) → 2. Object (ringo o) → 3. Verb strictly at the end (tabemasu)'}
-                </div>
-              </div>
+              {/* Architectural Grammar Blueprint */}
+              <GrammarBlueprintIllustration lang={lang} />
 
               {/* The 4 Magic Particles */}
               <div className="space-y-3">
@@ -698,20 +680,8 @@ export const LearningManual: React.FC<LearningManualProps> = ({
                   : 'Here are three vital conversational scenarios you will face in Japan: ordering at a cafe, greeting and introducing yourself, and asking for prices.'}
               </p>
 
-              {/* Scenario A: Kyoto Matcha Cafe Image */}
-              <div className="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-xs">
-                <img
-                  src="/src/assets/images/manual_cafe_dialogue_1794440083896.jpg"
-                  alt="Cozy Japanese matcha cafe in Kyoto with counter and menu board"
-                  className="w-full h-auto max-h-[360px] object-cover"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="p-3 bg-stone-50 dark:bg-stone-950/60 text-[11px] text-stone-500 text-center border-t border-stone-200 dark:border-stone-800">
-                  {lang === 'uk'
-                    ? 'Сценарій 1: Замовлення матча-лате та десерту ваґаші в затишній кіотській кав\'ярні'
-                    : 'Scenario 1: Ordering matcha and traditional wagashi sweets at a cozy Kyoto counter'}
-                </div>
-              </div>
+              {/* Scenario A: Kyoto Matcha Cafe Illustration */}
+              <CafeSceneIllustration lang={lang} />
 
               {/* Dialogue 1: Ordering at a Cafe */}
               <div className="space-y-3">
@@ -784,19 +754,9 @@ export const LearningManual: React.FC<LearningManualProps> = ({
                 </div>
               </div>
 
-              {/* Scenario B: Greeting & Bowing Image */}
-              <div className="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-xs pt-4">
-                <img
-                  src="/src/assets/images/manual_cultural_greeting_1794440083780.jpg"
-                  alt="Two people bowing in Japanese garden under sakura"
-                  className="w-full h-auto max-h-[360px] object-cover"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="p-3 bg-stone-50 dark:bg-stone-950/60 text-[11px] text-stone-500 text-center border-t border-stone-200 dark:border-stone-800">
-                  {lang === 'uk'
-                    ? 'Сценарій 2: Ввічливий уклін (Оджіґі) під час першого знайомства в Японії'
-                    : 'Scenario 2: The cultural etiquette of polite bowing (Ojigi) during self-introductions'}
-                </div>
+              {/* Scenario B: Greeting & Bowing Illustration */}
+              <div className="pt-2">
+                <GreetingSceneIllustration lang={lang} />
               </div>
 
               {/* Dialogue 2: Self Introduction */}

@@ -123,6 +123,11 @@ export default function App() {
     setDarkMode(prev => !prev);
   }, []);
 
+  // Ensure switching tabs or opening a study session always starts cleanly at the top below the sticky header
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [currentTab, activeStudyDeck]);
+
   // Initialize Supabase Auth Session & Listener
   useEffect(() => {
     if (!supabase) {
