@@ -1,4 +1,13 @@
-import { AppLanguage, Deck, Flashcard, KanjiItem, UserStats } from '../types';
+import {
+  AppLanguage,
+  CharacterStudyMap,
+  Deck,
+  Flashcard,
+  KanjiItem,
+  MasteryLevel,
+  UserStats,
+  WritingProgressMap,
+} from '../types';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_KANJI, INITIAL_USER_STATS } from '../data/initialData';
 
 const STORAGE_KEYS = {
@@ -9,6 +18,8 @@ const STORAGE_KEYS = {
   THEME: 'komorebi_theme_v3',
   LANG: 'komorebi_lang_v3',
   BOOKMARKED_KANJI: 'komorebi_bookmarked_kanji_v3',
+  WRITING_PROGRESS: 'komorebi_writing_progress_v1',
+  CHARACTER_STUDY: 'komorebi_character_study_v1',
 };
 
 export function loadLanguage(): AppLanguage {
@@ -126,6 +137,84 @@ export function saveUserStats(stats: UserStats): void {
   }
 }
 
+export function loadWritingProgress(): WritingProgressMap {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.WRITING_PROGRESS);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const clean: WritingProgressMap = {};
+    for (const [cardId, entry] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const e = entry as Record<string, unknown>;
+      const wm = e.writingMastery;
+      const writingMastery: MasteryLevel = wm === 0 || wm === 1 || wm === 2 || wm === 3 ? wm : 0;
+      const writingReviewsCount =
+        typeof e.writingReviewsCount === 'number' && Number.isFinite(e.writingReviewsCount) && e.writingReviewsCount >= 0
+          ? Math.floor(e.writingReviewsCount)
+          : 0;
+      if (writingMastery > 0 || writingReviewsCount > 0) {
+        clean[cardId] = {
+          writingMastery,
+          writingReviewsCount,
+          updatedAt: typeof e.updatedAt === 'string' ? e.updatedAt : undefined,
+        };
+      }
+    }
+    return clean;
+  } catch (e) {
+    console.error('Error loading writing progress from storage:', e);
+    return {};
+  }
+}
+
+export function saveWritingProgress(progress: WritingProgressMap): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.WRITING_PROGRESS, JSON.stringify(progress));
+  } catch (e) {
+    console.error('Error saving writing progress to storage:', e);
+  }
+}
+
+export function loadCharacterStudyProgress(): CharacterStudyMap {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.CHARACTER_STUDY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const clean: CharacterStudyMap = {};
+    for (const [cardId, entry] of Object.entries(parsed as Record<string, unknown>)) {
+      if (!entry || typeof entry !== 'object') continue;
+      const e = entry as Record<string, unknown>;
+      const m = e.mastery;
+      const mastery: MasteryLevel = m === 0 || m === 1 || m === 2 || m === 3 ? m : 0;
+      const reviewsCount =
+        typeof e.reviewsCount === 'number' && Number.isFinite(e.reviewsCount) && e.reviewsCount >= 0
+          ? Math.floor(e.reviewsCount)
+          : 0;
+      if (mastery > 0 || reviewsCount > 0) {
+        clean[cardId] = {
+          mastery,
+          reviewsCount,
+          updatedAt: typeof e.updatedAt === 'string' ? e.updatedAt : undefined,
+        };
+      }
+    }
+    return clean;
+  } catch (e) {
+    console.error('Error loading character study progress from storage:', e);
+    return {};
+  }
+}
+
+export function saveCharacterStudyProgress(progress: CharacterStudyMap): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.CHARACTER_STUDY, JSON.stringify(progress));
+  } catch (e) {
+    console.error('Error saving character study progress to storage:', e);
+  }
+}
+
 export function clearLocalProgress(): void {
   try {
     localStorage.removeItem(STORAGE_KEYS.CARDS);
@@ -133,6 +222,8 @@ export function clearLocalProgress(): void {
     localStorage.removeItem(STORAGE_KEYS.KANJI);
     localStorage.removeItem(STORAGE_KEYS.STATS);
     localStorage.removeItem(STORAGE_KEYS.BOOKMARKED_KANJI);
+    localStorage.removeItem(STORAGE_KEYS.WRITING_PROGRESS);
+    localStorage.removeItem(STORAGE_KEYS.CHARACTER_STUDY);
   } catch (e) {
     console.error('Error clearing local progress:', e);
   }

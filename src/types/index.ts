@@ -26,9 +26,27 @@ export interface Flashcard {
   notesUk?: string;
   mastery: MasteryLevel;
   reviewsCount: number;
+  writingMastery?: MasteryLevel;
+  writingReviewsCount?: number;
   lastReviewed?: string; // ISO date
   nextReviewDate?: string;
 }
+
+export interface WritingProgressEntry {
+  writingMastery: MasteryLevel;
+  writingReviewsCount: number;
+  updatedAt?: string;
+}
+
+export type WritingProgressMap = Record<string, WritingProgressEntry>;
+
+export interface CharacterStudyEntry {
+  mastery: MasteryLevel;
+  reviewsCount: number;
+  updatedAt?: string;
+}
+
+export type CharacterStudyMap = Record<string, CharacterStudyEntry>;
 
 export interface Deck {
   id: string;

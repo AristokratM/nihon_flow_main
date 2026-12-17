@@ -1,9 +1,46 @@
 import { supabase } from '../lib/supabase';
-import { AppLanguage, Deck, Flashcard, JLPTLevel, MasteryLevel, UserStats } from '../types';
+import {
+  AppLanguage,
+  CharacterStudyMap,
+  Deck,
+  Flashcard,
+  JLPTLevel,
+  MasteryLevel,
+  UserStats,
+  WritingProgressMap,
+} from '../types';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_USER_STATS } from '../data/initialData';
 
 export const STANDARD_DECK_IDS = new Set<string>(INITIAL_DECKS.map((d) => d.id));
 export const STANDARD_CARD_IDS = new Set<string>(INITIAL_CARDS.map((c) => c.id));
+
+const STANDARD_CHAR_TO_CARD_ID = new Map<string, string>();
+for (const card of INITIAL_CARDS) {
+  if (card.japanese.length === 1 && !STANDARD_CHAR_TO_CARD_ID.has(card.japanese)) {
+    STANDARD_CHAR_TO_CARD_ID.set(card.japanese, card.id);
+  }
+}
+
+export function getKanjiCardId(character: string): string {
+  return STANDARD_CHAR_TO_CARD_ID.get(character) ?? `kanji-${character}`;
+}
+
+export function getKanaCardId(kana: string): string {
+  return STANDARD_CHAR_TO_CARD_ID.get(kana) ?? `kana-${kana}`;
+}
+
+export function masteryToPercent(level?: MasteryLevel): number {
+  switch (level) {
+    case 1:
+      return 33;
+    case 2:
+      return 67;
+    case 3:
+      return 100;
+    default:
+      return 0;
+  }
+}
 
 const VALID_LEVELS = new Set<JLPTLevel>(['Zero', 'N5', 'N4', 'N3']);
 const VALID_COLORS = new Set<Deck['colorScheme']>([
@@ -25,6 +62,8 @@ export interface CardProgressRow {
   cardId: string;
   mastery: MasteryLevel;
   reviewsCount: number;
+  writingMastery: MasteryLevel;
+  writingReviewsCount: number;
   updatedAt?: string;
 }
 
@@ -33,6 +72,8 @@ export interface LoadedCloudState {
   profile: ProfileData | null;
   decks: Deck[];
   cards: Flashcard[];
+  writingProgress: WritingProgressMap;
+  characterStudyProgress: CharacterStudyMap;
   error: string | null;
 }
 
@@ -123,6 +164,8 @@ export function mergeWithStandardData(
         ...card,
         mastery: 0,
         reviewsCount: 0,
+        writingMastery: 0,
+        writingReviewsCount: 0,
         lastReviewed: undefined,
       };
     }
@@ -130,6 +173,8 @@ export function mergeWithStandardData(
       ...card,
       mastery: progress.mastery,
       reviewsCount: progress.reviewsCount,
+      writingMastery: progress.writingMastery,
+      writingReviewsCount: progress.writingReviewsCount,
       lastReviewed: progress.updatedAt,
     };
   });
@@ -144,6 +189,8 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
       profile: null,
       decks: INITIAL_DECKS,
       cards: INITIAL_CARDS,
+      writingProgress: {},
+      characterStudyProgress: {},
       error: null,
     };
   }
@@ -159,7 +206,7 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
         .maybeSingle(),
       supabase
         .from('user_card_progress')
-        .select('card_id, mastery, reviews_count, updated_at')
+        .select('card_id, mastery, reviews_count, writing_mastery, writing_reviews_count, updated_at')
         .eq('user_id', userId),
       supabase
         .from('custom_decks')
@@ -180,6 +227,8 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
         profile: null,
         decks: INITIAL_DECKS,
         cards: INITIAL_CARDS,
+        writingProgress: {},
+        characterStudyProgress: {},
         error: 'Failed to load cloud data',
       };
     }
@@ -207,9 +256,30 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
             cardId: String(r.card_id),
             mastery: sanitizeMastery(r.mastery),
             reviewsCount: sanitizeNumber(r.reviews_count, 0),
+            writingMastery: sanitizeMastery(r.writing_mastery),
+            writingReviewsCount: sanitizeNumber(r.writing_reviews_count, 0),
             updatedAt: typeof r.updated_at === 'string' ? r.updated_at : undefined,
           }))
       : [];
+
+    const writingProgress: WritingProgressMap = {};
+    const characterStudyProgress: CharacterStudyMap = {};
+    for (const row of progressRows) {
+      if (row.writingMastery > 0 || row.writingReviewsCount > 0) {
+        writingProgress[row.cardId] = {
+          writingMastery: row.writingMastery,
+          writingReviewsCount: row.writingReviewsCount,
+          updatedAt: row.updatedAt,
+        };
+      }
+      if (row.mastery > 0 || row.reviewsCount > 0) {
+        characterStudyProgress[row.cardId] = {
+          mastery: row.mastery,
+          reviewsCount: row.reviewsCount,
+          updatedAt: row.updatedAt,
+        };
+      }
+    }
 
     const customDecks: Deck[] = Array.isArray(decksRes.data)
       ? decksRes.data
@@ -264,6 +334,8 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
               notesUk: notes,
               mastery: 0,
               reviewsCount: 0,
+              writingMastery: 0,
+              writingReviewsCount: 0,
             };
           })
       : [];
@@ -275,6 +347,8 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
       profile,
       decks,
       cards,
+      writingProgress,
+      characterStudyProgress,
       error: null,
     };
   } catch (err) {
@@ -284,6 +358,8 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
       profile: null,
       decks: INITIAL_DECKS,
       cards: INITIAL_CARDS,
+      writingProgress: {},
+      characterStudyProgress: {},
       error: 'Failed to load cloud data',
     };
   }
@@ -330,6 +406,7 @@ export async function upsertCardProgress(
   if (!supabase || !userId || !cardId) return { error: null };
 
   try {
+    // Only sends mastery & reviews_count so existing writing_mastery/writing_reviews_count are never overwritten
     const { error } = await supabase.from('user_card_progress').upsert(
       {
         user_id: userId,
@@ -349,6 +426,38 @@ export async function upsertCardProgress(
   } catch (err) {
     console.error('Unexpected error upserting card progress:', err);
     return { error: 'Failed to save card progress' };
+  }
+}
+
+export async function upsertWritingProgress(
+  userId: string,
+  cardId: string,
+  writingMastery: MasteryLevel,
+  writingReviewsCount: number
+): Promise<{ error: string | null }> {
+  if (!supabase || !userId || !cardId) return { error: null };
+
+  try {
+    // Only sends writing_mastery & writing_reviews_count so existing mastery/reviews_count are never overwritten
+    const { error } = await supabase.from('user_card_progress').upsert(
+      {
+        user_id: userId,
+        card_id: cardId,
+        writing_mastery: writingMastery,
+        writing_reviews_count: writingReviewsCount,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,card_id' }
+    );
+
+    if (error) {
+      console.error('Failed to upsert writing progress:', error.message);
+      return { error: 'Failed to save writing progress' };
+    }
+    return { error: null };
+  } catch (err) {
+    console.error('Unexpected error upserting writing progress:', err);
+    return { error: 'Failed to save writing progress' };
   }
 }
 
@@ -462,6 +571,8 @@ export async function seedInitialLocalDataToCloud(
     profile: ProfileData;
     decks: Deck[];
     cards: Flashcard[];
+    writingProgress?: WritingProgressMap;
+    characterStudyProgress?: CharacterStudyMap;
   }
 ): Promise<void> {
   if (!supabase || !userId) return;
@@ -512,20 +623,86 @@ export async function seedInitialLocalDataToCloud(
     }
   }
 
-  // Only upload card progress rows for cards the user has actually reviewed
-  const reviewedCards = localState.cards.filter((c) => c.mastery > 0 || c.reviewsCount > 0);
-  if (reviewedCards.length > 0) {
-    const now = new Date().toISOString();
-    const { error } = await supabase.from('user_card_progress').upsert(
-      reviewedCards.map((card) => ({
+  // Merge flashcard study progress, character study progress, and writing progress into unified rows
+  const now = new Date().toISOString();
+  const combinedMap = new Map<
+    string,
+    {
+      user_id: string;
+      card_id: string;
+      mastery: MasteryLevel;
+      reviews_count: number;
+      writing_mastery: MasteryLevel;
+      writing_reviews_count: number;
+      updated_at: string;
+    }
+  >();
+
+  for (const card of localState.cards) {
+    const wEntry = localState.writingProgress?.[card.id];
+    const wm = wEntry?.writingMastery ?? card.writingMastery ?? 0;
+    const wc = wEntry?.writingReviewsCount ?? card.writingReviewsCount ?? 0;
+    if (card.mastery > 0 || card.reviewsCount > 0 || wm > 0 || wc > 0) {
+      combinedMap.set(card.id, {
         user_id: userId,
         card_id: card.id,
         mastery: card.mastery,
         reviews_count: card.reviewsCount,
-        updated_at: card.lastReviewed || now,
-      })),
-      { onConflict: 'user_id,card_id' }
-    );
+        writing_mastery: wm,
+        writing_reviews_count: wc,
+        updated_at: card.lastReviewed || wEntry?.updatedAt || now,
+      });
+    }
+  }
+
+  if (localState.characterStudyProgress) {
+    for (const [cardId, entry] of Object.entries(localState.characterStudyProgress)) {
+      if (entry.mastery === 0 && entry.reviewsCount === 0) continue;
+      const existing = combinedMap.get(cardId);
+      if (existing) {
+        existing.mastery = Math.max(existing.mastery, entry.mastery) as MasteryLevel;
+        existing.reviews_count = Math.max(existing.reviews_count, entry.reviewsCount);
+      } else {
+        const wEntry = localState.writingProgress?.[cardId];
+        combinedMap.set(cardId, {
+          user_id: userId,
+          card_id: cardId,
+          mastery: entry.mastery,
+          reviews_count: entry.reviewsCount,
+          writing_mastery: wEntry?.writingMastery ?? 0,
+          writing_reviews_count: wEntry?.writingReviewsCount ?? 0,
+          updated_at: entry.updatedAt || wEntry?.updatedAt || now,
+        });
+      }
+    }
+  }
+
+  if (localState.writingProgress) {
+    for (const [cardId, entry] of Object.entries(localState.writingProgress)) {
+      if (entry.writingMastery === 0 && entry.writingReviewsCount === 0) continue;
+      const existing = combinedMap.get(cardId);
+      if (existing) {
+        existing.writing_mastery = Math.max(existing.writing_mastery, entry.writingMastery) as MasteryLevel;
+        existing.writing_reviews_count = Math.max(existing.writing_reviews_count, entry.writingReviewsCount);
+      } else {
+        combinedMap.set(cardId, {
+          user_id: userId,
+          card_id: cardId,
+          mastery: 0,
+          reviews_count: 0,
+          writing_mastery: entry.writingMastery,
+          writing_reviews_count: entry.writingReviewsCount,
+          updated_at: entry.updatedAt || now,
+        });
+      }
+    }
+  }
+
+  const rowsToSeed = Array.from(combinedMap.values());
+  if (rowsToSeed.length > 0) {
+    const { error } = await supabase
+      .from('user_card_progress')
+      .upsert(rowsToSeed, { onConflict: 'user_id,card_id' });
     if (error) {
       console.error('Failed to seed card progress:', error.message);
     }

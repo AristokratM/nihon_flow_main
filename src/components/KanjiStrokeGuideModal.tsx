@@ -123,19 +123,19 @@ export const KanjiStrokeGuideModal: React.FC<KanjiStrokeGuideModalProps> = ({ la
         {/* Content Body */}
         <div className="space-y-6 pt-5 text-sm">
           {/* Key Concept Callout */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-stone-50 to-rose-50/40 dark:from-stone-850 dark:to-rose-950/20 border border-stone-200/80 dark:border-stone-800 space-y-2">
+          <div className="p-4 rounded-xl bg-gradient-to-r from-stone-50 to-rose-50/40 dark:from-stone-950 dark:via-stone-950/90 dark:to-rose-950/40 border border-stone-200/80 dark:border-white/10 space-y-2">
             <h3 className="font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-rose-600" />
+              <Sparkles className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               <span>{isUk ? 'Що таке «риска» (画 - каку) в японській мові?' : 'What is a "stroke" (kaku) in Japanese?'}</span>
             </h3>
             <p className="text-stone-700 dark:text-stone-300 leading-relaxed text-xs sm:text-sm">
               {isUk ? (
                 <>
-                  <strong>Риска (画数 - какусу)</strong> — це одна неперервна лінія від моменту, коли перо чи пензель торкається паперу, до моменту, коли його відривають. Навіть якщо лінія повертає під кутом або має гачок (як верхній правий кут у <span className="font-bold font-jp text-rose-600">日</span> чи <span className="font-bold font-jp text-rose-600">口</span>), вона вважається <strong>однією єдиною рискою</strong>!
+                  <strong className="text-stone-900 dark:text-stone-100">Риска (画数 - какусу)</strong> — це одна неперервна лінія від моменту, коли перо чи пензель торкається паперу, до моменту, коли його відривають. Навіть якщо лінія повертає під кутом або має гачок (як верхній правий кут у <span className="font-bold font-jp text-rose-600 dark:text-rose-400">日</span> чи <span className="font-bold font-jp text-rose-600 dark:text-rose-400">口</span>), вона вважається <strong className="text-stone-900 dark:text-stone-100">однією єдиною рискою</strong>!
                 </>
               ) : (
                 <>
-                  A <strong>stroke (kakusu)</strong> is a single continuous line drawn from the moment the pen or brush touches the paper until it is lifted. Even if a line turns a corner or has a hook, as long as the pen is not lifted, it counts as <strong>one stroke</strong>!
+                  A <strong className="text-stone-900 dark:text-stone-100">stroke (kakusu)</strong> is a single continuous line drawn from the moment the pen or brush touches the paper until it is lifted. Even if a line turns a corner or has a hook, as long as the pen is not lifted, it counts as <strong className="text-stone-900 dark:text-stone-100">one stroke</strong>!
                 </>
               )}
             </p>
@@ -143,46 +143,46 @@ export const KanjiStrokeGuideModal: React.FC<KanjiStrokeGuideModalProps> = ({ la
 
           {/* Three Reasons Why It Matters */}
           <div>
-            <h3 className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-3">
+            <h3 className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider mb-3">
               {isUk ? 'Чому це важливо для початківця?' : 'Why is this essential for learners?'}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-xl bg-white dark:bg-stone-850 border border-stone-200/80 dark:border-stone-800 shadow-2xs">
-                <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-2">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-stone-200/80 dark:border-white/10 shadow-2xs">
+                <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-950/70 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-2">
                   <Smartphone className="w-4 h-4" />
                 </div>
                 <h4 className="font-bold text-stone-900 dark:text-stone-100 text-xs mb-1">
                   {isUk ? '1. Пошук на смартфоні' : '1. Digital Handwriting'}
                 </h4>
-                <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
+                <p className="text-[11px] text-stone-600 dark:text-stone-300 leading-relaxed">
                   {isUk 
                     ? 'Коли ви малюєте кандзі на екрані телефона, система розпізнає символ за кількістю та черговістю рисок. Якщо порядок порушений — телефон не знайде потрібний знак.' 
                     : 'Smartphones use stroke order and count to recognize your handwriting. Drawing strokes wrongly prevents keyboard recognition.'}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white dark:bg-stone-850 border border-stone-200/80 dark:border-stone-800 shadow-2xs">
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-stone-200/80 dark:border-white/10 shadow-2xs">
+                <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2">
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <h4 className="font-bold text-stone-900 dark:text-stone-100 text-xs mb-1">
                   {isUk ? '2. Пошук у словниках' : '2. Dictionary Lookup'}
                 </h4>
-                <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
+                <p className="text-[11px] text-stone-600 dark:text-stone-300 leading-relaxed">
                   {isUk 
                     ? 'Усі японські словники впорядковані за кількістю рисок. Бачите незнайоме кандзі? Порахуйте риски — і знайдете його за кілька секунд!' 
                     : 'Kanji dictionaries are ordered by radical and stroke counts. Counting strokes lets you instantly look up unknown kanji.'}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white dark:bg-stone-850 border border-stone-200/80 dark:border-stone-800 shadow-2xs">
-                <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-2">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-white/[0.04] border border-stone-200/80 dark:border-white/10 shadow-2xs">
+                <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-2">
                   <PenTool className="w-4 h-4" />
                 </div>
                 <h4 className="font-bold text-stone-900 dark:text-stone-100 text-xs mb-1">
                   {isUk ? '3. Баланс та естетика' : '3. Visual Balance'}
                 </h4>
-                <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
+                <p className="text-[11px] text-stone-600 dark:text-stone-300 leading-relaxed">
                   {isUk 
                     ? 'Порядок рисок (хіцуджюн) формувався століттями, щоб рука рухалася природно, а ієрогліф завжди виглядав пропорційним і гармонійним.' 
                     : 'Stroke order ensures natural hand momentum and makes characters visually balanced, avoiding clumsy proportions.'}
@@ -194,7 +194,7 @@ export const KanjiStrokeGuideModal: React.FC<KanjiStrokeGuideModalProps> = ({ la
           {/* 7 Fundamental Rules */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-bold text-stone-400 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-stone-500 dark:text-stone-400 uppercase tracking-wider">
                 {isUk ? '7 золотих правил порядку написання (筆順 - Хіцуджюн)' : 'The 7 Golden Rules of Stroke Order (Hitsujun)'}
               </h3>
             </div>
@@ -203,7 +203,7 @@ export const KanjiStrokeGuideModal: React.FC<KanjiStrokeGuideModalProps> = ({ la
               {rules.map((rule) => (
                 <div 
                   key={rule.num}
-                  className="p-3 rounded-xl bg-stone-50/70 dark:bg-stone-950/60 border border-stone-200/70 dark:border-stone-800 flex items-start gap-3.5 hover:border-rose-300 dark:hover:border-rose-900/60 transition-colors"
+                  className="p-3 rounded-xl bg-stone-50/70 dark:bg-stone-950/70 border border-stone-200/70 dark:border-white/10 flex items-start gap-3.5 hover:border-rose-300 dark:hover:border-rose-500/40 transition-colors"
                 >
                   <div className="w-6 h-6 rounded-full bg-rose-600 text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                     {rule.num}
@@ -213,17 +213,17 @@ export const KanjiStrokeGuideModal: React.FC<KanjiStrokeGuideModalProps> = ({ la
                     <h4 className="font-bold text-stone-900 dark:text-stone-100 text-xs sm:text-sm">
                       {isUk ? rule.titleUk : rule.titleEn}
                     </h4>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5 leading-relaxed">
+                    <p className="text-xs text-stone-600 dark:text-stone-300 mt-0.5 leading-relaxed">
                       {isUk ? rule.descUk : rule.descEn}
                     </p>
                   </div>
 
                   {/* Visual Example Kanji Badge */}
-                  <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-lg bg-white dark:bg-stone-850 border border-stone-200 dark:border-stone-750 shrink-0">
+                  <div className="flex flex-col items-center justify-center px-3 py-1.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-white/10 shrink-0">
                     <span className="font-jp text-2xl font-bold text-stone-900 dark:text-stone-100 leading-none">
                       {rule.exampleKanji}
                     </span>
-                    <span className="text-[9px] text-stone-500 font-medium mt-1 whitespace-nowrap">
+                    <span className="text-[9px] text-stone-500 dark:text-stone-400 font-medium mt-1 whitespace-nowrap">
                       {rule.exampleLabel}
                     </span>
                   </div>

@@ -6,7 +6,17 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { X } from 'lucide-react';
-import { AppLanguage, Deck, Flashcard, KanjiItem, MasteryLevel, NavigationTab, UserStats } from './types';
+import {
+  AppLanguage,
+  CharacterStudyMap,
+  Deck,
+  Flashcard,
+  KanjiItem,
+  MasteryLevel,
+  NavigationTab,
+  UserStats,
+  WritingProgressMap,
+} from './types';
 import { 
   loadCards, 
   saveCards, 
@@ -15,6 +25,10 @@ import {
   loadKanjiList, 
   loadUserStats, 
   saveUserStats,
+  loadWritingProgress,
+  saveWritingProgress,
+  loadCharacterStudyProgress,
+  saveCharacterStudyProgress,
   loadLanguage,
   saveLanguage,
   clearLocalProgress,
@@ -27,6 +41,7 @@ import {
   loadAllCloudData,
   upsertProfile,
   upsertCardProgress,
+  upsertWritingProgress,
   upsertCustomDeck,
   upsertCustomCard,
   deleteCustomCard,
@@ -61,6 +76,12 @@ export default function App() {
   const [decks, setDecks] = useState<Deck[]>(() => loadDecks());
   const [kanjiList] = useState<KanjiItem[]>(() => loadKanjiList());
   const [userStats, setUserStats] = useState<UserStats>(() => loadUserStats());
+  const [writingProgress, setWritingProgress] = useState<WritingProgressMap>(() =>
+    loadWritingProgress()
+  );
+  const [characterStudyProgress, setCharacterStudyProgress] = useState<CharacterStudyMap>(() =>
+    loadCharacterStudyProgress()
+  );
 
   // Supabase Auth State
   const [user, setUser] = useState<User | null>(null);
@@ -87,10 +108,14 @@ export default function App() {
     profile: ProfileData;
     decks: Deck[];
     cards: Flashcard[];
+    writingProgress: WritingProgressMap;
+    characterStudyProgress: CharacterStudyMap;
   }>({
     profile: { lang, darkMode, userStats },
     decks,
     cards,
+    writingProgress,
+    characterStudyProgress,
   });
 
   useEffect(() => {
@@ -98,8 +123,10 @@ export default function App() {
       profile: { lang, darkMode, userStats },
       decks,
       cards,
+      writingProgress,
+      characterStudyProgress,
     };
-  }, [lang, darkMode, userStats, decks, cards]);
+  }, [lang, darkMode, userStats, decks, cards, writingProgress, characterStudyProgress]);
 
   const toggleLanguage = useCallback(() => {
     setLang(prev => {
@@ -171,6 +198,8 @@ export default function App() {
           setCards(INITIAL_CARDS);
           setDecks(INITIAL_DECKS);
           setUserStats(INITIAL_USER_STATS);
+          setWritingProgress({});
+          setCharacterStudyProgress({});
         }
       }
     });
@@ -202,6 +231,8 @@ export default function App() {
 
             setDecks(result.decks);
             setCards(result.cards);
+            setWritingProgress(result.writingProgress);
+            setCharacterStudyProgress(result.characterStudyProgress);
             setUserStats(loadedProfile.userStats);
             setLang(loadedProfile.lang);
             saveLanguage(loadedProfile.lang);
@@ -209,6 +240,8 @@ export default function App() {
           } else {
             const hasExistingCloudItems =
               result.decks.length > INITIAL_DECKS.length ||
+              Object.keys(result.writingProgress).length > 0 ||
+              Object.keys(result.characterStudyProgress).length > 0 ||
               result.cards.some(
                 (c) => c.mastery > 0 || c.reviewsCount > 0 || !STANDARD_CARD_IDS.has(c.id)
               );
@@ -221,6 +254,8 @@ export default function App() {
                 loadedCloudUserIdRef.current = user.id;
                 setDecks(result.decks);
                 setCards(result.cards);
+                setWritingProgress(result.writingProgress);
+                setCharacterStudyProgress(result.characterStudyProgress);
               }
             } else {
               // Brand-new account with no cloud records yet: seed local state (or clean zeros)
@@ -252,17 +287,21 @@ export default function App() {
       hasMountedProgressRef.current = true;
       return;
     }
-    if (
+    const isUntouchedDefaults =
       cards === INITIAL_CARDS &&
       decks === INITIAL_DECKS &&
-      userStats === INITIAL_USER_STATS
-    ) {
+      userStats === INITIAL_USER_STATS &&
+      Object.keys(writingProgress).length === 0 &&
+      Object.keys(characterStudyProgress).length === 0;
+    if (isUntouchedDefaults) {
       return;
     }
     saveCards(cards);
     saveDecks(decks);
     saveUserStats(userStats);
-  }, [cards, decks, userStats]);
+    saveWritingProgress(writingProgress);
+    saveCharacterStudyProgress(characterStudyProgress);
+  }, [cards, decks, userStats, writingProgress, characterStudyProgress]);
 
   // Auto-sync `profiles` (lang, dark_mode, daily_goal, streak_days, total_reviews, cards_studied_today, last_study_date)
   useEffect(() => {
@@ -343,6 +382,8 @@ export default function App() {
         setCards(INITIAL_CARDS);
         setDecks(INITIAL_DECKS);
         setUserStats(INITIAL_USER_STATS);
+        setWritingProgress({});
+        setCharacterStudyProgress({});
         setUser(null);
       }
     } catch {
@@ -372,6 +413,15 @@ export default function App() {
       })
     );
 
+    setCharacterStudyProgress(prev => ({
+      ...prev,
+      [cardId]: {
+        mastery: newMastery,
+        reviewsCount: nextReviewsCount,
+        updatedAt: nowIso,
+      },
+    }));
+
     // Update daily study stats & streak logic
     const today = getTodayDateString();
     const yesterday = getYesterdayDateString();
@@ -393,6 +443,87 @@ export default function App() {
         streakDays: newStreak,
       };
     });
+
+    if (user) {
+      void upsertCardProgress(user.id, cardId, newMastery, nextReviewsCount);
+    }
+  }, [user]);
+
+  // Writing practice handler — updates ONLY `writing_mastery` & `writing_reviews_count` without overwriting study mastery
+  const handleRecordWritingPractice = useCallback((cardId: string) => {
+    const existingWriting = latestLocalStateRef.current.writingProgress[cardId];
+    const matchingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
+    const prevMastery: MasteryLevel =
+      existingWriting?.writingMastery ?? matchingCard?.writingMastery ?? 0;
+    const prevCount =
+      existingWriting?.writingReviewsCount ?? matchingCard?.writingReviewsCount ?? 0;
+
+    const nextWritingMastery = Math.min(3, prevMastery + 1) as MasteryLevel;
+    const nextWritingReviewsCount = prevCount + 1;
+    const nowIso = new Date().toISOString();
+
+    setWritingProgress(prev => ({
+      ...prev,
+      [cardId]: {
+        writingMastery: nextWritingMastery,
+        writingReviewsCount: nextWritingReviewsCount,
+        updatedAt: nowIso,
+      },
+    }));
+
+    if (matchingCard) {
+      setCards(prevCards =>
+        prevCards.map(c =>
+          c.id === cardId
+            ? {
+                ...c,
+                writingMastery: nextWritingMastery,
+                writingReviewsCount: nextWritingReviewsCount,
+              }
+            : c
+        )
+      );
+    }
+
+    if (user) {
+      void upsertWritingProgress(user.id, cardId, nextWritingMastery, nextWritingReviewsCount);
+    }
+  }, [user]);
+
+  // Character study progress handler (e.g. Kana quiz) — updates ONLY study mastery & reviews_count
+  const handleRecordCharacterStudy = useCallback((cardId: string, newMastery: MasteryLevel) => {
+    const existingStudy = latestLocalStateRef.current.characterStudyProgress[cardId];
+    const matchingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
+    const prevCount = Math.max(
+      existingStudy?.reviewsCount ?? 0,
+      matchingCard?.reviewsCount ?? 0
+    );
+    const nextReviewsCount = prevCount + 1;
+    const nowIso = new Date().toISOString();
+
+    setCharacterStudyProgress(prev => ({
+      ...prev,
+      [cardId]: {
+        mastery: newMastery,
+        reviewsCount: nextReviewsCount,
+        updatedAt: nowIso,
+      },
+    }));
+
+    if (matchingCard) {
+      setCards(prevCards =>
+        prevCards.map(c =>
+          c.id === cardId
+            ? {
+                ...c,
+                mastery: newMastery,
+                reviewsCount: nextReviewsCount,
+                lastReviewed: nowIso,
+              }
+            : c
+        )
+      );
+    }
 
     if (user) {
       void upsertCardProgress(user.id, cardId, newMastery, nextReviewsCount);
@@ -553,6 +684,11 @@ export default function App() {
                   const targetDeck = decks.find(d => d.id === deckId);
                   if (targetDeck) setActiveStudyDeck(targetDeck);
                 }} 
+                cards={cards}
+                writingProgress={writingProgress}
+                characterStudyProgress={characterStudyProgress}
+                onRecordWritingPractice={handleRecordWritingPractice}
+                onRecordCharacterStudy={handleRecordCharacterStudy}
                 lang={lang}
               />
             )}
@@ -574,6 +710,10 @@ export default function App() {
             {currentTab === 'kanji' && (
               <KanjiLibrary 
                 kanjiList={kanjiList} 
+                cards={cards}
+                writingProgress={writingProgress}
+                characterStudyProgress={characterStudyProgress}
+                onRecordWritingPractice={handleRecordWritingPractice}
                 lang={lang}
               />
             )}

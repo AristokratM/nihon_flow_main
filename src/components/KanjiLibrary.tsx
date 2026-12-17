@@ -1,35 +1,71 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Search, 
   Volume2, 
   PenTool, 
-  Eraser, 
   X, 
-  ExternalLink, 
-  Layers, 
-  Sparkles,
   BookOpen,
-  CheckCircle,
   HelpCircle,
   PlayCircle
 } from 'lucide-react';
-import { AppLanguage, KanjiItem, JLPTLevel } from '../types';
+import {
+  AppLanguage,
+  CharacterStudyMap,
+  Flashcard,
+  KanjiItem,
+  MasteryLevel,
+  WritingProgressMap,
+} from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
 import { useTranslation } from '../utils/i18n';
+import { getKanjiCardId, masteryToPercent } from '../utils/cloudProgress';
 import { KanjiStrokePlayer } from './KanjiStrokePlayer';
 import { KanjiStrokeGuideModal } from './KanjiStrokeGuideModal';
+import { WritingCanvasPad } from './WritingCanvasPad';
 
 interface KanjiLibraryProps {
   kanjiList: KanjiItem[];
+  cards: Flashcard[];
+  writingProgress: WritingProgressMap;
+  characterStudyProgress: CharacterStudyMap;
+  onRecordWritingPractice: (cardId: string) => void;
   lang: AppLanguage;
 }
 
-export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({ kanjiList, lang }) => {
+export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
+  kanjiList,
+  cards,
+  writingProgress,
+  characterStudyProgress,
+  onRecordWritingPractice,
+  lang,
+}) => {
   const { t } = useTranslation(lang);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedJlpt, setSelectedJlpt] = useState<string>('all');
   const [selectedKanji, setSelectedKanji] = useState<KanjiItem | null>(null);
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
+
+  const getKanjiProgress = (character: string) => {
+    const cardId = getKanjiCardId(character);
+    const matchingCard = cards.find((c) => c.id === cardId || c.japanese === character);
+    const studyMastery: MasteryLevel =
+      matchingCard?.mastery ?? characterStudyProgress[cardId]?.mastery ?? 0;
+    const wEntry = writingProgress[cardId];
+    const writingMastery: MasteryLevel =
+      wEntry?.writingMastery ?? matchingCard?.writingMastery ?? 0;
+    const writingReviewsCount =
+      wEntry?.writingReviewsCount ?? matchingCard?.writingReviewsCount ?? 0;
+
+    return {
+      cardId,
+      studyMastery,
+      studyPercent: masteryToPercent(studyMastery),
+      writingMastery,
+      writingPercent: masteryToPercent(writingMastery),
+      writingReviewsCount,
+    };
+  };
 
   // Filter kanji with support for Ukrainian meanings
   const filteredKanji = kanjiList.filter(k => {
@@ -115,6 +151,7 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({ kanjiList, lang }) =
           const displayMeaning = lang === 'uk' && kanji.meaningUk 
             ? kanji.meaningUk 
             : kanji.meaning;
+          const progress = getKanjiProgress(kanji.character);
 
           return (
             <div
@@ -142,6 +179,36 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({ kanjiList, lang }) =
               <div className="text-xs text-stone-400 dark:text-stone-500 font-jp truncate w-full mt-1">
                 {kanji.kunyomi[0] || kanji.onyomi[0]}
               </div>
+
+              {/* Compact Study & Writing Progress Row */}
+              <div className="w-full mt-4 pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                <span
+                  className={`inline-flex items-center gap-1 ${
+                    progress.studyPercent === 100
+                      ? 'text-emerald-600 dark:text-emerald-400 font-medium'
+                      : progress.studyPercent > 0
+                        ? 'text-stone-700 dark:text-stone-300 font-medium'
+                        : 'text-stone-400 dark:text-stone-500'
+                  }`}
+                  title={lang === 'uk' ? 'Прогрес вивчення' : 'Study progress'}
+                >
+                  <BookOpen className="w-3 h-3 shrink-0" />
+                  <span>{progress.studyPercent}%</span>
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 ${
+                    progress.writingPercent === 100
+                      ? 'text-emerald-600 dark:text-emerald-400 font-medium'
+                      : progress.writingPercent > 0
+                        ? 'text-rose-600 dark:text-rose-400 font-medium'
+                        : 'text-stone-400 dark:text-stone-500'
+                  }`}
+                  title={lang === 'uk' ? 'Прогрес написання' : 'Writing progress'}
+                >
+                  <PenTool className="w-3 h-3 shrink-0" />
+                  <span>{progress.writingPercent}%</span>
+                </span>
+              </div>
             </div>
           );
         })}
@@ -160,14 +227,21 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({ kanjiList, lang }) =
       )}
 
       {/* Kanji Detail Modal with Animated Stroke Player & Canvas Practice */}
-      {selectedKanji && (
-        <KanjiDetailModal
-          kanji={selectedKanji}
-          lang={lang}
-          onOpenGuide={() => setShowGuideModal(true)}
-          onClose={() => setSelectedKanji(null)}
-        />
-      )}
+      {selectedKanji && (() => {
+        const progress = getKanjiProgress(selectedKanji.character);
+        return (
+          <KanjiDetailModal
+            kanji={selectedKanji}
+            studyPercent={progress.studyPercent}
+            writingMastery={progress.writingMastery}
+            writingReviewsCount={progress.writingReviewsCount}
+            onCompleteWriting={() => onRecordWritingPractice(progress.cardId)}
+            lang={lang}
+            onOpenGuide={() => setShowGuideModal(true)}
+            onClose={() => setSelectedKanji(null)}
+          />
+        );
+      })()}
 
       {/* Educational Stroke Order & Count Guide Modal */}
       {showGuideModal && (
@@ -183,6 +257,10 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({ kanjiList, lang }) =
 // Kanji Detail Modal with interactive Stroke Player & Canvas Drawing Pad
 interface KanjiDetailModalProps {
   kanji: KanjiItem;
+  studyPercent: number;
+  writingMastery: MasteryLevel;
+  writingReviewsCount: number;
+  onCompleteWriting: () => void;
   lang: AppLanguage;
   onOpenGuide: () => void;
   onClose: () => void;
@@ -190,115 +268,17 @@ interface KanjiDetailModalProps {
 
 const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({ 
   kanji, 
+  studyPercent,
+  writingMastery,
+  writingReviewsCount,
+  onCompleteWriting,
   lang, 
   onOpenGuide, 
   onClose 
 }) => {
   const { t } = useTranslation(lang);
   const [activeTab, setActiveTab] = useState<'player' | 'canvas'>('player');
-
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [hasDrawn, setHasDrawn] = useState(false);
-  const [showGuideChar, setShowGuideChar] = useState(true);
-
-  // Initialize Canvas Grid
-  const drawGrid = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-    ctx.clearRect(0, 0, width, height);
-
-    // Crosshair guidelines (traditional Japanese square grid)
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
-
-    // Center vertical
-    ctx.beginPath();
-    ctx.moveTo(width / 2, 0);
-    ctx.lineTo(width / 2, height);
-    ctx.stroke();
-
-    // Center horizontal
-    ctx.beginPath();
-    ctx.moveTo(0, height / 2);
-    ctx.lineTo(width, height / 2);
-    ctx.stroke();
-
-    ctx.setLineDash([]);
-  };
-
-  useEffect(() => {
-    if (activeTab !== 'canvas') return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Set high resolution for canvas
-    const size = 240;
-    canvas.width = size * 2;
-    canvas.height = size * 2;
-    canvas.style.width = `${size}px`;
-    canvas.style.height = `${size}px`;
-    ctx.scale(2, 2);
-
-    drawGrid(ctx, size, size);
-    setHasDrawn(false);
-  }, [kanji, activeTab]);
-
-  const clearCanvas = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    drawGrid(ctx, 240, 240);
-    setHasDrawn(false);
-  };
-
-  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    setIsDrawing(true);
-    setHasDrawn(true);
-
-    const rect = canvas.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = '#e11d48'; // Rose ink color
-  };
-
-  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    if (!isDrawing) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const rect = canvas.getBoundingClientRect();
-    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
-
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-
-    ctx.lineTo(x, y);
-    ctx.stroke();
-  };
-
-  const stopDrawing = () => {
-    setIsDrawing(false);
-  };
+  const writingPercent = masteryToPercent(writingMastery);
 
   const mainMeaning = lang === 'uk' && kanji.meaningUk ? kanji.meaningUk : kanji.meaning;
   const secondaryMeaning = lang === 'uk' && kanji.meaningUk ? kanji.meaning : null;
@@ -369,16 +349,27 @@ const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
               </div>
             </div>
 
-            {/* Audio Pronunciation */}
-            <div className="flex items-center gap-2">
+            {/* Audio Pronunciation & Progress Summary */}
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => playJapaneseSpeech(kanji.kunyomi[0] || kanji.character)}
-                className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-750 text-xs font-medium text-stone-700 dark:text-stone-300 flex items-center gap-1.5 transition-colors"
+                className="px-3 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-xs font-medium text-stone-700 dark:text-stone-300 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                 <span>{t('kanjiHearChar')}</span>
               </button>
+
+              <div className="flex items-center gap-3 text-[11px] tabular-nums text-stone-500 dark:text-stone-400 pl-1">
+                <span className="inline-flex items-center gap-1">
+                  <BookOpen className="w-3 h-3" />
+                  <span>{lang === 'uk' ? 'Вивч.' : 'Study'} {studyPercent}%</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-medium">
+                  <PenTool className="w-3 h-3" />
+                  <span>{lang === 'uk' ? 'Письмо' : 'Write'} {writingPercent}%</span>
+                </span>
+              </div>
             </div>
 
             {/* Readings Box */}
@@ -455,61 +446,14 @@ const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
 
             {/* TAB 2: Freehand Drawing Canvas */}
             {activeTab === 'canvas' && (
-              <div className="flex flex-col items-center w-full">
-                <div className="w-full flex items-center justify-between text-xs text-stone-500 mb-2">
-                  <span className="font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-1">
-                    <PenTool className="w-3.5 h-3.5 text-rose-600" />
-                    <span>{t('kanjiDrawPad')}</span>
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowGuideChar(!showGuideChar)}
-                      className={`text-[11px] px-2 py-0.5 rounded transition-colors ${
-                        showGuideChar 
-                          ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 font-medium' 
-                          : 'text-stone-500 hover:text-stone-700 dark:hover:text-stone-300'
-                      }`}
-                    >
-                      {showGuideChar ? t('kanjiGuideOn') : t('kanjiGuideOff')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={clearCanvas}
-                      className="text-[11px] text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1"
-                    >
-                      <Eraser className="w-3 h-3" />
-                      <span>{t('kanjiClear')}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Canvas Box with faint background guide */}
-                <div className="relative w-[240px] h-[240px] rounded-xl border-2 border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 overflow-hidden shadow-inner touch-none flex items-center justify-center">
-                  {showGuideChar && (
-                    <div 
-                      className="absolute inset-0 flex items-center justify-center font-jp text-[140px] text-stone-200 dark:text-stone-800/80 pointer-events-none select-none font-bold"
-                      style={{ opacity: 0.6 }}
-                    >
-                      {kanji.character}
-                    </div>
-                  )}
-                  <canvas
-                    ref={canvasRef}
-                    onMouseDown={startDrawing}
-                    onMouseMove={draw}
-                    onMouseUp={stopDrawing}
-                    onMouseLeave={stopDrawing}
-                    onTouchStart={startDrawing}
-                    onTouchMove={draw}
-                    onTouchEnd={stopDrawing}
-                    className="relative z-10 cursor-crosshair"
-                  />
-                </div>
-                <p className="text-[11px] text-stone-400 dark:text-stone-500 mt-2 text-center">
-                  {t('kanjiDrawTip')}
-                </p>
-              </div>
+              <WritingCanvasPad
+                character={kanji.character}
+                expectedStrokes={kanji.strokes}
+                writingMastery={writingMastery}
+                writingReviewsCount={writingReviewsCount}
+                onCompleteWriting={onCompleteWriting}
+                lang={lang}
+              />
             )}
           </div>
         </div>
