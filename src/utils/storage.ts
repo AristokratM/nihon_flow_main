@@ -126,6 +126,18 @@ export function saveUserStats(stats: UserStats): void {
   }
 }
 
+export function clearLocalProgress(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.CARDS);
+    localStorage.removeItem(STORAGE_KEYS.DECKS);
+    localStorage.removeItem(STORAGE_KEYS.KANJI);
+    localStorage.removeItem(STORAGE_KEYS.STATS);
+    localStorage.removeItem(STORAGE_KEYS.BOOKMARKED_KANJI);
+  } catch (e) {
+    console.error('Error clearing local progress:', e);
+  }
+}
+
 function formatLocalDate(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }

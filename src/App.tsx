@@ -17,9 +17,11 @@ import {
   saveUserStats,
   loadLanguage,
   saveLanguage,
+  clearLocalProgress,
   getTodayDateString,
   getYesterdayDateString
 } from './utils/storage';
+import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_USER_STATS } from './data/initialData';
 import { playJapaneseSpeech } from './utils/audio';
 import { supabase } from './lib/supabase';
 import {
@@ -68,10 +70,12 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState<boolean>(Boolean(supabase));
   const [authNotice, setAuthNotice] = useState<string | null>(null);
 
-  // Cloud Sync Coordination Refs
+  // Cloud & Local Sync Coordination Refs
   const isHydratingCloudRef = useRef<boolean>(false);
   const loadedCloudUserIdRef = useRef<string | null>(null);
   const lastSyncedPayloadRef = useRef<string | null>(null);
+  const cloudSaveTimerRef = useRef<number | null>(null);
+  const hasMountedProgressRef = useRef<boolean>(false);
 
   // Dark mode setup
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -131,7 +135,7 @@ export default function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
       const nextUser = session?.user ?? null;
       setUser(nextUser);
@@ -139,8 +143,19 @@ export default function App() {
       if (nextUser) {
         setAuthNotice(null);
       } else {
+        if (cloudSaveTimerRef.current !== null) {
+          window.clearTimeout(cloudSaveTimerRef.current);
+          cloudSaveTimerRef.current = null;
+        }
         loadedCloudUserIdRef.current = null;
         lastSyncedPayloadRef.current = null;
+        if (event === 'SIGNED_OUT') {
+          clearLocalProgress();
+          setActiveStudyDeck(null);
+          setCards(INITIAL_CARDS);
+          setDecks(INITIAL_DECKS);
+          setUserStats(INITIAL_USER_STATS);
+        }
       }
     });
 
@@ -215,20 +230,23 @@ export default function App() {
     };
   }, [user]);
 
-  // Save cards when updated (localStorage always stays up to date)
+  // Save progress to localStorage whenever state updates (skipping initial mount & untouched reset state)
   useEffect(() => {
+    if (!hasMountedProgressRef.current) {
+      hasMountedProgressRef.current = true;
+      return;
+    }
+    if (
+      cards === INITIAL_CARDS &&
+      decks === INITIAL_DECKS &&
+      userStats === INITIAL_USER_STATS
+    ) {
+      return;
+    }
     saveCards(cards);
-  }, [cards]);
-
-  // Save decks when updated
-  useEffect(() => {
     saveDecks(decks);
-  }, [decks]);
-
-  // Save stats when updated
-  useEffect(() => {
     saveUserStats(userStats);
-  }, [userStats]);
+  }, [cards, decks, userStats]);
 
   // Auto-save progress to Supabase `user_progress` (debounced) when authenticated
   useEffect(() => {
@@ -246,7 +264,8 @@ export default function App() {
     const serialized = JSON.stringify(payload);
     if (serialized === lastSyncedPayloadRef.current) return;
 
-    const timer = window.setTimeout(async () => {
+    cloudSaveTimerRef.current = window.setTimeout(async () => {
+      cloudSaveTimerRef.current = null;
       const res = await saveUserProgress(user.id, payload);
       if (!res.error) {
         lastSyncedPayloadRef.current = serialized;
@@ -254,7 +273,10 @@ export default function App() {
     }, 800);
 
     return () => {
-      window.clearTimeout(timer);
+      if (cloudSaveTimerRef.current !== null) {
+        window.clearTimeout(cloudSaveTimerRef.current);
+        cloudSaveTimerRef.current = null;
+      }
     };
   }, [user, cards, decks, userStats, lang, darkMode]);
 
@@ -290,6 +312,11 @@ export default function App() {
 
     setAuthNotice(null);
     setAuthLoading(true);
+    if (cloudSaveTimerRef.current !== null) {
+      window.clearTimeout(cloudSaveTimerRef.current);
+      cloudSaveTimerRef.current = null;
+    }
+
     try {
       const { error } = await supabase.auth.signOut();
       if (error) {
@@ -297,6 +324,11 @@ export default function App() {
       } else {
         loadedCloudUserIdRef.current = null;
         lastSyncedPayloadRef.current = null;
+        clearLocalProgress();
+        setActiveStudyDeck(null);
+        setCards(INITIAL_CARDS);
+        setDecks(INITIAL_DECKS);
+        setUserStats(INITIAL_USER_STATS);
         setUser(null);
       }
     } catch {

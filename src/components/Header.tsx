@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Moon, Sun, Plus, Volume2, BookOpen, LogOut, User as UserIcon } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Moon, Sun, Plus, Volume2, BookOpen, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { AppLanguage, NavigationTab } from '../types';
 import { useTranslation } from '../utils/i18n';
@@ -57,6 +57,8 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { t } = useTranslation(lang);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const rawAvatar =
     user?.user_metadata?.avatar_url ?? user?.user_metadata?.picture ?? null;
@@ -66,6 +68,38 @@ export const Header: React.FC<HeaderProps> = ({
     setAvatarFailed(false);
   }, [safeAvatarUrl]);
 
+  useEffect(() => {
+    if (!user) {
+      setIsProfileMenuOpen(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!isProfileMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isProfileMenuOpen]);
+
   const displayName =
     (typeof user?.user_metadata?.full_name === 'string' && user.user_metadata.full_name.trim()) ||
     (typeof user?.user_metadata?.name === 'string' && user.user_metadata.name.trim()) ||
@@ -74,32 +108,37 @@ export const Header: React.FC<HeaderProps> = ({
 
   const initials = displayName.charAt(0).toUpperCase();
 
+  const handleSignOutClick = () => {
+    setIsProfileMenuOpen(false);
+    onSignOut();
+  };
+
   return (
     <header className="sticky top-0 z-30 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-5">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Wordmark */}
         <div 
           onClick={() => setCurrentTab('dashboard')} 
-          className="flex items-center gap-2.5 cursor-pointer group shrink-0"
+          className="flex items-center gap-2 cursor-pointer group shrink-0"
         >
-          <div className="w-9 h-9 rounded-lg bg-rose-600 dark:bg-rose-500 text-white flex items-center justify-center font-bold text-lg font-jp shadow-sm group-hover:scale-105 transition-transform">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-rose-600 dark:bg-rose-500 text-white flex items-center justify-center font-bold text-base sm:text-lg font-jp shadow-sm group-hover:scale-105 transition-transform">
             木
           </div>
           <div className="flex flex-col">
-            <span className="text-base sm:text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100 font-jp leading-tight">
-              木漏れ日 <span className="font-normal font-sans text-stone-600 dark:text-stone-400 text-sm sm:text-base hidden sm:inline">Komorebi</span>
+            <span className="text-sm sm:text-base font-bold tracking-tight text-stone-900 dark:text-stone-100 font-jp leading-tight">
+              木漏れ日 <span className="font-normal font-sans text-stone-600 dark:text-stone-400 text-xs sm:text-sm hidden sm:inline">Komorebi</span>
             </span>
-            <span className="text-[11px] text-stone-500 dark:text-stone-400 font-medium hidden sm:block">
+            <span className="text-[10px] text-stone-500 dark:text-stone-400 font-medium hidden 2xl:block">
               {t('brandSubtitle')}
             </span>
           </div>
         </div>
 
-        {/* Zone 2: Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1">
+        {/* Zone 2: Navigation Links (Desktop xl+) */}
+        <nav className="hidden xl:flex items-center gap-0.5 min-w-0">
           <button
             onClick={() => setCurrentTab('dashboard')}
-            className={`px-2.5 py-1.5 text-xs xl:text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
               currentTab === 'dashboard'
                 ? 'bg-stone-200/80 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-semibold shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900'
@@ -109,7 +148,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => setCurrentTab('manual')}
-            className={`px-2.5 py-1.5 text-xs xl:text-sm font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1 ${
               currentTab === 'manual'
                 ? 'bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-200 font-semibold shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900'
@@ -120,7 +159,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => setCurrentTab('kana')}
-            className={`px-2.5 py-1.5 text-xs xl:text-sm font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap flex items-center gap-1 ${
               currentTab === 'kana'
                 ? 'bg-stone-200/80 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-semibold shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900'
@@ -131,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => setCurrentTab('decks')}
-            className={`px-2.5 py-1.5 text-xs xl:text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
               currentTab === 'decks'
                 ? 'bg-stone-200/80 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-semibold shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900'
@@ -141,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => setCurrentTab('kanji')}
-            className={`px-2.5 py-1.5 text-xs xl:text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
               currentTab === 'kanji'
                 ? 'bg-stone-200/80 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-semibold shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900'
@@ -151,7 +190,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => setCurrentTab('cards')}
-            className={`px-2.5 py-1.5 text-xs xl:text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
               currentTab === 'cards'
                 ? 'bg-stone-200/80 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-semibold shadow-xs'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-900'
@@ -162,7 +201,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Zone 3: Actions & Auth */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Language Switcher */}
           <button
             onClick={onToggleLanguage}
@@ -170,13 +209,13 @@ export const Header: React.FC<HeaderProps> = ({
             className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold text-stone-800 dark:text-stone-200 shadow-2xs transition-colors"
           >
             <span className="text-sm leading-none">{lang === 'uk' ? '🇺🇦' : '🇬🇧'}</span>
-            <span className="font-mono hidden sm:inline">{lang === 'uk' ? 'УКР' : 'ENG'}</span>
+            <span className="font-mono hidden 2xl:inline">{lang === 'uk' ? 'УКР' : 'ENG'}</span>
           </button>
 
           <button
             onClick={onQuickAudioTest}
             title={t('audioTestTitle')}
-            className="hidden sm:inline-flex p-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+            className="hidden md:inline-flex p-2 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
             aria-label="Test Japanese voice"
           >
             <Volume2 className="w-4 h-4" />
@@ -194,10 +233,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenCardCreator}
             title={t('btnAddCard')}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-lg shadow-sm hover:shadow transition-all active:scale-95 whitespace-nowrap"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 rounded-lg shadow-sm hover:shadow transition-all active:scale-95 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{t('btnAddCard')}</span>
+            <span className="hidden 2xl:inline">{t('btnAddCard')}</span>
           </button>
 
           {/* Divider */}
@@ -205,34 +244,78 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Supabase Google Auth Controls */}
           {user ? (
-            <div className="flex items-center gap-2">
-              <div
-                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800"
-                title={displayName}
-              >
-                {safeAvatarUrl && !avatarFailed ? (
-                  <img
-                    src={safeAvatarUrl}
-                    alt={displayName}
-                    referrerPolicy="no-referrer"
-                    onError={() => setAvatarFailed(true)}
-                    className="w-6 h-6 rounded-full object-cover shrink-0"
+            <div className="flex items-center gap-1.5" ref={profileMenuRef}>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setIsProfileMenuOpen(prev => !prev)}
+                  aria-expanded={isProfileMenuOpen}
+                  aria-haspopup="menu"
+                  title={displayName}
+                  className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-lg bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 transition-colors cursor-pointer"
+                >
+                  {safeAvatarUrl && !avatarFailed ? (
+                    <img
+                      src={safeAvatarUrl}
+                      alt={displayName}
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarFailed(true)}
+                      className="w-6 h-6 rounded-full object-cover shrink-0"
+                    />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center justify-center text-xs font-bold shrink-0">
+                      {initials || <UserIcon className="w-3.5 h-3.5" />}
+                    </div>
+                  )}
+                  <span className="text-xs font-medium text-stone-800 dark:text-stone-200 max-w-[90px] truncate hidden sm:inline">
+                    {displayName}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-stone-400 transition-transform ${
+                      isProfileMenuOpen ? 'rotate-180' : ''
+                    }`}
                   />
-                ) : (
-                  <div className="w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center justify-center text-xs font-bold shrink-0">
-                    {initials || <UserIcon className="w-3.5 h-3.5" />}
+                </button>
+
+                {/* Dropdown Menu */}
+                {isProfileMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-56 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                  >
+                    <div className="px-3.5 py-2 border-b border-stone-100 dark:border-stone-800">
+                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 truncate">
+                        {displayName}
+                      </p>
+                      {user.email && (
+                        <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                          {user.email}
+                        </p>
+                      )}
+                    </div>
+                    <div className="p-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleSignOutClick}
+                        disabled={authLoading}
+                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>{t('btnSignOut')}</span>
+                      </button>
+                    </div>
                   </div>
                 )}
-                <span className="text-xs font-medium text-stone-800 dark:text-stone-200 max-w-[100px] truncate hidden sm:inline">
-                  {displayName}
-                </span>
               </div>
 
+              {/* Direct Sign-Out Button beside profile */}
               <button
-                onClick={onSignOut}
+                type="button"
+                onClick={handleSignOutClick}
                 disabled={authLoading}
                 title={t('btnSignOut')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-300 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-stone-700 dark:text-stone-300 bg-white dark:bg-stone-900 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-stone-200 dark:border-stone-800 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">{t('btnSignOut')}</span>
@@ -240,9 +323,10 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           ) : (
             <button
+              type="button"
               onClick={onSignInWithGoogle}
               disabled={authLoading}
-              className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-stone-800 dark:text-stone-100 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg shadow-2xs transition-colors whitespace-nowrap disabled:opacity-50"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-stone-800 dark:text-stone-100 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg shadow-2xs transition-colors whitespace-nowrap disabled:opacity-50 cursor-pointer"
             >
               <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{t('btnSignInGoogle')}</span>
@@ -251,8 +335,8 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Tab Bar */}
-      <div className="lg:hidden flex items-center justify-around border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 px-2 py-1.5 overflow-x-auto">
+      {/* Tablet & Mobile Tab Bar (below xl) */}
+      <div className="xl:hidden flex items-center justify-around border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 px-2 py-1.5 overflow-x-auto">
         <button
           onClick={() => setCurrentTab('dashboard')}
           className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
