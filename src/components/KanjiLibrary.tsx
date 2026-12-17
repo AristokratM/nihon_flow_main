@@ -230,6 +230,16 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
       {/* Kanji Detail Modal with Animated Stroke Player & Canvas Practice */}
       {selectedKanji && (() => {
         const progress = getKanjiProgress(selectedKanji.character);
+        const navList = filteredKanji.length > 1 ? filteredKanji : kanjiList;
+        const currentIndex = navList.findIndex(k => k.character === selectedKanji.character);
+        const handleNextKanji =
+          navList.length > 1
+            ? () => {
+                const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % navList.length : 0;
+                setSelectedKanji(navList[nextIndex]);
+              }
+            : undefined;
+
         return (
           <KanjiDetailModal
             kanji={selectedKanji}
@@ -239,6 +249,7 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
             onCompleteWriting={(ratedMastery) =>
               onRecordWritingPractice(selectedKanji.character, 'kanji', ratedMastery)
             }
+            onNextCharacter={handleNextKanji}
             lang={lang}
             onOpenGuide={() => setShowGuideModal(true)}
             onClose={() => setSelectedKanji(null)}
@@ -264,6 +275,7 @@ interface KanjiDetailModalProps {
   writingMastery: MasteryLevel;
   writingReviewsCount: number;
   onCompleteWriting: (ratedMastery: MasteryLevel) => void;
+  onNextCharacter?: () => void;
   lang: AppLanguage;
   onOpenGuide: () => void;
   onClose: () => void;
@@ -275,6 +287,7 @@ const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
   writingMastery,
   writingReviewsCount,
   onCompleteWriting,
+  onNextCharacter,
   lang, 
   onOpenGuide, 
   onClose 
@@ -455,6 +468,7 @@ const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
                 writingMastery={writingMastery}
                 writingReviewsCount={writingReviewsCount}
                 onCompleteWriting={onCompleteWriting}
+                onNextCharacter={onNextCharacter}
                 lang={lang}
               />
             )}

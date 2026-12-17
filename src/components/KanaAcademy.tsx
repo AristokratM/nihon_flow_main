@@ -477,6 +477,18 @@ export const KanaAcademy: React.FC<KanaAcademyProps> = ({
                     onCompleteWriting={(ratedMastery) =>
                       onRecordWritingPractice(selectedKana.kana, selectedKana.type, ratedMastery)
                     }
+                    onNextCharacter={
+                      filteredKana.length > 1
+                        ? () => {
+                            const idx = filteredKana.findIndex(
+                              (k) => k.kana === selectedKana.kana
+                            );
+                            const nextIdx =
+                              idx >= 0 ? (idx + 1) % filteredKana.length : 0;
+                            setSelectedKana(filteredKana[nextIdx]);
+                          }
+                        : undefined
+                    }
                     lang={lang}
                   />
                 </div>
