@@ -3,12 +3,13 @@ import { AppLanguage } from '../types';
 export const TRANSLATIONS = {
   uk: {
     // Top Bar
-    brandSubtitle: 'Японська для початківців',
-    navDashboard: 'Панель',
-    navManual: 'Підручник з нуля',
-    navKana: 'Академія кана',
-    navDecks: 'Колоди карток',
-    navKanji: 'Кандзі (ієрогліфи)',
+    brandSubtitle: 'Японська з нуля',
+    navStudy: 'Навчання',
+    navDashboard: 'Навчання',
+    navManual: 'Підручник',
+    navKana: 'Абетка кана',
+    navDecks: 'Колоди',
+    navKanji: 'Кандзі',
     navCards: 'Усі картки',
     btnAddCard: 'Додати картку',
     audioTestTitle: 'Прослухати тестове привітання',
@@ -20,6 +21,14 @@ export const TRANSLATIONS = {
     authSignInError: 'Не вдалося виконати вхід через Google. Спробуйте ще раз.',
     authSignOutError: 'Не вдалося вийти з акаунта. Спробуйте ще раз.',
     authUserFallback: 'Користувач',
+    btnStartLearning: 'Почати навчання',
+    btnContinueLearning: 'Продовжити навчання',
+    greetingNew: 'Вивчайте японську спокійно та крок за кроком',
+    greetingReturning: 'З поверненням',
+    greetingSubNew: 'Почніть із базових фраз — з перекладом, озвученням і без зайвого.',
+    greetingSubReturning: 'Продовжуйте у своєму темпі — ваш прогрес збережено.',
+    btnBackToStudy: 'Назад до навчання',
+    btnAllCards: 'Усі картки',
 
     // Dashboard
     heroBadge: 'Для початківців з нуля',
@@ -45,6 +54,9 @@ export const TRANSLATIONS = {
     statNotActiveToday: 'Почніть заняття сьогодні',
     statDailyGoal: 'Денна мета',
     statCards: 'карток',
+    btnEditGoal: 'Змінити',
+    dailyGoalPrompt: 'Карток на день',
+    btnSave: 'Зберегти',
 
     // Dashboard sections
     secDecks: 'Ваші навчальні колоди',
@@ -193,12 +205,13 @@ export const TRANSLATIONS = {
   },
   en: {
     // Top Bar
-    brandSubtitle: 'Japanese for Beginners',
-    navDashboard: 'Dashboard',
-    navManual: 'Learning Manual',
-    navKana: 'Kana Academy',
-    navDecks: 'Study Decks',
-    navKanji: 'Kanji Library',
+    brandSubtitle: 'Japanese from Zero',
+    navStudy: 'Study',
+    navDashboard: 'Study',
+    navManual: 'Manual',
+    navKana: 'Kana',
+    navDecks: 'Decks',
+    navKanji: 'Kanji',
     navCards: 'All Cards',
     btnAddCard: 'Add Card',
     audioTestTitle: 'Listen to sample greeting',
@@ -210,6 +223,14 @@ export const TRANSLATIONS = {
     authSignInError: 'Could not sign in with Google. Please try again.',
     authSignOutError: 'Could not sign out. Please try again.',
     authUserFallback: 'User',
+    btnStartLearning: 'Start Learning',
+    btnContinueLearning: 'Continue Learning',
+    greetingNew: 'Learn Japanese calmly, one step at a time',
+    greetingReturning: 'Welcome back',
+    greetingSubNew: 'Start with essential phrases — translations, audio, zero clutter.',
+    greetingSubReturning: 'Pick up right where you left off.',
+    btnBackToStudy: 'Back to Study',
+    btnAllCards: 'All Cards',
 
     // Dashboard
     heroBadge: 'Absolute Beginner Friendly · Start From Zero',
@@ -235,6 +256,9 @@ export const TRANSLATIONS = {
     statNotActiveToday: 'Start studying today',
     statDailyGoal: 'Daily Goal',
     statCards: 'cards',
+    btnEditGoal: 'Edit',
+    dailyGoalPrompt: 'Cards per day',
+    btnSave: 'Save',
 
     // Dashboard sections
     secDecks: 'Your Study Decks',

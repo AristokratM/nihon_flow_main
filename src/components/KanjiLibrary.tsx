@@ -48,46 +48,41 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({ kanjiList, lang }) =
   });
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 animate-in fade-in duration-200">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8 animate-in fade-in duration-200">
       {/* Header section */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
-        <div>
-          <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider font-mono">
-            {t('kanjiBadge')}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 mt-1 font-jp">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-stone-200/70 dark:border-stone-800/80">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
             {t('kanjiTitle')}
           </h1>
-          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1 max-w-2xl">
+          <p className="text-sm text-stone-500 dark:text-stone-400 max-w-xl">
             {t('kanjiDesc')}
           </p>
         </div>
 
         {/* Level filter tabs & Educational Stroke Count Button */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Guide Explainer Button */}
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => setShowGuideModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
           >
-            <HelpCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+            <HelpCircle className="w-3.5 h-3.5" />
             <span>{lang === 'uk' ? 'Що означає кількість рисок?' : 'What does stroke count mean?'}</span>
           </button>
 
-          {/* Level filter tabs */}
-          <div className="flex items-center gap-1 p-1 bg-stone-200/70 dark:bg-stone-900 rounded-lg shrink-0">
+          <div className="flex items-center gap-1 p-1 bg-stone-100 dark:bg-stone-900 rounded-lg shrink-0">
             {(['all', 'N5', 'N4'] as const).map(level => (
               <button
                 key={level}
                 onClick={() => setSelectedJlpt(level)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   selectedJlpt === level
-                    ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs font-semibold'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+                    ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-2xs font-semibold'
+                    : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
                 }`}
               >
-                {level === 'all' ? (lang === 'uk' ? 'Усі Кандзі' : 'All Kanji') : `JLPT ${level}`}
+                {level === 'all' ? (lang === 'uk' ? 'Усі' : 'All') : level}
               </button>
             ))}
           </div>
@@ -95,74 +90,57 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({ kanjiList, lang }) =
       </div>
 
       {/* Search Bar */}
-      <div className="relative mb-6">
+      <div className="relative max-w-md">
         <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t('kanjiSearchPlaceholder')}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500 transition-all shadow-xs"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200/80 dark:border-stone-800 bg-white dark:bg-stone-900 text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all"
         />
         {searchQuery && (
           <button
             onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 text-xs"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 text-xs cursor-pointer"
           >
-            Clear
+            ✕
           </button>
         )}
       </div>
 
       {/* Kanji Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-5">
         {filteredKanji.map((kanji) => {
           const displayMeaning = lang === 'uk' && kanji.meaningUk 
             ? kanji.meaningUk 
             : kanji.meaning;
-          const subMeaning = lang === 'uk' && kanji.meaningUk ? kanji.meaning : null;
 
           return (
             <div
               key={kanji.character}
               onClick={() => setSelectedKanji(kanji)}
-              className="group cursor-pointer bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-850 border border-stone-200 dark:border-stone-800 hover:border-rose-300 dark:hover:border-rose-900/60 rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 shadow-xs hover:shadow flex flex-col items-center text-center select-none"
+              className="group cursor-pointer bg-white dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800/80 hover:border-stone-300 dark:hover:border-stone-700 rounded-2xl p-6 transition-all duration-200 flex flex-col items-center text-center select-none"
             >
-              {/* Top Tag & Stroke */}
-              <div className="w-full flex items-center justify-between text-[11px] text-stone-400 dark:text-stone-500 mb-2">
-                <span className="font-mono text-rose-600 dark:text-rose-400 font-semibold">{kanji.jlpt}</span>
-                <span 
-                  className="hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer font-medium"
-                  title={lang === 'uk' ? 'Кількість неперервних ліній (какусу). Натисніть для перегляду анімації' : 'Stroke count (kakusu). Click to view stroke order'}
-                >
-                  {kanji.strokes} {t('strokes')}
-                </span>
+              {/* Quiet Metadata */}
+              <div className="w-full flex items-center justify-between text-[11px] text-stone-400 dark:text-stone-500 mb-3">
+                <span>{kanji.jlpt}</span>
+                <span className="tabular-nums">{kanji.strokes} {t('strokes')}</span>
               </div>
 
               {/* Kanji Character */}
-              <div className="text-4xl sm:text-5xl font-bold font-jp text-stone-900 dark:text-stone-100 group-hover:scale-105 transition-transform my-1">
+              <div className="text-5xl font-semibold font-jp text-stone-900 dark:text-stone-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors my-2">
                 {kanji.character}
               </div>
 
               {/* Meaning */}
-              <div className="text-xs font-semibold text-stone-800 dark:text-stone-200 truncate w-full mt-1">
+              <div className="text-sm font-medium text-stone-800 dark:text-stone-200 truncate w-full mt-2">
                 {displayMeaning}
               </div>
 
-              {subMeaning && (
-                <div className="text-[10px] text-stone-400 truncate w-full">
-                  EN: {subMeaning}
-                </div>
-              )}
-
               {/* Main Reading */}
-              <div className="text-[11px] text-stone-500 dark:text-stone-400 font-jp truncate w-full mt-0.5">
+              <div className="text-xs text-stone-400 dark:text-stone-500 font-jp truncate w-full mt-1">
                 {kanji.kunyomi[0] || kanji.onyomi[0]}
-              </div>
-
-              <div className="mt-3 pt-2 w-full border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-center gap-1.5 text-[11px] text-stone-500 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-                <PlayCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                <span className="font-medium">{lang === 'uk' ? 'Порядок рисок' : 'Stroke order'}</span>
               </div>
             </div>
           );

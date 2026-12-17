@@ -22,7 +22,6 @@ import {
   getYesterdayDateString
 } from './utils/storage';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_USER_STATS } from './data/initialData';
-import { playJapaneseSpeech } from './utils/audio';
 import { supabase } from './lib/supabase';
 import {
   loadAllCloudData,
@@ -449,10 +448,25 @@ export default function App() {
     setCurrentTab('cards');
   }, []);
 
-  // Quick Audio Greeting Test
-  const handleQuickAudioTest = useCallback(async () => {
-    await playJapaneseSpeech('こんにちは！今日も日本語の勉強を頑張りましょう！');
+  // Browse all cards
+  const handleBrowseAllCards = useCallback(() => {
+    setDeckFilterForCards('all');
+    setCurrentTab('cards');
   }, []);
+
+  // Update daily study goal (persisted to localStorage & synced to Supabase `profiles.daily_goal`)
+  const handleUpdateDailyGoal = useCallback((newGoal: number) => {
+    const clamped = Math.max(1, Math.min(200, Math.round(newGoal)));
+    setUserStats(prev => ({
+      ...prev,
+      dailyGoal: clamped,
+    }));
+  }, []);
+
+  const userDisplayName =
+    (user?.user_metadata?.full_name as string | undefined) ||
+    (user?.user_metadata?.name as string | undefined) ||
+    null;
 
   return (
     <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 transition-colors">
@@ -463,10 +477,8 @@ export default function App() {
           setActiveStudyDeck(null);
           setCurrentTab(tab);
         }}
-        onOpenCardCreator={() => setIsCardCreatorOpen(true)}
         darkMode={darkMode}
         toggleDarkMode={toggleDarkMode}
-        onQuickAudioTest={handleQuickAudioTest}
         lang={lang}
         onToggleLanguage={toggleLanguage}
         user={user}
@@ -477,7 +489,7 @@ export default function App() {
 
       {/* Dismissible Auth Notice (only shown if sign-in/out encounters an issue or env vars are missing) */}
       {authNotice && (
-        <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
+        <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-4">
           <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200">
             <span>{authNotice}</span>
             <button
@@ -507,14 +519,14 @@ export default function App() {
               <Dashboard
                 decks={decks}
                 cards={cards}
-                kanjiList={kanjiList}
                 userStats={userStats}
+                userName={userDisplayName}
                 onStartStudy={(deck) => setActiveStudyDeck(deck)}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}
-                onGoToKanji={() => setCurrentTab('kanji')}
                 onGoToDecks={() => setCurrentTab('decks')}
-                onGoToKana={() => setCurrentTab('kana')}
-                onGoToManual={() => setCurrentTab('manual')}
+                onBrowseDeckCards={handleBrowseDeckCards}
+                onBrowseAllCards={handleBrowseAllCards}
+                onUpdateDailyGoal={handleUpdateDailyGoal}
                 lang={lang}
               />
             )}
@@ -546,6 +558,8 @@ export default function App() {
                 cards={cards}
                 onStartStudy={(deck) => setActiveStudyDeck(deck)}
                 onBrowseDeckCards={handleBrowseDeckCards}
+                onBrowseAllCards={handleBrowseAllCards}
+                onBackToStudy={() => setCurrentTab('dashboard')}
                 onCreateDeck={handleCreateDeck}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}
                 lang={lang}
@@ -561,12 +575,14 @@ export default function App() {
 
             {currentTab === 'cards' && (
               <AllCardsBrowser
+                key={deckFilterForCards}
                 decks={decks}
                 cards={cards}
                 initialDeckFilter={deckFilterForCards}
                 onUpdateCardMastery={handleUpdateCardMastery}
                 onDeleteCard={handleDeleteCard}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}
+                onBackToStudy={() => setCurrentTab('dashboard')}
                 lang={lang}
               />
             )}
@@ -584,19 +600,19 @@ export default function App() {
       />
 
       {/* Subtle Zen Footer */}
-      <footer className="border-t border-stone-200 dark:border-stone-850 py-6 text-center text-xs text-stone-500 dark:text-stone-400">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <footer className="border-t border-stone-200/80 dark:border-stone-800/80 py-6 text-center text-xs text-stone-500 dark:text-stone-400">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-bold font-jp text-rose-600 dark:text-rose-400">木漏れ日</span>
+            <span className="font-semibold font-jp text-rose-600 dark:text-rose-400">木漏れ日</span>
             <span>·</span>
             <span>
-              {lang === 'uk' ? 'Komorebi · Вивчення японської мови з нуля' : 'Komorebi Japanese Study for Beginners'}
+              {lang === 'uk' ? 'Komorebi · Японська з нуля' : 'Komorebi · Japanese from zero'}
             </span>
           </div>
-          <div className="text-[11px] text-stone-400">
+          <div className="text-[11px] text-stone-400 dark:text-stone-500">
             {lang === 'uk' 
-              ? 'Інтервальні повторення, практика письма та озвучення · Натисніть Space для перевертання'
-              : 'Spaced Repetition & Kanji Stroke Practice · Press Space to flip in study mode'}
+              ? 'Натисніть Space, щоб перевернути картку під час навчання'
+              : 'Press Space to flip cards during study'}
           </div>
         </div>
       </footer>

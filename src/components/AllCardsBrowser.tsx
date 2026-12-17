@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 import { 
+  ArrowLeft,
   Search, 
   Volume2, 
   Trash2, 
-  Plus, 
-  Filter, 
-  Sparkles, 
-  BookOpen, 
-  ArrowUpDown, 
-  CheckCircle2 
+  Plus
 } from 'lucide-react';
 import { AppLanguage, Deck, Flashcard, MasteryLevel } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
@@ -21,6 +17,7 @@ interface AllCardsBrowserProps {
   onUpdateCardMastery: (cardId: string, mastery: MasteryLevel) => void;
   onDeleteCard: (cardId: string) => void;
   onOpenCardCreator: () => void;
+  onBackToStudy: () => void;
   lang: AppLanguage;
 }
 
@@ -31,6 +28,7 @@ export const AllCardsBrowser: React.FC<AllCardsBrowserProps> = ({
   onUpdateCardMastery,
   onDeleteCard,
   onOpenCardCreator,
+  onBackToStudy,
   lang,
 }) => {
   const { t } = useTranslation(lang);
@@ -76,32 +74,41 @@ export const AllCardsBrowser: React.FC<AllCardsBrowserProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6 animate-in fade-in duration-200">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-stone-200 dark:border-stone-800">
-        <div>
-          <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 uppercase tracking-wider font-mono">
-            {t('cardsBadge')}
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 font-jp mt-1">
-            {t('cardsTitle')}
-          </h1>
-          <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
-            {t('cardsDesc')}
-          </p>
-        </div>
-
+      <div className="space-y-4 pb-6 border-b border-stone-200/70 dark:border-stone-800/80">
         <button
-          onClick={onOpenCardCreator}
-          className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 shadow-xs shrink-0"
+          type="button"
+          onClick={onBackToStudy}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
-          <span>{t('btnAddCard')}</span>
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>{t('btnBackToStudy')}</span>
         </button>
+
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+              {t('cardsTitle')}
+            </h1>
+            <p className="text-sm text-stone-500 dark:text-stone-400">
+              {t('cardsDesc')}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenCardCreator}
+            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>{t('btnAddCard')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Filters and Search Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white dark:bg-stone-900 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Search */}
         <div className="relative">
           <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
