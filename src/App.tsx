@@ -15,6 +15,7 @@ import {
   MasteryLevel,
   NavigationTab,
   UserStats,
+  WritingCharType,
   WritingProgressMap,
 } from './types';
 import { 
@@ -46,6 +47,7 @@ import {
   upsertCustomCard,
   deleteCustomCard,
   seedInitialLocalDataToCloud,
+  getWritingProgressKey,
   STANDARD_CARD_IDS,
   type ProfileData,
 } from './utils/cloudProgress';
@@ -449,51 +451,36 @@ export default function App() {
     }
   }, [user]);
 
-  // Writing practice handler — updates ONLY `writing_mastery` & `writing_reviews_count` without overwriting study mastery
-  const handleRecordWritingPractice = useCallback((cardId: string) => {
-    const existingWriting = latestLocalStateRef.current.writingProgress[cardId];
-    const matchingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
-    const prevMastery: MasteryLevel =
-      existingWriting?.writingMastery ?? matchingCard?.writingMastery ?? 0;
-    const prevCount =
-      existingWriting?.writingReviewsCount ?? matchingCard?.writingReviewsCount ?? 0;
+  // Writing practice handler — upserts ONLY `user_writing_progress` on explicit attempt completion/rating
+  const handleRecordWritingPractice = useCallback(
+    (character: string, charType: WritingCharType, ratedMastery: MasteryLevel) => {
+      const key = getWritingProgressKey(charType, character);
+      const existingWriting = latestLocalStateRef.current.writingProgress[key];
+      const nextReviewsCount = (existingWriting?.reviewsCount ?? 0) + 1;
+      const nowIso = new Date().toISOString();
 
-    const nextWritingMastery = Math.min(3, prevMastery + 1) as MasteryLevel;
-    const nextWritingReviewsCount = prevCount + 1;
-    const nowIso = new Date().toISOString();
+      setWritingProgress(prev => ({
+        ...prev,
+        [key]: {
+          character,
+          charType,
+          mastery: ratedMastery,
+          reviewsCount: nextReviewsCount,
+          updatedAt: nowIso,
+        },
+      }));
 
-    setWritingProgress(prev => ({
-      ...prev,
-      [cardId]: {
-        writingMastery: nextWritingMastery,
-        writingReviewsCount: nextWritingReviewsCount,
-        updatedAt: nowIso,
-      },
-    }));
+      if (user) {
+        void upsertWritingProgress(user.id, character, charType, ratedMastery, nextReviewsCount);
+      }
+    },
+    [user]
+  );
 
-    if (matchingCard) {
-      setCards(prevCards =>
-        prevCards.map(c =>
-          c.id === cardId
-            ? {
-                ...c,
-                writingMastery: nextWritingMastery,
-                writingReviewsCount: nextWritingReviewsCount,
-              }
-            : c
-        )
-      );
-    }
-
-    if (user) {
-      void upsertWritingProgress(user.id, cardId, nextWritingMastery, nextWritingReviewsCount);
-    }
-  }, [user]);
-
-  // Character study progress handler (e.g. Kana quiz) — updates ONLY study mastery & reviews_count
-  const handleRecordCharacterStudy = useCallback((cardId: string, newMastery: MasteryLevel) => {
-    const existingStudy = latestLocalStateRef.current.characterStudyProgress[cardId];
-    const matchingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
+  // Character study progress handler (e.g. Kana quiz) — saves locally & syncs to `user_card_progress` ONLY if a real flashcard matches
+  const handleRecordCharacterStudy = useCallback((character: string, newMastery: MasteryLevel) => {
+    const matchingCard = latestLocalStateRef.current.cards.find(c => c.japanese === character);
+    const existingStudy = latestLocalStateRef.current.characterStudyProgress[character];
     const prevCount = Math.max(
       existingStudy?.reviewsCount ?? 0,
       matchingCard?.reviewsCount ?? 0
@@ -503,7 +490,7 @@ export default function App() {
 
     setCharacterStudyProgress(prev => ({
       ...prev,
-      [cardId]: {
+      [character]: {
         mastery: newMastery,
         reviewsCount: nextReviewsCount,
         updatedAt: nowIso,
@@ -513,7 +500,7 @@ export default function App() {
     if (matchingCard) {
       setCards(prevCards =>
         prevCards.map(c =>
-          c.id === cardId
+          c.id === matchingCard.id
             ? {
                 ...c,
                 mastery: newMastery,
@@ -523,10 +510,10 @@ export default function App() {
             : c
         )
       );
-    }
 
-    if (user) {
-      void upsertCardProgress(user.id, cardId, newMastery, nextReviewsCount);
+      if (user) {
+        void upsertCardProgress(user.id, matchingCard.id, newMastery, nextReviewsCount);
+      }
     }
   }, [user]);
 

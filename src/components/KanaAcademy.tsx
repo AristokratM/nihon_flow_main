@@ -16,11 +16,12 @@ import {
   Flashcard,
   KanaItem,
   MasteryLevel,
+  WritingCharType,
   WritingProgressMap,
 } from '../types';
 import { HIRAGANA_DATA, KATAKANA_DATA } from '../data/kanaData';
 import { playJapaneseSpeech } from '../utils/audio';
-import { getKanaCardId, masteryToPercent } from '../utils/cloudProgress';
+import { getWritingProgressKey, masteryToPercent } from '../utils/cloudProgress';
 import { useTranslation } from '../utils/i18n';
 import { WritingCanvasPad } from './WritingCanvasPad';
 
@@ -29,8 +30,12 @@ interface KanaAcademyProps {
   cards: Flashcard[];
   writingProgress: WritingProgressMap;
   characterStudyProgress: CharacterStudyMap;
-  onRecordWritingPractice: (cardId: string) => void;
-  onRecordCharacterStudy: (cardId: string, newMastery: MasteryLevel) => void;
+  onRecordWritingPractice: (
+    character: string,
+    charType: WritingCharType,
+    mastery: MasteryLevel
+  ) => void;
+  onRecordCharacterStudy: (character: string, newMastery: MasteryLevel) => void;
   lang: AppLanguage;
 }
 
@@ -59,19 +64,15 @@ export const KanaAcademy: React.FC<KanaAcademyProps> = ({
 
   const currentDataset = activeType === 'hiragana' ? HIRAGANA_DATA : KATAKANA_DATA;
 
-  const getKanaProgress = (kanaChar: string) => {
-    const cardId = getKanaCardId(kanaChar);
-    const matchingCard = cards.find((c) => c.id === cardId || c.japanese === kanaChar);
+  const getKanaProgress = (item: KanaItem) => {
+    const matchingCard = cards.find((c) => c.japanese === item.kana);
     const studyMastery: MasteryLevel =
-      matchingCard?.mastery ?? characterStudyProgress[cardId]?.mastery ?? 0;
-    const wEntry = writingProgress[cardId];
-    const writingMastery: MasteryLevel =
-      wEntry?.writingMastery ?? matchingCard?.writingMastery ?? 0;
-    const writingReviewsCount =
-      wEntry?.writingReviewsCount ?? matchingCard?.writingReviewsCount ?? 0;
+      matchingCard?.mastery ?? characterStudyProgress[item.kana]?.mastery ?? 0;
+    const wEntry = writingProgress[getWritingProgressKey(item.type, item.kana)];
+    const writingMastery: MasteryLevel = wEntry?.mastery ?? 0;
+    const writingReviewsCount = wEntry?.reviewsCount ?? 0;
 
     return {
-      cardId,
       studyMastery,
       studyPercent: masteryToPercent(studyMastery),
       writingMastery,
@@ -132,11 +133,11 @@ export const KanaAcademy: React.FC<KanaAcademyProps> = ({
       setQuizScore(prev => prev + 1);
     }
 
-    const { cardId, studyMastery } = getKanaProgress(currentQ.kana.kana);
+    const { studyMastery } = getKanaProgress(currentQ.kana);
     const nextStudyMastery: MasteryLevel = isCorrect
       ? (Math.min(3, studyMastery + 1) as MasteryLevel)
       : (Math.max(1, studyMastery) as MasteryLevel);
-    onRecordCharacterStudy(cardId, nextStudyMastery);
+    onRecordCharacterStudy(currentQ.kana.kana, nextStudyMastery);
 
     const updated = [...quizQuestions];
     updated[quizQuestionIndex].answered = option;
@@ -275,7 +276,7 @@ export const KanaAcademy: React.FC<KanaAcademyProps> = ({
       {/* Kana Interactive Grid */}
       <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4">
         {filteredKana.map((item) => {
-          const progress = getKanaProgress(item.kana);
+          const progress = getKanaProgress(item);
           return (
             <div
               key={item.kana}
@@ -337,7 +338,7 @@ export const KanaAcademy: React.FC<KanaAcademyProps> = ({
 
       {/* Kana Detail Modal with Overview & Writing Practice Canvas */}
       {selectedKana && (() => {
-        const progress = getKanaProgress(selectedKana.kana);
+        const progress = getKanaProgress(selectedKana);
         return (
           <div 
             className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in"
@@ -473,7 +474,9 @@ export const KanaAcademy: React.FC<KanaAcademyProps> = ({
                     character={selectedKana.kana}
                     writingMastery={progress.writingMastery}
                     writingReviewsCount={progress.writingReviewsCount}
-                    onCompleteWriting={() => onRecordWritingPractice(progress.cardId)}
+                    onCompleteWriting={(ratedMastery) =>
+                      onRecordWritingPractice(selectedKana.kana, selectedKana.type, ratedMastery)
+                    }
                     lang={lang}
                   />
                 </div>

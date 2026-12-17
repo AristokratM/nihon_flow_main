@@ -9,7 +9,7 @@ interface WritingCanvasPadProps {
   expectedStrokes?: number;
   writingMastery: MasteryLevel;
   writingReviewsCount: number;
-  onCompleteWriting: () => void;
+  onCompleteWriting: (ratedMastery: MasteryLevel) => void;
   lang: AppLanguage;
 }
 
@@ -137,15 +137,15 @@ export const WritingCanvasPad: React.FC<WritingCanvasPadProps> = ({
     setIsDrawing(false);
   };
 
-  const handleFinishPractice = () => {
+  const handleRateAttempt = (rating: MasteryLevel) => {
     if (!hasDrawn) return;
-    onCompleteWriting();
+    onCompleteWriting(rating);
     setJustSaved(true);
   };
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* Compact Writing Progress Header */}
+      {/* Compact Writing Header */}
       <div className="w-full flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-2">
         <span className="font-semibold text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
           <PenTool className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
@@ -222,13 +222,13 @@ export const WritingCanvasPad: React.FC<WritingCanvasPadProps> = ({
         />
       </div>
 
-      {/* Complete Practice Action */}
+      {/* Explicit Completion & Rating Action (only triggers save on click, never on canvas stroke) */}
       <div className="w-[240px] mt-3">
         {justSaved ? (
           <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-700 dark:text-emerald-300">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <Check className="w-3.5 h-3.5 shrink-0" />
-              <span>{isUk ? 'Практику зараховано' : 'Practice saved'}</span>
+              <span>{isUk ? 'Спробу збережено' : 'Attempt saved'}</span>
             </span>
             <button
               type="button"
@@ -239,24 +239,39 @@ export const WritingCanvasPad: React.FC<WritingCanvasPadProps> = ({
               <span>{isUk ? 'Ще раз' : 'Again'}</span>
             </button>
           </div>
+        ) : hasDrawn ? (
+          <div className="space-y-1.5">
+            <p className="text-[11px] text-center text-stone-500 dark:text-stone-400">
+              {isUk ? 'Оцініть спробу, щоб зберегти прогрес:' : 'Rate your attempt to save progress:'}
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleRateAttempt(1)}
+                className="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition-colors cursor-pointer"
+              >
+                {isUk ? 'Складно' : 'Hard'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRateAttempt(2)}
+                className="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 transition-colors cursor-pointer"
+              >
+                {isUk ? 'Добре' : 'Good'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRateAttempt(3)}
+                className="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
+              >
+                {isUk ? 'Впевнено' : 'Easy'}
+              </button>
+            </div>
+          </div>
         ) : (
-          <button
-            type="button"
-            onClick={handleFinishPractice}
-            disabled={!hasDrawn}
-            className="w-full py-2 px-3 rounded-xl text-xs font-medium transition-all flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white disabled:bg-stone-100 disabled:text-stone-400 dark:disabled:bg-stone-800 dark:disabled:text-stone-500 disabled:cursor-not-allowed cursor-pointer"
-          >
-            <Check className="w-3.5 h-3.5" />
-            <span>
-              {hasDrawn
-                ? isUk
-                  ? 'Завершити практику'
-                  : 'Complete Practice'
-                : isUk
-                  ? 'Намалюйте знак на полотні'
-                  : 'Draw the character above'}
-            </span>
-          </button>
+          <p className="text-[11px] text-stone-400 dark:text-stone-500 text-center py-1">
+            {isUk ? 'Намалюйте знак на полотні, щоб оцінити' : 'Draw the character above to rate'}
+          </p>
         )}
       </div>
     </div>

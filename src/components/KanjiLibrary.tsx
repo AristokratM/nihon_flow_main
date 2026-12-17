@@ -14,11 +14,12 @@ import {
   Flashcard,
   KanjiItem,
   MasteryLevel,
+  WritingCharType,
   WritingProgressMap,
 } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
 import { useTranslation } from '../utils/i18n';
-import { getKanjiCardId, masteryToPercent } from '../utils/cloudProgress';
+import { getWritingProgressKey, masteryToPercent } from '../utils/cloudProgress';
 import { KanjiStrokePlayer } from './KanjiStrokePlayer';
 import { KanjiStrokeGuideModal } from './KanjiStrokeGuideModal';
 import { WritingCanvasPad } from './WritingCanvasPad';
@@ -28,7 +29,11 @@ interface KanjiLibraryProps {
   cards: Flashcard[];
   writingProgress: WritingProgressMap;
   characterStudyProgress: CharacterStudyMap;
-  onRecordWritingPractice: (cardId: string) => void;
+  onRecordWritingPractice: (
+    character: string,
+    charType: WritingCharType,
+    mastery: MasteryLevel
+  ) => void;
   lang: AppLanguage;
 }
 
@@ -47,18 +52,14 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
 
   const getKanjiProgress = (character: string) => {
-    const cardId = getKanjiCardId(character);
-    const matchingCard = cards.find((c) => c.id === cardId || c.japanese === character);
+    const matchingCard = cards.find((c) => c.japanese === character);
     const studyMastery: MasteryLevel =
-      matchingCard?.mastery ?? characterStudyProgress[cardId]?.mastery ?? 0;
-    const wEntry = writingProgress[cardId];
-    const writingMastery: MasteryLevel =
-      wEntry?.writingMastery ?? matchingCard?.writingMastery ?? 0;
-    const writingReviewsCount =
-      wEntry?.writingReviewsCount ?? matchingCard?.writingReviewsCount ?? 0;
+      matchingCard?.mastery ?? characterStudyProgress[character]?.mastery ?? 0;
+    const wEntry = writingProgress[getWritingProgressKey('kanji', character)];
+    const writingMastery: MasteryLevel = wEntry?.mastery ?? 0;
+    const writingReviewsCount = wEntry?.reviewsCount ?? 0;
 
     return {
-      cardId,
       studyMastery,
       studyPercent: masteryToPercent(studyMastery),
       writingMastery,
@@ -235,7 +236,9 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
             studyPercent={progress.studyPercent}
             writingMastery={progress.writingMastery}
             writingReviewsCount={progress.writingReviewsCount}
-            onCompleteWriting={() => onRecordWritingPractice(progress.cardId)}
+            onCompleteWriting={(ratedMastery) =>
+              onRecordWritingPractice(selectedKanji.character, 'kanji', ratedMastery)
+            }
             lang={lang}
             onOpenGuide={() => setShowGuideModal(true)}
             onClose={() => setSelectedKanji(null)}
@@ -260,7 +263,7 @@ interface KanjiDetailModalProps {
   studyPercent: number;
   writingMastery: MasteryLevel;
   writingReviewsCount: number;
-  onCompleteWriting: () => void;
+  onCompleteWriting: (ratedMastery: MasteryLevel) => void;
   lang: AppLanguage;
   onOpenGuide: () => void;
   onClose: () => void;

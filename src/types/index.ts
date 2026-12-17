@@ -26,15 +26,17 @@ export interface Flashcard {
   notesUk?: string;
   mastery: MasteryLevel;
   reviewsCount: number;
-  writingMastery?: MasteryLevel;
-  writingReviewsCount?: number;
   lastReviewed?: string; // ISO date
   nextReviewDate?: string;
 }
 
+export type WritingCharType = 'kanji' | 'hiragana' | 'katakana';
+
 export interface WritingProgressEntry {
-  writingMastery: MasteryLevel;
-  writingReviewsCount: number;
+  character: string;
+  charType: WritingCharType;
+  mastery: MasteryLevel;
+  reviewsCount: number;
   updatedAt?: string;
 }
 

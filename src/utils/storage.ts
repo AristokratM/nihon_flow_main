@@ -6,6 +6,7 @@ import {
   KanjiItem,
   MasteryLevel,
   UserStats,
+  WritingCharType,
   WritingProgressMap,
 } from '../types';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_KANJI, INITIAL_USER_STATS } from '../data/initialData';
@@ -18,9 +19,12 @@ const STORAGE_KEYS = {
   THEME: 'komorebi_theme_v3',
   LANG: 'komorebi_lang_v3',
   BOOKMARKED_KANJI: 'komorebi_bookmarked_kanji_v3',
-  WRITING_PROGRESS: 'komorebi_writing_progress_v1',
+  WRITING_PROGRESS: 'komorebi_writing_progress_v2',
+  WRITING_PROGRESS_LEGACY: 'komorebi_writing_progress_v1',
   CHARACTER_STUDY: 'komorebi_character_study_v1',
 };
+
+const VALID_CHAR_TYPES = new Set<WritingCharType>(['kanji', 'hiragana', 'katakana']);
 
 export function loadLanguage(): AppLanguage {
   try {
@@ -144,19 +148,28 @@ export function loadWritingProgress(): WritingProgressMap {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
     const clean: WritingProgressMap = {};
-    for (const [cardId, entry] of Object.entries(parsed as Record<string, unknown>)) {
+    for (const [key, entry] of Object.entries(parsed as Record<string, unknown>)) {
       if (!entry || typeof entry !== 'object') continue;
       const e = entry as Record<string, unknown>;
-      const wm = e.writingMastery;
-      const writingMastery: MasteryLevel = wm === 0 || wm === 1 || wm === 2 || wm === 3 ? wm : 0;
-      const writingReviewsCount =
-        typeof e.writingReviewsCount === 'number' && Number.isFinite(e.writingReviewsCount) && e.writingReviewsCount >= 0
-          ? Math.floor(e.writingReviewsCount)
+      const character = typeof e.character === 'string' && e.character.trim() ? e.character.trim() : '';
+      const charType =
+        typeof e.charType === 'string' && VALID_CHAR_TYPES.has(e.charType as WritingCharType)
+          ? (e.charType as WritingCharType)
+          : null;
+      if (!character || !charType) continue;
+
+      const m = e.mastery;
+      const mastery: MasteryLevel = m === 0 || m === 1 || m === 2 || m === 3 ? m : 0;
+      const reviewsCount =
+        typeof e.reviewsCount === 'number' && Number.isFinite(e.reviewsCount) && e.reviewsCount >= 0
+          ? Math.floor(e.reviewsCount)
           : 0;
-      if (writingMastery > 0 || writingReviewsCount > 0) {
-        clean[cardId] = {
-          writingMastery,
-          writingReviewsCount,
+      if (mastery > 0 || reviewsCount > 0) {
+        clean[key] = {
+          character,
+          charType,
+          mastery,
+          reviewsCount,
           updatedAt: typeof e.updatedAt === 'string' ? e.updatedAt : undefined,
         };
       }
@@ -223,6 +236,7 @@ export function clearLocalProgress(): void {
     localStorage.removeItem(STORAGE_KEYS.STATS);
     localStorage.removeItem(STORAGE_KEYS.BOOKMARKED_KANJI);
     localStorage.removeItem(STORAGE_KEYS.WRITING_PROGRESS);
+    localStorage.removeItem(STORAGE_KEYS.WRITING_PROGRESS_LEGACY);
     localStorage.removeItem(STORAGE_KEYS.CHARACTER_STUDY);
   } catch (e) {
     console.error('Error clearing local progress:', e);
