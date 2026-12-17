@@ -1,0 +1,103 @@
+export type JLPTLevel = 'Zero' | 'N5' | 'N4' | 'N3';
+
+export type MasteryLevel = 0 | 1 | 2 | 3; 
+// 0: New, 1: Learning, 2: Reviewing, 3: Mastered
+
+export type AppLanguage = 'uk' | 'en';
+
+export type NavigationTab = 'dashboard' | 'manual' | 'kana' | 'decks' | 'kanji' | 'cards';
+
+export interface Flashcard {
+  id: string;
+  deckId: string;
+  japanese: string;
+  reading: string; // Hiragana or Katakana furigana
+  romaji: string;
+  meaning: string;
+  meaningUk?: string;
+  partOfSpeech: string;
+  partOfSpeechUk?: string;
+  jlpt: JLPTLevel;
+  exampleJp: string;
+  exampleFurigana?: string;
+  exampleEn: string;
+  exampleUk?: string;
+  notes?: string;
+  notesUk?: string;
+  mastery: MasteryLevel;
+  reviewsCount: number;
+  lastReviewed?: string; // ISO date
+  nextReviewDate?: string;
+}
+
+export interface Deck {
+  id: string;
+  title: string;
+  titleUk?: string;
+  titleJp: string;
+  description: string;
+  descriptionUk?: string;
+  level: JLPTLevel;
+  iconName: string;
+  colorScheme: 'indigo' | 'rose' | 'emerald' | 'amber' | 'slate' | 'sky';
+  cardIds?: string[];
+  isBeginnerRecommended?: boolean;
+}
+
+export interface KanjiCompound {
+  word: string;
+  reading: string;
+  meaning: string;
+  meaningUk?: string;
+}
+
+export interface StrokeStep {
+  step: number;
+  path: string; // SVG path data (viewBox 0 0 100 100)
+  directionUk: string;
+  directionEn: string;
+  startPoint: [number, number]; // [x, y] coordinates for stroke order badge
+}
+
+export interface KanjiItem {
+  character: string;
+  meaning: string;
+  meaningUk?: string;
+  onyomi: string[];
+  kunyomi: string[];
+  strokes: number;
+  jlpt: 'N5' | 'N4';
+  radicals: string;
+  mnemonic: string;
+  mnemonicUk?: string;
+  grade: number;
+  commonCompounds: KanjiCompound[];
+  strokeSteps?: StrokeStep[];
+}
+
+export interface KanaItem {
+  kana: string;
+  romaji: string;
+  type: 'hiragana' | 'katakana';
+  row: string;
+  mnemonic: string;
+  mnemonicUk?: string;
+  soundExample: string;
+  soundExampleUk?: string;
+  exampleWord?: {
+    jp: string;
+    reading: string;
+    romaji: string;
+    meaning: string;
+    meaningUk?: string;
+  };
+}
+
+export interface UserStats {
+  streakDays: number;
+  cardsStudiedToday: number;
+  totalReviews: number;
+  lastStudyDate: string; // YYYY-MM-DD
+  dailyGoal: number;
+  kanaLearnedCount?: number;
+}

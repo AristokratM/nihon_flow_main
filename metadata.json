@@ -1,0 +1,6 @@
+{
+  "name": "Komorebi Japanese — Study Decks & Kanji",
+  "description": "An interactive Japanese study app with spaced repetition flashcards, 3D flip animation, N5/N4 Kanji library with stroke practice, and custom card creator.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
