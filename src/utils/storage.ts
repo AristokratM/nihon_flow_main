@@ -29,8 +29,32 @@ export function saveLanguage(lang: AppLanguage): void {
   }
 }
 
+function isLegacyDemoStats(parsed: Record<string, unknown>): boolean {
+  return (
+    parsed.lastStudyDate === '2026-11-11' &&
+    parsed.totalReviews === 86 &&
+    parsed.streakDays === 6 &&
+    parsed.cardsStudiedToday === 14
+  );
+}
+
+function clearLegacyDemoLocalStorageIfUntouched(): void {
+  try {
+    const rawStats = localStorage.getItem(STORAGE_KEYS.STATS);
+    if (!rawStats) return;
+    const parsedStats = JSON.parse(rawStats);
+    if (parsedStats && typeof parsedStats === 'object' && isLegacyDemoStats(parsedStats)) {
+      localStorage.removeItem(STORAGE_KEYS.STATS);
+      localStorage.removeItem(STORAGE_KEYS.CARDS);
+    }
+  } catch {
+    // Ignore malformed storage
+  }
+}
+
 export function loadCards(): Flashcard[] {
   try {
+    clearLegacyDemoLocalStorageIfUntouched();
     const raw = localStorage.getItem(STORAGE_KEYS.CARDS);
     if (!raw) return INITIAL_CARDS;
     const parsed = JSON.parse(raw);
@@ -83,6 +107,7 @@ export function loadKanjiList(): KanjiItem[] {
 
 export function loadUserStats(): UserStats {
   try {
+    clearLegacyDemoLocalStorageIfUntouched();
     const raw = localStorage.getItem(STORAGE_KEYS.STATS);
     if (!raw) return INITIAL_USER_STATS;
     const parsed = JSON.parse(raw);
@@ -101,7 +126,29 @@ export function saveUserStats(stats: UserStats): void {
   }
 }
 
+function formatLocalDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export function getTodayDateString(): string {
+  return formatLocalDate(new Date());
+}
+
+export function getYesterdayDateString(): string {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  d.setDate(d.getDate() - 1);
+  return formatLocalDate(d);
+}
+
+export function getEffectiveUserStats(stats: UserStats): UserStats {
+  const today = getTodayDateString();
+  const yesterday = getYesterdayDateString();
+  const studiedToday = stats.lastStudyDate === today;
+  const streakActive = studiedToday || stats.lastStudyDate === yesterday;
+
+  return {
+    ...stats,
+    cardsStudiedToday: studiedToday ? stats.cardsStudiedToday : 0,
+    streakDays: streakActive ? stats.streakDays : 0,
+  };
 }

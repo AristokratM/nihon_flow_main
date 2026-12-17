@@ -17,7 +17,8 @@ import {
   saveUserStats,
   loadLanguage,
   saveLanguage,
-  getTodayDateString 
+  getTodayDateString,
+  getYesterdayDateString
 } from './utils/storage';
 import { playJapaneseSpeech } from './utils/audio';
 import { supabase } from './lib/supabase';
@@ -323,10 +324,16 @@ export default function App() {
 
     // Update daily study stats & streak logic
     const today = getTodayDateString();
+    const yesterday = getYesterdayDateString();
     setUserStats(prev => {
-      const isNewDay = prev.lastStudyDate !== today;
-      const newStreak = isNewDay ? prev.streakDays + 1 : prev.streakDays;
-      const cardsStudied = isNewDay ? 1 : prev.cardsStudiedToday + 1;
+      const studiedToday = prev.lastStudyDate === today;
+      const studiedYesterday = prev.lastStudyDate === yesterday;
+      const newStreak = studiedToday
+        ? Math.max(1, prev.streakDays)
+        : studiedYesterday
+          ? prev.streakDays + 1
+          : 1;
+      const cardsStudied = studiedToday ? prev.cardsStudiedToday + 1 : 1;
 
       return {
         ...prev,

@@ -14,6 +14,7 @@ import {
 import { AppLanguage, Deck, Flashcard, KanjiItem, UserStats } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
 import { useTranslation } from '../utils/i18n';
+import { getEffectiveUserStats } from '../utils/storage';
 
 interface DashboardProps {
   decks: Deck[];
@@ -50,6 +51,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const cardsMastered = cards.filter(c => c.mastery === 3).length;
   const masteryRate = totalCards > 0 ? Math.round((cardsMastered / totalCards) * 100) : 0;
   const learningRate = totalCards > 0 ? Math.round((cardsLearned / totalCards) * 100) : 0;
+  const effectiveStats = getEffectiveUserStats(userStats);
+  const dailyGoalProgress =
+    effectiveStats.dailyGoal > 0
+      ? Math.min(100, Math.round((effectiveStats.cardsStudiedToday / effectiveStats.dailyGoal) * 100))
+      : 0;
 
   // Beginner decks
   const survivalDeck = decks.find(d => d.id === 'deck-zero-survival') || decks[0];
@@ -236,18 +242,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-5 shadow-xs">
           <div className="flex items-center justify-between text-stone-500 dark:text-stone-400 mb-2">
             <span className="text-xs font-medium">{t('statStreak')}</span>
-            <Flame className="w-4 h-4 text-rose-500 fill-rose-500" />
+            <Flame
+              className={`w-4 h-4 ${
+                effectiveStats.streakDays > 0
+                  ? 'text-rose-500 fill-rose-500'
+                  : 'text-stone-300 dark:text-stone-700'
+              }`}
+            />
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-stone-900 dark:text-stone-100 tabular-nums">
-              {userStats.streakDays}
+              {effectiveStats.streakDays}
             </span>
             <span className="text-xs text-stone-500 dark:text-stone-400">
               {t('statDays')}
             </span>
           </div>
           <div className="text-[11px] text-stone-500 dark:text-stone-400 mt-3 flex items-center gap-1">
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium">{t('statActiveToday')}</span>
+            {effectiveStats.cardsStudiedToday > 0 ? (
+              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                {t('statActiveToday')}
+              </span>
+            ) : (
+              <span>{t('statNotActiveToday')}</span>
+            )}
           </div>
         </div>
 
@@ -259,16 +277,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-stone-900 dark:text-stone-100 tabular-nums">
-              {userStats.cardsStudiedToday}
+              {effectiveStats.cardsStudiedToday}
             </span>
             <span className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
-              / {userStats.dailyGoal} {t('statCards')}
+              / {effectiveStats.dailyGoal} {t('statCards')}
             </span>
           </div>
           <div className="w-full bg-stone-100 dark:bg-stone-800 h-1.5 rounded-full mt-3 overflow-hidden">
             <div 
               className="bg-amber-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(100, Math.round((userStats.cardsStudiedToday / userStats.dailyGoal) * 100))}%` }}
+              style={{ width: `${dailyGoalProgress}%` }}
             />
           </div>
         </div>

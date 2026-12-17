@@ -42,6 +42,7 @@ export const TRANSLATIONS = {
     statStreak: 'Поточна серія',
     statDays: 'днів поспіль',
     statActiveToday: 'Активні сьогодні · Так тримати!',
+    statNotActiveToday: 'Почніть заняття сьогодні',
     statDailyGoal: 'Денна мета',
     statCards: 'карток',
 
@@ -231,6 +232,7 @@ export const TRANSLATIONS = {
     statStreak: 'Current Streak',
     statDays: 'days streak',
     statActiveToday: 'Active today · Keep it going!',
+    statNotActiveToday: 'Start studying today',
     statDailyGoal: 'Daily Goal',
     statCards: 'cards',
 
