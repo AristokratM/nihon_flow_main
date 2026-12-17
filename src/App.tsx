@@ -14,10 +14,12 @@ import {
   KanjiItem,
   MasteryLevel,
   NavigationTab,
+  SrsScheduleUpdate,
   UserStats,
   WritingCharType,
   WritingProgressMap,
 } from './types';
+import { createSrsDailyDeck, DEFAULT_EASE_FACTOR, sanitizeEaseFactor, sanitizeIntervalDays } from './utils/srs';
 import { 
   loadCards, 
   saveCards, 
@@ -395,61 +397,73 @@ export default function App() {
     }
   }, [t]);
 
-  // Mastery update handler — upserts `user_card_progress` on every card review & updates `profiles` stats
-  const handleUpdateCardMastery = useCallback((cardId: string, newMastery: MasteryLevel) => {
-    const existingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
-    const nextReviewsCount = (existingCard?.reviewsCount ?? 0) + 1;
-    const nowIso = new Date().toISOString();
+  // Mastery + SRS update handler — upserts `user_card_progress` on every card review & updates `profiles` stats
+  const handleUpdateCardMastery = useCallback(
+    (cardId: string, newMastery: MasteryLevel, srs?: SrsScheduleUpdate) => {
+      const existingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
+      const nextReviewsCount = (existingCard?.reviewsCount ?? 0) + 1;
+      const nowIso = new Date().toISOString();
 
-    setCards(prevCards => 
-      prevCards.map(c => {
-        if (c.id === cardId) {
-          return {
-            ...c,
-            mastery: newMastery,
-            reviewsCount: nextReviewsCount,
-            lastReviewed: nowIso,
-          };
-        }
-        return c;
-      })
-    );
-
-    setCharacterStudyProgress(prev => ({
-      ...prev,
-      [cardId]: {
-        mastery: newMastery,
-        reviewsCount: nextReviewsCount,
-        updatedAt: nowIso,
-      },
-    }));
-
-    // Update daily study stats & streak logic
-    const today = getTodayDateString();
-    const yesterday = getYesterdayDateString();
-    setUserStats(prev => {
-      const studiedToday = prev.lastStudyDate === today;
-      const studiedYesterday = prev.lastStudyDate === yesterday;
-      const newStreak = studiedToday
-        ? Math.max(1, prev.streakDays)
-        : studiedYesterday
-          ? prev.streakDays + 1
-          : 1;
-      const cardsStudied = studiedToday ? prev.cardsStudiedToday + 1 : 1;
-
-      return {
-        ...prev,
-        cardsStudiedToday: cardsStudied,
-        totalReviews: prev.totalReviews + 1,
-        lastStudyDate: today,
-        streakDays: newStreak,
+      const resolvedSrs: SrsScheduleUpdate = srs ?? {
+        intervalDays: sanitizeIntervalDays(existingCard?.intervalDays, 0),
+        easeFactor: sanitizeEaseFactor(existingCard?.easeFactor, DEFAULT_EASE_FACTOR),
+        nextReviewAt: existingCard?.nextReviewAt || nowIso,
       };
-    });
 
-    if (user) {
-      void upsertCardProgress(user.id, cardId, newMastery, nextReviewsCount);
-    }
-  }, [user]);
+      setCards(prevCards =>
+        prevCards.map(c => {
+          if (c.id === cardId) {
+            return {
+              ...c,
+              mastery: newMastery,
+              reviewsCount: nextReviewsCount,
+              lastReviewed: nowIso,
+              intervalDays: resolvedSrs.intervalDays,
+              easeFactor: resolvedSrs.easeFactor,
+              nextReviewAt: resolvedSrs.nextReviewAt,
+            };
+          }
+          return c;
+        })
+      );
+
+      setCharacterStudyProgress(prev => ({
+        ...prev,
+        [cardId]: {
+          mastery: newMastery,
+          reviewsCount: nextReviewsCount,
+          updatedAt: nowIso,
+        },
+      }));
+
+      // Update daily study stats & streak logic
+      const today = getTodayDateString();
+      const yesterday = getYesterdayDateString();
+      setUserStats(prev => {
+        const studiedToday = prev.lastStudyDate === today;
+        const studiedYesterday = prev.lastStudyDate === yesterday;
+        const newStreak = studiedToday
+          ? Math.max(1, prev.streakDays)
+          : studiedYesterday
+            ? prev.streakDays + 1
+            : 1;
+        const cardsStudied = studiedToday ? prev.cardsStudiedToday + 1 : 1;
+
+        return {
+          ...prev,
+          cardsStudiedToday: cardsStudied,
+          totalReviews: prev.totalReviews + 1,
+          lastStudyDate: today,
+          streakDays: newStreak,
+        };
+      });
+
+      if (user) {
+        void upsertCardProgress(user.id, cardId, newMastery, nextReviewsCount, resolvedSrs);
+      }
+    },
+    [user]
+  );
 
   // Writing practice handler — upserts ONLY `user_writing_progress` on explicit attempt completion/rating
   const handleRecordWritingPractice = useCallback(
@@ -645,6 +659,7 @@ export default function App() {
                 userStats={userStats}
                 userName={userDisplayName}
                 onStartStudy={(deck) => setActiveStudyDeck(deck)}
+                onStartSrsReview={() => setActiveStudyDeck(createSrsDailyDeck())}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}
                 onGoToDecks={() => setCurrentTab('decks')}
                 onBrowseDeckCards={handleBrowseDeckCards}

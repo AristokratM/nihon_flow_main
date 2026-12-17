@@ -15,14 +15,23 @@ import {
   HelpCircle,
   Keyboard
 } from 'lucide-react';
-import { AppLanguage, Deck, Flashcard, MasteryLevel } from '../types';
+import { AppLanguage, Deck, Flashcard, MasteryLevel, SrsRating, SrsScheduleUpdate } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
 import { useTranslation } from '../utils/i18n';
+import {
+  calculateNextSrs,
+  getDueCards,
+  SRS_DAILY_REVIEW_DECK_ID,
+} from '../utils/srs';
 
 interface FlashcardStudyViewProps {
   deck: Deck;
   allCards: Flashcard[];
-  onUpdateCardMastery: (cardId: string, newMastery: MasteryLevel) => void;
+  onUpdateCardMastery: (
+    cardId: string,
+    newMastery: MasteryLevel,
+    srs?: SrsScheduleUpdate
+  ) => void;
   onExit: () => void;
   lang: AppLanguage;
 }
@@ -35,11 +44,17 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
   lang,
 }) => {
   const { t } = useTranslation(lang);
-  // Filter cards belonging to this deck (or all cards if it's a mixed session)
-  const initialDeckCards = allCards.filter(c => c.deckId === deck.id);
-  const [studyCards, setStudyCards] = useState<Flashcard[]>(() => 
-    initialDeckCards.length > 0 ? [...initialDeckCards] : [...allCards.slice(0, 10)]
-  );
+  const isSrsSession = deck.id === SRS_DAILY_REVIEW_DECK_ID;
+
+  const buildSessionCards = useCallback(() => {
+    if (isSrsSession) {
+      return getDueCards(allCards);
+    }
+    const deckCards = allCards.filter(c => c.deckId === deck.id);
+    return deckCards.length > 0 ? [...deckCards] : [...allCards.slice(0, 10)];
+  }, [allCards, deck.id, isSrsSession]);
+
+  const [studyCards, setStudyCards] = useState<Flashcard[]>(() => buildSessionCards());
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -83,12 +98,13 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
     setIsFlipped(prev => !prev);
   }, []);
 
-  // Rate card: 'again' | 'good' | 'easy'
-  const handleRate = useCallback((rating: 'again' | 'good' | 'easy') => {
+  // Rate card: 'again' | 'good' | 'easy' with simplified SM-2 SRS scheduling
+  const handleRate = useCallback((rating: SrsRating) => {
     if (!currentCard) return;
 
     let nextMastery: MasteryLevel = currentCard.mastery;
     const isAgain = rating === 'again';
+    const srsResult = calculateNextSrs(currentCard, rating);
 
     if (rating === 'again') {
       nextMastery = 1; // Mark as learning
@@ -100,22 +116,37 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
           : [...prev.missedCards, currentCard],
       }));
     } else if (rating === 'good') {
-      nextMastery = Math.min(3, currentCard.mastery + 1) as MasteryLevel;
+      nextMastery = Math.min(3, Math.max(1, currentCard.mastery + 1)) as MasteryLevel;
       setSessionResults(prev => ({ ...prev, goodCount: prev.goodCount + 1 }));
     } else if (rating === 'easy') {
       nextMastery = 3; // Mastered!
       setSessionResults(prev => ({ ...prev, easyCount: prev.easyCount + 1 }));
     }
 
-    onUpdateCardMastery(currentCard.id, nextMastery);
+    const srsUpdate: SrsScheduleUpdate = {
+      intervalDays: srsResult.intervalDays,
+      easeFactor: srsResult.easeFactor,
+      nextReviewAt: srsResult.nextReviewAt,
+    };
 
-    // If "Again", re-insert at the end of the study queue so user gets another chance
+    onUpdateCardMastery(currentCard.id, nextMastery, srsUpdate);
+
+    // If "Again", re-insert the updated card at the end of the study queue so user gets another chance
+    const nextQueueLength = isAgain ? studyCards.length + 1 : studyCards.length;
     if (isAgain) {
-      setStudyCards(prev => [...prev, currentCard]);
+      const requeuedCard: Flashcard = {
+        ...currentCard,
+        mastery: nextMastery,
+        reviewsCount: currentCard.reviewsCount + 1,
+        intervalDays: srsUpdate.intervalDays,
+        easeFactor: srsUpdate.easeFactor,
+        nextReviewAt: srsUpdate.nextReviewAt,
+      };
+      setStudyCards(prev => [...prev, requeuedCard]);
     }
 
     // Move to next card or complete
-    if (currentIndex + 1 < studyCards.length) {
+    if (currentIndex + 1 < nextQueueLength) {
       setIsFlipped(false);
       setCurrentIndex(prev => prev + 1);
     } else {
@@ -172,7 +203,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
     if (onlyMissed && sessionResults.missedCards.length > 0) {
       setStudyCards([...sessionResults.missedCards]);
     } else {
-      setStudyCards(initialDeckCards.length > 0 ? [...initialDeckCards] : [...allCards.slice(0, 10)]);
+      setStudyCards(buildSessionCards());
     }
     setCurrentIndex(0);
     setIsFlipped(false);
@@ -187,13 +218,21 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
 
   if (!currentCard && !isCompleted) {
     return (
-      <div className="max-w-2xl mx-auto py-16 px-4 text-center">
-        <p className="text-stone-600 dark:text-stone-400 mb-4">No cards found in this deck.</p>
+      <div className="max-w-xl mx-auto py-16 px-4 text-center space-y-4">
+        <p className="text-stone-600 dark:text-stone-400">
+          {isSrsSession
+            ? lang === 'uk'
+              ? 'На сьогодні всі картки вже повторено!'
+              : 'All due cards for today are completed!'
+            : lang === 'uk'
+              ? 'У цій колоді поки немає карток.'
+              : 'No cards found in this deck.'}
+        </p>
         <button
           onClick={onExit}
-          className="px-4 py-2 bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 rounded-lg text-sm font-medium"
+          className="px-5 py-2.5 bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 rounded-xl text-sm font-medium cursor-pointer"
         >
-          Return to Decks
+          {t('btnBackToDecks')}
         </button>
       </div>
     );
@@ -551,54 +590,60 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
         </div>
       </div>
 
-      {/* Self Evaluation Rating Bar */}
-      {isFlipped ? (
-        <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <div className="grid grid-cols-3 gap-3">
-            {/* Again Button */}
-            <button
-              onClick={() => handleRate('again')}
-              className="py-3 px-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 font-semibold text-sm transition-all active:scale-98 flex flex-col items-center justify-center gap-0.5 group shadow-xs"
-            >
-              <div className="flex items-center gap-1.5">
-                <RotateCcw className="w-4 h-4 text-rose-600 dark:text-rose-400 group-hover:-rotate-45 transition-transform" />
-                <span>{t('btnAgain')}</span>
-              </div>
-              <span className="text-[11px] font-normal text-rose-500/80 dark:text-rose-400/80">
-                {t('btnAgainSub')}
-              </span>
-            </button>
+      {/* Self Evaluation Rating Bar with SM-2 Next-Interval Hints */}
+      {isFlipped ? (() => {
+        const againPreview = calculateNextSrs(currentCard, 'again');
+        const goodPreview = calculateNextSrs(currentCard, 'good');
+        const easyPreview = calculateNextSrs(currentCard, 'easy');
 
-            {/* Good Button */}
-            <button
-              onClick={() => handleRate('good')}
-              className="py-3 px-4 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/70 text-amber-700 dark:text-amber-300 font-semibold text-sm transition-all active:scale-98 flex flex-col items-center justify-center gap-0.5 group shadow-xs"
-            >
-              <div className="flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform" />
-                <span>{t('btnGood')}</span>
-              </div>
-              <span className="text-[11px] font-normal text-amber-600/80 dark:text-amber-400/80">
-                {t('btnGoodSub')}
-              </span>
-            </button>
+        return (
+          <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
+            <div className="grid grid-cols-3 gap-3">
+              {/* Again Button */}
+              <button
+                onClick={() => handleRate('again')}
+                className="py-3 px-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 text-rose-700 dark:text-rose-300 font-semibold text-sm transition-all active:scale-98 flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
+              >
+                <div className="flex items-center gap-1.5">
+                  <RotateCcw className="w-4 h-4 text-rose-600 dark:text-rose-400 group-hover:-rotate-45 transition-transform" />
+                  <span>{t('btnAgain')}</span>
+                </div>
+                <span className="text-[11px] font-medium tabular-nums text-rose-500/90 dark:text-rose-400/90">
+                  {lang === 'uk' ? againPreview.labelUk : againPreview.labelEn}
+                </span>
+              </button>
 
-            {/* Easy Button */}
-            <button
-              onClick={() => handleRate('easy')}
-              className="py-3 px-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 font-semibold text-sm transition-all active:scale-98 flex flex-col items-center justify-center gap-0.5 group shadow-xs"
-            >
-              <div className="flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
-                <span>{t('btnEasy')}</span>
-              </div>
-              <span className="text-[11px] font-normal text-emerald-600/80 dark:text-emerald-400/80">
-                {t('btnEasySub')}
-              </span>
-            </button>
+              {/* Good Button */}
+              <button
+                onClick={() => handleRate('good')}
+                className="py-3 px-4 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/70 text-amber-700 dark:text-amber-300 font-semibold text-sm transition-all active:scale-98 flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
+              >
+                <div className="flex items-center gap-1.5">
+                  <Check className="w-4 h-4 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform" />
+                  <span>{t('btnGood')}</span>
+                </div>
+                <span className="text-[11px] font-medium tabular-nums text-amber-600/90 dark:text-amber-400/90">
+                  {lang === 'uk' ? goodPreview.labelUk : goodPreview.labelEn}
+                </span>
+              </button>
+
+              {/* Easy Button */}
+              <button
+                onClick={() => handleRate('easy')}
+                className="py-3 px-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 font-semibold text-sm transition-all active:scale-98 flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
+              >
+                <div className="flex items-center gap-1.5">
+                  <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform" />
+                  <span>{t('btnEasy')}</span>
+                </div>
+                <span className="text-[11px] font-medium tabular-nums text-emerald-600/90 dark:text-emerald-400/90">
+                  {lang === 'uk' ? easyPreview.labelUk : easyPreview.labelEn}
+                </span>
+              </button>
+            </div>
           </div>
-        </div>
-      ) : (
+        );
+      })() : (
         <div className="flex items-center justify-center">
           <button
             onClick={handleFlip}

@@ -6,11 +6,13 @@ import {
   Flashcard,
   JLPTLevel,
   MasteryLevel,
+  SrsScheduleUpdate,
   UserStats,
   WritingCharType,
   WritingProgressMap,
 } from '../types';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_USER_STATS } from '../data/initialData';
+import { DEFAULT_EASE_FACTOR, sanitizeEaseFactor, sanitizeIntervalDays } from './srs';
 
 export const STANDARD_DECK_IDS = new Set<string>(INITIAL_DECKS.map((d) => d.id));
 export const STANDARD_CARD_IDS = new Set<string>(INITIAL_CARDS.map((c) => c.id));
@@ -54,6 +56,9 @@ export interface CardProgressRow {
   cardId: string;
   mastery: MasteryLevel;
   reviewsCount: number;
+  intervalDays: number;
+  easeFactor: number;
+  nextReviewAt?: string;
   updatedAt?: string;
 }
 
@@ -154,6 +159,9 @@ export function mergeWithStandardData(
         ...card,
         mastery: 0,
         reviewsCount: 0,
+        intervalDays: 0,
+        easeFactor: DEFAULT_EASE_FACTOR,
+        nextReviewAt: undefined,
         lastReviewed: undefined,
       };
     }
@@ -161,6 +169,9 @@ export function mergeWithStandardData(
       ...card,
       mastery: progress.mastery,
       reviewsCount: progress.reviewsCount,
+      intervalDays: progress.intervalDays,
+      easeFactor: progress.easeFactor,
+      nextReviewAt: progress.nextReviewAt,
       lastReviewed: progress.updatedAt,
     };
   });
@@ -192,7 +203,7 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
         .maybeSingle(),
       supabase
         .from('user_card_progress')
-        .select('card_id, mastery, reviews_count, updated_at')
+        .select('card_id, mastery, reviews_count, updated_at, next_review_at, interval_days, ease_factor')
         .eq('user_id', userId),
       supabase
         .from('user_writing_progress')
@@ -250,6 +261,9 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
             cardId: String(r.card_id),
             mastery: sanitizeMastery(r.mastery),
             reviewsCount: sanitizeNumber(r.reviews_count, 0),
+            intervalDays: sanitizeIntervalDays(r.interval_days, 0),
+            easeFactor: sanitizeEaseFactor(r.ease_factor, DEFAULT_EASE_FACTOR),
+            nextReviewAt: typeof r.next_review_at === 'string' ? r.next_review_at : undefined,
             updatedAt: typeof r.updated_at === 'string' ? r.updated_at : undefined,
           }))
       : [];
@@ -406,19 +420,38 @@ export async function upsertCardProgress(
   userId: string,
   cardId: string,
   mastery: MasteryLevel,
-  reviewsCount: number
+  reviewsCount: number,
+  srs?: SrsScheduleUpdate
 ): Promise<{ error: string | null }> {
   if (!supabase || !userId || !cardId) return { error: null };
 
+  const nowIso = new Date().toISOString();
+  const payload: {
+    user_id: string;
+    card_id: string;
+    mastery: MasteryLevel;
+    reviews_count: number;
+    updated_at: string;
+    interval_days?: number;
+    ease_factor?: number;
+    next_review_at?: string;
+  } = {
+    user_id: userId,
+    card_id: cardId,
+    mastery,
+    reviews_count: reviewsCount,
+    updated_at: nowIso,
+  };
+
+  if (srs) {
+    payload.interval_days = sanitizeIntervalDays(srs.intervalDays, 0);
+    payload.ease_factor = sanitizeEaseFactor(srs.easeFactor, DEFAULT_EASE_FACTOR);
+    payload.next_review_at = srs.nextReviewAt;
+  }
+
   try {
     const { error } = await supabase.from('user_card_progress').upsert(
-      {
-        user_id: userId,
-        card_id: cardId,
-        mastery,
-        reviews_count: reviewsCount,
-        updated_at: new Date().toISOString(),
-      },
+      payload,
       { onConflict: 'user_id,card_id' }
     );
 
@@ -638,7 +671,7 @@ export async function seedInitialLocalDataToCloud(
 
   const now = new Date().toISOString();
 
-  // Seed flashcard progress into `user_card_progress` ONLY
+  // Seed flashcard progress into `user_card_progress` ONLY (including SRS columns)
   const reviewedCards = localState.cards.filter((c) => c.mastery > 0 || c.reviewsCount > 0);
   if (reviewedCards.length > 0) {
     const { error } = await supabase.from('user_card_progress').upsert(
@@ -647,6 +680,9 @@ export async function seedInitialLocalDataToCloud(
         card_id: card.id,
         mastery: card.mastery,
         reviews_count: card.reviewsCount,
+        interval_days: sanitizeIntervalDays(card.intervalDays, 0),
+        ease_factor: sanitizeEaseFactor(card.easeFactor, DEFAULT_EASE_FACTOR),
+        next_review_at: card.nextReviewAt || now,
         updated_at: card.lastReviewed || now,
       })),
       { onConflict: 'user_id,card_id' }

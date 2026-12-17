@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Pencil, Plus, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, Clock, Pencil, Plus, RotateCw, X } from 'lucide-react';
 import { AppLanguage, Deck, Flashcard, UserStats } from '../types';
 import { useTranslation } from '../utils/i18n';
 import { getEffectiveUserStats } from '../utils/storage';
+import { formatUkCardsCount, getDueCards } from '../utils/srs';
 
 const DAILY_GOAL_PRESETS = [10, 20, 30, 50];
 
@@ -12,6 +13,7 @@ interface DashboardProps {
   userStats: UserStats;
   userName?: string | null;
   onStartStudy: (deck: Deck) => void;
+  onStartSrsReview: () => void;
   onOpenCardCreator: () => void;
   onGoToDecks: () => void;
   onBrowseDeckCards: (deckId: string) => void;
@@ -26,6 +28,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   userStats,
   userName,
   onStartStudy,
+  onStartSrsReview,
   onOpenCardCreator,
   onGoToDecks,
   onBrowseDeckCards,
@@ -81,6 +84,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const cardsLearned = cards.filter((c) => c.mastery > 0).length;
   const hasStarted = userStats.totalReviews > 0 || cardsLearned > 0;
+  const dueCards = useMemo(() => getDueCards(cards), [cards]);
+  const dueCount = dueCards.length;
 
   // Pick the most relevant deck for the single primary CTA:
   // If user already reviewed cards, resume the deck of the most recently reviewed card; otherwise start with the recommended beginner deck.
@@ -142,16 +147,48 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </p>
           </div>
 
+          {/* Compact SRS Due-Today Status */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-100/90 dark:bg-stone-900/80 border border-stone-200/70 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-300">
+            <Clock className={`w-3.5 h-3.5 shrink-0 ${dueCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`} />
+            {dueCount > 0 ? (
+              <span className="tabular-nums">
+                {lang === 'uk' ? 'Сьогодні до повторення: ' : 'Due for review today: '}
+                <strong className="font-semibold text-stone-900 dark:text-stone-100">
+                  {lang === 'uk'
+                    ? formatUkCardsCount(dueCount)
+                    : `${dueCount} ${dueCount === 1 ? 'card' : 'cards'}`}
+                </strong>
+              </span>
+            ) : (
+              <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                {lang === 'uk' ? 'Усе повторено на сьогодні' : 'All caught up for today'}
+              </span>
+            )}
+          </div>
+
           {activeDeck && (
             <div className="space-y-3 pt-1">
-              <button
-                type="button"
-                onClick={() => onStartStudy(activeDeck)}
-                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm sm:text-base font-medium transition-all active:scale-[0.99] shadow-xs cursor-pointer"
-              >
-                <span>{hasStarted ? t('btnContinueLearning') : t('btnStartLearning')}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onStartStudy(activeDeck)}
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm sm:text-base font-medium transition-all active:scale-[0.99] shadow-xs cursor-pointer"
+                >
+                  <span>{hasStarted ? t('btnContinueLearning') : t('btnStartLearning')}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                {dueCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={onStartSrsReview}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-rose-300 dark:hover:border-rose-800 text-stone-800 dark:text-stone-100 hover:text-rose-600 dark:hover:text-rose-400 text-sm sm:text-base font-medium transition-all active:scale-[0.99] cursor-pointer"
+                  >
+                    <RotateCw className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <span>{lang === 'uk' ? 'Повторити на сьогодні' : 'Review due today'}</span>
+                  </button>
+                )}
+              </div>
 
               <p className="text-xs text-stone-500 dark:text-stone-400">
                 <span>{formatLevel(activeDeck.level)}</span>

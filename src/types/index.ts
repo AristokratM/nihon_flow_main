@@ -27,7 +27,17 @@ export interface Flashcard {
   mastery: MasteryLevel;
   reviewsCount: number;
   lastReviewed?: string; // ISO date
-  nextReviewDate?: string;
+  nextReviewAt?: string; // ISO timestamptz (SRS next review timestamp)
+  intervalDays?: number; // SM-2 interval in days (default 0)
+  easeFactor?: number; // SM-2 ease factor (default 2.5, min 1.3)
+}
+
+export type SrsRating = 'again' | 'good' | 'easy';
+
+export interface SrsScheduleUpdate {
+  intervalDays: number;
+  easeFactor: number;
+  nextReviewAt: string;
 }
 
 export type WritingCharType = 'kanji' | 'hiragana' | 'katakana';
