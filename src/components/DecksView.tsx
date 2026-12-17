@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AppLanguage, Deck, Flashcard, JLPTLevel } from '../types';
 import { useTranslation } from '../utils/i18n';
+import { generateEntityId } from '../utils/cloudProgress';
 
 interface DecksViewProps {
   decks: Deck[];
@@ -44,10 +45,12 @@ export const DecksView: React.FC<DecksViewProps> = ({
     if (!newTitle.trim()) return;
 
     const deck: Deck = {
-      id: `deck-${Date.now()}`,
+      id: generateEntityId(),
       title: newTitle.trim(),
+      titleUk: newTitle.trim(),
       titleJp: newTitleJp.trim() || newTitle.trim(),
       description: newDescription.trim() || 'Custom study deck created by user.',
+      descriptionUk: newDescription.trim() || 'Користувацька колода, створена вручну.',
       level: newLevel,
       iconName: 'BookOpen',
       colorScheme: 'indigo',

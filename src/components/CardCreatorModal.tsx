@@ -3,6 +3,7 @@ import { X, Plus, Eye, Volume2, Sparkles, Check } from 'lucide-react';
 import { AppLanguage, Deck, Flashcard, JLPTLevel, MasteryLevel } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
 import { useTranslation } from '../utils/i18n';
+import { generateEntityId } from '../utils/cloudProgress';
 
 interface CardCreatorModalProps {
   decks: Deck[];
@@ -66,8 +67,8 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
     const primaryEnMeaning = meaning.trim() || meaningUk.trim();
 
     const newCard: Flashcard = {
-      id: `card-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      deckId: createNewDeck ? `deck-custom-${Date.now()}` : deckId,
+      id: generateEntityId(),
+      deckId: createNewDeck ? generateEntityId() : deckId,
       japanese: japanese.trim(),
       reading: reading.trim(),
       romaji: romaji.trim() || reading.trim(),

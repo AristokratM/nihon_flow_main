@@ -25,9 +25,15 @@ import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_USER_STATS } from './data/initial
 import { playJapaneseSpeech } from './utils/audio';
 import { supabase } from './lib/supabase';
 import {
-  loadUserProgress,
-  saveUserProgress,
-  type UserProgressPayload,
+  loadAllCloudData,
+  upsertProfile,
+  upsertCardProgress,
+  upsertCustomDeck,
+  upsertCustomCard,
+  deleteCustomCard,
+  seedInitialLocalDataToCloud,
+  STANDARD_CARD_IDS,
+  type ProfileData,
 } from './utils/cloudProgress';
 import { useTranslation } from './utils/i18n';
 
@@ -51,14 +57,6 @@ export default function App() {
   const [lang, setLang] = useState<AppLanguage>(() => loadLanguage());
   const { t } = useTranslation(lang);
 
-  const toggleLanguage = useCallback(() => {
-    setLang(prev => {
-      const next: AppLanguage = prev === 'uk' ? 'en' : 'uk';
-      saveLanguage(next);
-      return next;
-    });
-  }, []);
-
   // Persistence State
   const [cards, setCards] = useState<Flashcard[]>(() => loadCards());
   const [decks, setDecks] = useState<Deck[]>(() => loadDecks());
@@ -73,8 +71,8 @@ export default function App() {
   // Cloud & Local Sync Coordination Refs
   const isHydratingCloudRef = useRef<boolean>(false);
   const loadedCloudUserIdRef = useRef<string | null>(null);
-  const lastSyncedPayloadRef = useRef<string | null>(null);
-  const cloudSaveTimerRef = useRef<number | null>(null);
+  const lastSyncedProfileRef = useRef<string | null>(null);
+  const profileSaveTimerRef = useRef<number | null>(null);
   const hasMountedProgressRef = useRef<boolean>(false);
 
   // Dark mode setup
@@ -85,18 +83,32 @@ export default function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
-  // Always keep a fresh reference to current local progress for initial cloud seeding
-  const latestProgressRef = useRef<UserProgressPayload>({
-    cards,
+  // Always keep fresh references to local state for initial cloud seeding & synchronous handlers
+  const latestLocalStateRef = useRef<{
+    profile: ProfileData;
+    decks: Deck[];
+    cards: Flashcard[];
+  }>({
+    profile: { lang, darkMode, userStats },
     decks,
-    userStats,
-    lang,
-    darkMode,
+    cards,
   });
 
   useEffect(() => {
-    latestProgressRef.current = { cards, decks, userStats, lang, darkMode };
-  }, [cards, decks, userStats, lang, darkMode]);
+    latestLocalStateRef.current = {
+      profile: { lang, darkMode, userStats },
+      decks,
+      cards,
+    };
+  }, [lang, darkMode, userStats, decks, cards]);
+
+  const toggleLanguage = useCallback(() => {
+    setLang(prev => {
+      const next: AppLanguage = prev === 'uk' ? 'en' : 'uk';
+      saveLanguage(next);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     if (darkMode) {
@@ -143,12 +155,12 @@ export default function App() {
       if (nextUser) {
         setAuthNotice(null);
       } else {
-        if (cloudSaveTimerRef.current !== null) {
-          window.clearTimeout(cloudSaveTimerRef.current);
-          cloudSaveTimerRef.current = null;
+        if (profileSaveTimerRef.current !== null) {
+          window.clearTimeout(profileSaveTimerRef.current);
+          profileSaveTimerRef.current = null;
         }
         loadedCloudUserIdRef.current = null;
-        lastSyncedPayloadRef.current = null;
+        lastSyncedProfileRef.current = null;
         if (event === 'SIGNED_OUT') {
           clearLocalProgress();
           setActiveStudyDeck(null);
@@ -165,7 +177,7 @@ export default function App() {
     };
   }, []);
 
-  // Load progress from Supabase `user_progress` upon sign-in
+  // Load & merge profiles, user_card_progress, custom_decks, and custom_cards upon sign-in
   useEffect(() => {
     if (!supabase || !user) return;
     if (loadedCloudUserIdRef.current === user.id) return;
@@ -175,45 +187,45 @@ export default function App() {
 
     const hydrateFromCloud = async () => {
       try {
-        const result = await loadUserProgress(user.id);
+        const result = await loadAllCloudData(user.id);
         if (cancelled) return;
 
-        if (result.exists && result.data) {
-          const current = latestProgressRef.current;
-          const nextCards = result.data.cards ?? current.cards;
-          const nextDecks = result.data.decks ?? current.decks;
-          const nextStats = result.data.userStats ?? current.userStats;
-          const nextLang = result.data.lang ?? current.lang;
-          const nextDarkMode =
-            typeof result.data.darkMode === 'boolean' ? result.data.darkMode : current.darkMode;
-
-          const mergedPayload: UserProgressPayload = {
-            cards: nextCards,
-            decks: nextDecks,
-            userStats: nextStats,
-            lang: nextLang,
-            darkMode: nextDarkMode,
-          };
-
-          lastSyncedPayloadRef.current = JSON.stringify(mergedPayload);
-          loadedCloudUserIdRef.current = user.id;
-
-          setCards(nextCards);
-          setDecks(nextDecks);
-          setUserStats(nextStats);
-          setLang(nextLang);
-          saveLanguage(nextLang);
-          setDarkMode(nextDarkMode);
-        } else if (!result.error) {
-          // First login with no cloud record yet: seed cloud with current local progress
-          const initialPayload = latestProgressRef.current;
-          const serialized = JSON.stringify(initialPayload);
-          const saveRes = await saveUserProgress(user.id, initialPayload);
-          if (!cancelled) {
-            if (!saveRes.error) {
-              lastSyncedPayloadRef.current = serialized;
-            }
+        if (!result.error) {
+          if (result.profileExists && result.profile) {
+            const loadedProfile = result.profile;
+            lastSyncedProfileRef.current = JSON.stringify(loadedProfile);
             loadedCloudUserIdRef.current = user.id;
+
+            setDecks(result.decks);
+            setCards(result.cards);
+            setUserStats(loadedProfile.userStats);
+            setLang(loadedProfile.lang);
+            saveLanguage(loadedProfile.lang);
+            setDarkMode(loadedProfile.darkMode);
+          } else {
+            const hasExistingCloudItems =
+              result.decks.length > INITIAL_DECKS.length ||
+              result.cards.some(
+                (c) => c.mastery > 0 || c.reviewsCount > 0 || !STANDARD_CARD_IDS.has(c.id)
+              );
+
+            const snapshot = latestLocalStateRef.current;
+            if (hasExistingCloudItems) {
+              await upsertProfile(user.id, snapshot.profile);
+              if (!cancelled) {
+                lastSyncedProfileRef.current = JSON.stringify(snapshot.profile);
+                loadedCloudUserIdRef.current = user.id;
+                setDecks(result.decks);
+                setCards(result.cards);
+              }
+            } else {
+              // Brand-new account with no cloud records yet: seed local state (or clean zeros)
+              await seedInitialLocalDataToCloud(user.id, snapshot);
+              if (!cancelled) {
+                lastSyncedProfileRef.current = JSON.stringify(snapshot.profile);
+                loadedCloudUserIdRef.current = user.id;
+              }
+            }
           }
         }
       } finally {
@@ -230,7 +242,7 @@ export default function App() {
     };
   }, [user]);
 
-  // Save progress to localStorage whenever state updates (skipping initial mount & untouched reset state)
+  // Save progress to localStorage whenever state updates (offline / unauthenticated support)
   useEffect(() => {
     if (!hasMountedProgressRef.current) {
       hasMountedProgressRef.current = true;
@@ -248,37 +260,35 @@ export default function App() {
     saveUserStats(userStats);
   }, [cards, decks, userStats]);
 
-  // Auto-save progress to Supabase `user_progress` (debounced) when authenticated
+  // Auto-sync `profiles` (lang, dark_mode, daily_goal, streak_days, total_reviews, cards_studied_today, last_study_date)
   useEffect(() => {
     if (!supabase || !user) return;
     if (isHydratingCloudRef.current) return;
     if (loadedCloudUserIdRef.current !== user.id) return;
 
-    const payload: UserProgressPayload = {
-      cards,
-      decks,
-      userStats,
+    const profilePayload: ProfileData = {
       lang,
       darkMode,
+      userStats,
     };
-    const serialized = JSON.stringify(payload);
-    if (serialized === lastSyncedPayloadRef.current) return;
+    const serialized = JSON.stringify(profilePayload);
+    if (serialized === lastSyncedProfileRef.current) return;
 
-    cloudSaveTimerRef.current = window.setTimeout(async () => {
-      cloudSaveTimerRef.current = null;
-      const res = await saveUserProgress(user.id, payload);
+    profileSaveTimerRef.current = window.setTimeout(async () => {
+      profileSaveTimerRef.current = null;
+      const res = await upsertProfile(user.id, profilePayload);
       if (!res.error) {
-        lastSyncedPayloadRef.current = serialized;
+        lastSyncedProfileRef.current = serialized;
       }
-    }, 800);
+    }, 500);
 
     return () => {
-      if (cloudSaveTimerRef.current !== null) {
-        window.clearTimeout(cloudSaveTimerRef.current);
-        cloudSaveTimerRef.current = null;
+      if (profileSaveTimerRef.current !== null) {
+        window.clearTimeout(profileSaveTimerRef.current);
+        profileSaveTimerRef.current = null;
       }
     };
-  }, [user, cards, decks, userStats, lang, darkMode]);
+  }, [user, lang, darkMode, userStats]);
 
   // Google Sign-In handler
   const handleSignInWithGoogle = useCallback(async () => {
@@ -312,9 +322,9 @@ export default function App() {
 
     setAuthNotice(null);
     setAuthLoading(true);
-    if (cloudSaveTimerRef.current !== null) {
-      window.clearTimeout(cloudSaveTimerRef.current);
-      cloudSaveTimerRef.current = null;
+    if (profileSaveTimerRef.current !== null) {
+      window.clearTimeout(profileSaveTimerRef.current);
+      profileSaveTimerRef.current = null;
     }
 
     try {
@@ -323,7 +333,7 @@ export default function App() {
         setAuthNotice(t('authSignOutError'));
       } else {
         loadedCloudUserIdRef.current = null;
-        lastSyncedPayloadRef.current = null;
+        lastSyncedProfileRef.current = null;
         clearLocalProgress();
         setActiveStudyDeck(null);
         setCards(INITIAL_CARDS);
@@ -338,16 +348,20 @@ export default function App() {
     }
   }, [t]);
 
-  // Mastery update handler
+  // Mastery update handler — upserts `user_card_progress` on every card review & updates `profiles` stats
   const handleUpdateCardMastery = useCallback((cardId: string, newMastery: MasteryLevel) => {
+    const existingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
+    const nextReviewsCount = (existingCard?.reviewsCount ?? 0) + 1;
+    const nowIso = new Date().toISOString();
+
     setCards(prevCards => 
       prevCards.map(c => {
         if (c.id === cardId) {
           return {
             ...c,
             mastery: newMastery,
-            reviewsCount: c.reviewsCount + 1,
-            lastReviewed: new Date().toISOString(),
+            reviewsCount: nextReviewsCount,
+            lastReviewed: nowIso,
           };
         }
         return c;
@@ -375,12 +389,18 @@ export default function App() {
         streakDays: newStreak,
       };
     });
-  }, []);
 
-  // Add Card Handler
+    if (user) {
+      void upsertCardProgress(user.id, cardId, newMastery, nextReviewsCount);
+    }
+  }, [user]);
+
+  // Add Custom Card Handler (and optional new Custom Deck)
   const handleAddCard = useCallback((newCard: Flashcard, newDeckTitle?: string) => {
+    let createdDeck: Deck | null = null;
+
     if (newDeckTitle) {
-      const newDeck: Deck = {
+      createdDeck = {
         id: newCard.deckId,
         title: newDeckTitle,
         titleJp: newDeckTitle,
@@ -391,21 +411,37 @@ export default function App() {
         iconName: 'BookOpen',
         colorScheme: 'indigo',
       };
-      setDecks(prev => [newDeck, ...prev]);
+      setDecks(prev => [createdDeck!, ...prev]);
     }
 
     setCards(prev => [newCard, ...prev]);
-  }, []);
+
+    if (user) {
+      const persistCustomItems = async () => {
+        if (createdDeck) {
+          await upsertCustomDeck(user.id, createdDeck);
+        }
+        await upsertCustomCard(user.id, newCard);
+      };
+      void persistCustomItems();
+    }
+  }, [user]);
 
   // Delete Card Handler
   const handleDeleteCard = useCallback((cardId: string) => {
     setCards(prev => prev.filter(c => c.id !== cardId));
-  }, []);
+    if (user) {
+      void deleteCustomCard(user.id, cardId);
+    }
+  }, [user]);
 
-  // Create Deck Handler
+  // Create Custom Deck Handler
   const handleCreateDeck = useCallback((newDeck: Deck) => {
     setDecks(prev => [...prev, newDeck]);
-  }, []);
+    if (user) {
+      void upsertCustomDeck(user.id, newDeck);
+    }
+  }, [user]);
 
   // Browse specific deck cards
   const handleBrowseDeckCards = useCallback((deckId: string) => {

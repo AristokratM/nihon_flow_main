@@ -1,107 +1,51 @@
 import { supabase } from '../lib/supabase';
-import { AppLanguage, Deck, Flashcard, UserStats } from '../types';
-import { INITIAL_USER_STATS } from '../data/initialData';
+import { AppLanguage, Deck, Flashcard, JLPTLevel, MasteryLevel, UserStats } from '../types';
+import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_USER_STATS } from '../data/initialData';
 
-export interface UserProgressPayload {
-  cards: Flashcard[];
-  decks: Deck[];
-  userStats: UserStats;
+export const STANDARD_DECK_IDS = new Set<string>(INITIAL_DECKS.map((d) => d.id));
+export const STANDARD_CARD_IDS = new Set<string>(INITIAL_CARDS.map((c) => c.id));
+
+const VALID_LEVELS = new Set<JLPTLevel>(['Zero', 'N5', 'N4', 'N3']);
+const VALID_COLORS = new Set<Deck['colorScheme']>([
+  'indigo',
+  'rose',
+  'emerald',
+  'amber',
+  'slate',
+  'sky',
+]);
+
+export interface ProfileData {
   lang: AppLanguage;
   darkMode: boolean;
+  userStats: UserStats;
 }
 
-export interface LoadProgressResult {
-  exists: boolean;
-  data: Partial<UserProgressPayload> | null;
+export interface CardProgressRow {
+  cardId: string;
+  mastery: MasteryLevel;
+  reviewsCount: number;
+  updatedAt?: string;
+}
+
+export interface LoadedCloudState {
+  profileExists: boolean;
+  profile: ProfileData | null;
+  decks: Deck[];
+  cards: Flashcard[];
   error: string | null;
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isValidFlashcard(item: unknown): item is Flashcard {
-  return (
-    isPlainObject(item) &&
-    typeof item.id === 'string' &&
-    typeof item.deckId === 'string' &&
-    typeof item.japanese === 'string' &&
-    typeof item.meaning === 'string'
-  );
-}
-
-function isValidDeck(item: unknown): item is Deck {
-  return (
-    isPlainObject(item) &&
-    typeof item.id === 'string' &&
-    typeof item.title === 'string'
-  );
-}
-
-function sanitizeUserStats(raw: unknown): UserStats | undefined {
-  if (!isPlainObject(raw)) return undefined;
-  return {
-    ...INITIAL_USER_STATS,
-    streakDays:
-      typeof raw.streakDays === 'number' && Number.isFinite(raw.streakDays)
-        ? raw.streakDays
-        : INITIAL_USER_STATS.streakDays,
-    cardsStudiedToday:
-      typeof raw.cardsStudiedToday === 'number' && Number.isFinite(raw.cardsStudiedToday)
-        ? raw.cardsStudiedToday
-        : INITIAL_USER_STATS.cardsStudiedToday,
-    totalReviews:
-      typeof raw.totalReviews === 'number' && Number.isFinite(raw.totalReviews)
-        ? raw.totalReviews
-        : INITIAL_USER_STATS.totalReviews,
-    lastStudyDate:
-      typeof raw.lastStudyDate === 'string'
-        ? raw.lastStudyDate
-        : INITIAL_USER_STATS.lastStudyDate,
-    dailyGoal:
-      typeof raw.dailyGoal === 'number' && Number.isFinite(raw.dailyGoal)
-        ? raw.dailyGoal
-        : INITIAL_USER_STATS.dailyGoal,
-    kanaLearnedCount:
-      typeof raw.kanaLearnedCount === 'number' && Number.isFinite(raw.kanaLearnedCount)
-        ? raw.kanaLearnedCount
-        : INITIAL_USER_STATS.kanaLearnedCount,
-  };
-}
-
-export function validateProgressPayload(raw: unknown): Partial<UserProgressPayload> | null {
-  if (!isPlainObject(raw)) return null;
-
-  const validated: Partial<UserProgressPayload> = {};
-
-  if (Array.isArray(raw.cards)) {
-    const validCards = raw.cards.filter(isValidFlashcard);
-    if (validCards.length > 0) {
-      validated.cards = validCards;
-    }
+export function generateEntityId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
   }
-
-  if (Array.isArray(raw.decks)) {
-    const validDecks = raw.decks.filter(isValidDeck);
-    if (validDecks.length > 0) {
-      validated.decks = validDecks;
-    }
-  }
-
-  const stats = sanitizeUserStats(raw.userStats);
-  if (stats) {
-    validated.userStats = stats;
-  }
-
-  if (raw.lang === 'uk' || raw.lang === 'en') {
-    validated.lang = raw.lang;
-  }
-
-  if (typeof raw.darkMode === 'boolean') {
-    validated.darkMode = raw.darkMode;
-  }
-
-  return Object.keys(validated).length > 0 ? validated : null;
+  // Fallback RFC4122 v4-compatible UUID generator
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 }
 
 export function getSafeAvatarUrl(url: unknown): string | null {
@@ -117,66 +61,473 @@ export function getSafeAvatarUrl(url: unknown): string | null {
   }
 }
 
-export async function loadUserProgress(userId: string): Promise<LoadProgressResult> {
+function sanitizeMastery(value: unknown): MasteryLevel {
+  if (value === 0 || value === 1 || value === 2 || value === 3) return value;
+  return 0;
+}
+
+function sanitizeNumber(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+function sanitizeLevel(value: unknown): JLPTLevel {
+  if (typeof value === 'string' && VALID_LEVELS.has(value as JLPTLevel)) {
+    return value as JLPTLevel;
+  }
+  return 'N5';
+}
+
+function sanitizeColorScheme(value: unknown): Deck['colorScheme'] {
+  if (typeof value === 'string' && VALID_COLORS.has(value as Deck['colorScheme'])) {
+    return value as Deck['colorScheme'];
+  }
+  return 'indigo';
+}
+
+function sanitizeStudyDate(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  return value.trim().slice(0, 10);
+}
+
+export function mergeWithStandardData(
+  customDecks: Deck[],
+  customCards: Flashcard[],
+  progressRows: CardProgressRow[]
+): { decks: Deck[]; cards: Flashcard[] } {
+  const progressMap = new Map<string, CardProgressRow>();
+  for (const row of progressRows) {
+    progressMap.set(row.cardId, row);
+  }
+
+  // Combine standard decks from app code with user's custom decks (avoiding duplicate IDs)
+  const uniqueCustomDecks = customDecks.filter((d) => !STANDARD_DECK_IDS.has(d.id));
+  const mergedDecks: Deck[] = [...INITIAL_DECKS, ...uniqueCustomDecks];
+
+  const deckLevelMap = new Map<string, JLPTLevel>();
+  for (const d of mergedDecks) {
+    deckLevelMap.set(d.id, d.level);
+  }
+
+  // Combine standard cards from app code with user's custom cards and overlay user_card_progress
+  const uniqueCustomCards = customCards
+    .filter((c) => !STANDARD_CARD_IDS.has(c.id))
+    .map((c) => ({
+      ...c,
+      jlpt: deckLevelMap.get(c.deckId) ?? c.jlpt,
+    }));
+
+  const mergedCards: Flashcard[] = [...uniqueCustomCards, ...INITIAL_CARDS].map((card) => {
+    const progress = progressMap.get(card.id);
+    if (!progress) {
+      return {
+        ...card,
+        mastery: 0,
+        reviewsCount: 0,
+        lastReviewed: undefined,
+      };
+    }
+    return {
+      ...card,
+      mastery: progress.mastery,
+      reviewsCount: progress.reviewsCount,
+      lastReviewed: progress.updatedAt,
+    };
+  });
+
+  return { decks: mergedDecks, cards: mergedCards };
+}
+
+export async function loadAllCloudData(userId: string): Promise<LoadedCloudState> {
   if (!supabase || !userId) {
-    return { exists: false, data: null, error: null };
+    return {
+      profileExists: false,
+      profile: null,
+      decks: INITIAL_DECKS,
+      cards: INITIAL_CARDS,
+      error: null,
+    };
   }
 
   try {
-    const { data, error } = await supabase
-      .from('user_progress')
-      .select('data, updated_at')
-      .eq('user_id', userId)
-      .maybeSingle();
+    const [profileRes, progressRes, decksRes, cardsRes] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select(
+          'id, lang, dark_mode, daily_goal, streak_days, total_reviews, cards_studied_today, last_study_date'
+        )
+        .eq('id', userId)
+        .maybeSingle(),
+      supabase
+        .from('user_card_progress')
+        .select('card_id, mastery, reviews_count, updated_at')
+        .eq('user_id', userId),
+      supabase
+        .from('custom_decks')
+        .select('id, level, title, title_jp, description, icon_name, color_scheme')
+        .eq('user_id', userId),
+      supabase
+        .from('custom_cards')
+        .select('id, deck_id, japanese, reading, romaji, meaning, notes, example_jp, example_en')
+        .eq('user_id', userId),
+    ]);
 
-    if (error) {
-      console.error('Failed to load cloud user progress:', error.message);
-      return { exists: false, data: null, error: 'Failed to load cloud progress' };
+    const firstError =
+      profileRes.error || progressRes.error || decksRes.error || cardsRes.error;
+    if (firstError) {
+      console.error('Failed to load Supabase data:', firstError.message);
+      return {
+        profileExists: false,
+        profile: null,
+        decks: INITIAL_DECKS,
+        cards: INITIAL_CARDS,
+        error: 'Failed to load cloud data',
+      };
     }
 
-    if (!data) {
-      return { exists: false, data: null, error: null };
-    }
+    const profileRow = profileRes.data;
+    const profile: ProfileData | null = profileRow
+      ? {
+          lang: profileRow.lang === 'en' ? 'en' : 'uk',
+          darkMode: Boolean(profileRow.dark_mode),
+          userStats: {
+            ...INITIAL_USER_STATS,
+            dailyGoal: sanitizeNumber(profileRow.daily_goal, INITIAL_USER_STATS.dailyGoal),
+            streakDays: sanitizeNumber(profileRow.streak_days, 0),
+            totalReviews: sanitizeNumber(profileRow.total_reviews, 0),
+            cardsStudiedToday: sanitizeNumber(profileRow.cards_studied_today, 0),
+            lastStudyDate: sanitizeStudyDate(profileRow.last_study_date),
+          },
+        }
+      : null;
+
+    const progressRows: CardProgressRow[] = Array.isArray(progressRes.data)
+      ? progressRes.data
+          .filter((r) => Boolean(r && typeof r.card_id === 'string'))
+          .map((r) => ({
+            cardId: String(r.card_id),
+            mastery: sanitizeMastery(r.mastery),
+            reviewsCount: sanitizeNumber(r.reviews_count, 0),
+            updatedAt: typeof r.updated_at === 'string' ? r.updated_at : undefined,
+          }))
+      : [];
+
+    const customDecks: Deck[] = Array.isArray(decksRes.data)
+      ? decksRes.data
+          .filter((d) => Boolean(d && typeof d.id === 'string' && typeof d.title === 'string'))
+          .map((d) => {
+            const title = String(d.title);
+            const description = typeof d.description === 'string' ? d.description : '';
+            return {
+              id: String(d.id),
+              title,
+              titleUk: title,
+              titleJp: typeof d.title_jp === 'string' && d.title_jp ? d.title_jp : title,
+              description,
+              descriptionUk: description,
+              level: sanitizeLevel(d.level),
+              iconName: typeof d.icon_name === 'string' && d.icon_name ? d.icon_name : 'BookOpen',
+              colorScheme: sanitizeColorScheme(d.color_scheme),
+            };
+          })
+      : [];
+
+    const customCards: Flashcard[] = Array.isArray(cardsRes.data)
+      ? cardsRes.data
+          .filter((c) =>
+            Boolean(
+              c &&
+                typeof c.id === 'string' &&
+                typeof c.deck_id === 'string' &&
+                typeof c.japanese === 'string'
+            )
+          )
+          .map((c) => {
+            const meaning = typeof c.meaning === 'string' ? c.meaning : '';
+            const reading = typeof c.reading === 'string' ? c.reading : '';
+            const exampleEn = typeof c.example_en === 'string' ? c.example_en : '';
+            const notes = typeof c.notes === 'string' ? c.notes : '';
+            return {
+              id: c.id as string,
+              deckId: c.deck_id as string,
+              japanese: c.japanese as string,
+              reading,
+              romaji: typeof c.romaji === 'string' && c.romaji ? c.romaji : reading,
+              meaning,
+              meaningUk: meaning,
+              partOfSpeech: 'Noun',
+              partOfSpeechUk: 'Іменник',
+              jlpt: 'N5',
+              exampleJp: typeof c.example_jp === 'string' ? c.example_jp : '',
+              exampleEn,
+              exampleUk: exampleEn,
+              notes,
+              notesUk: notes,
+              mastery: 0,
+              reviewsCount: 0,
+            };
+          })
+      : [];
+
+    const { decks, cards } = mergeWithStandardData(customDecks, customCards, progressRows);
 
     return {
-      exists: true,
-      data: validateProgressPayload(data.data),
+      profileExists: Boolean(profileRow),
+      profile,
+      decks,
+      cards,
       error: null,
     };
   } catch (err) {
-    console.error('Unexpected error loading cloud user progress:', err);
-    return { exists: false, data: null, error: 'Failed to load cloud progress' };
+    console.error('Unexpected error loading Supabase data:', err);
+    return {
+      profileExists: false,
+      profile: null,
+      decks: INITIAL_DECKS,
+      cards: INITIAL_CARDS,
+      error: 'Failed to load cloud data',
+    };
   }
 }
 
-export async function saveUserProgress(
+export async function upsertProfile(
   userId: string,
-  payload: UserProgressPayload
+  profile: ProfileData
 ): Promise<{ error: string | null }> {
-  if (!supabase || !userId) {
-    return { error: null };
-  }
+  if (!supabase || !userId) return { error: null };
 
   try {
-    const { error } = await supabase
-      .from('user_progress')
-      .upsert(
-        {
-          user_id: userId,
-          data: payload,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'user_id' }
-      );
+    const { error } = await supabase.from('profiles').upsert(
+      {
+        id: userId,
+        lang: profile.lang,
+        dark_mode: profile.darkMode,
+        daily_goal: profile.userStats.dailyGoal,
+        streak_days: profile.userStats.streakDays,
+        total_reviews: profile.userStats.totalReviews,
+        cards_studied_today: profile.userStats.cardsStudiedToday,
+        last_study_date: profile.userStats.lastStudyDate || null,
+      },
+      { onConflict: 'id' }
+    );
 
     if (error) {
-      console.error('Failed to save cloud user progress:', error.message);
-      return { error: 'Failed to save cloud progress' };
+      console.error('Failed to upsert profile:', error.message);
+      return { error: 'Failed to save profile' };
     }
-
     return { error: null };
   } catch (err) {
-    console.error('Unexpected error saving cloud user progress:', err);
-    return { error: 'Failed to save cloud progress' };
+    console.error('Unexpected error upserting profile:', err);
+    return { error: 'Failed to save profile' };
+  }
+}
+
+export async function upsertCardProgress(
+  userId: string,
+  cardId: string,
+  mastery: MasteryLevel,
+  reviewsCount: number
+): Promise<{ error: string | null }> {
+  if (!supabase || !userId || !cardId) return { error: null };
+
+  try {
+    const { error } = await supabase.from('user_card_progress').upsert(
+      {
+        user_id: userId,
+        card_id: cardId,
+        mastery,
+        reviews_count: reviewsCount,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,card_id' }
+    );
+
+    if (error) {
+      console.error('Failed to upsert card progress:', error.message);
+      return { error: 'Failed to save card progress' };
+    }
+    return { error: null };
+  } catch (err) {
+    console.error('Unexpected error upserting card progress:', err);
+    return { error: 'Failed to save card progress' };
+  }
+}
+
+export async function upsertCustomDeck(
+  userId: string,
+  deck: Deck
+): Promise<{ error: string | null }> {
+  if (!supabase || !userId || STANDARD_DECK_IDS.has(deck.id)) return { error: null };
+
+  try {
+    const { error } = await supabase.from('custom_decks').upsert(
+      {
+        id: deck.id,
+        user_id: userId,
+        level: deck.level,
+        title: deck.titleUk || deck.title,
+        title_jp: deck.titleJp || deck.title,
+        description: deck.descriptionUk || deck.description || '',
+        icon_name: deck.iconName || 'BookOpen',
+        color_scheme: deck.colorScheme || 'indigo',
+      },
+      { onConflict: 'id' }
+    );
+
+    if (error) {
+      console.error('Failed to save custom deck:', error.message);
+      return { error: 'Failed to save custom deck' };
+    }
+    return { error: null };
+  } catch (err) {
+    console.error('Unexpected error saving custom deck:', err);
+    return { error: 'Failed to save custom deck' };
+  }
+}
+
+export async function upsertCustomCard(
+  userId: string,
+  card: Flashcard
+): Promise<{ error: string | null }> {
+  if (!supabase || !userId || STANDARD_CARD_IDS.has(card.id)) return { error: null };
+
+  try {
+    const { error } = await supabase.from('custom_cards').upsert(
+      {
+        id: card.id,
+        user_id: userId,
+        deck_id: card.deckId,
+        japanese: card.japanese,
+        reading: card.reading,
+        romaji: card.romaji || card.reading,
+        meaning: card.meaningUk || card.meaning,
+        notes: card.notesUk || card.notes || '',
+        example_jp: card.exampleJp || '',
+        example_en: card.exampleUk || card.exampleEn || '',
+      },
+      { onConflict: 'id' }
+    );
+
+    if (error) {
+      console.error('Failed to save custom card:', error.message);
+      return { error: 'Failed to save custom card' };
+    }
+    return { error: null };
+  } catch (err) {
+    console.error('Unexpected error saving custom card:', err);
+    return { error: 'Failed to save custom card' };
+  }
+}
+
+export async function deleteCustomCard(
+  userId: string,
+  cardId: string
+): Promise<{ error: string | null }> {
+  if (!supabase || !userId || !cardId) return { error: null };
+
+  try {
+    const tasks: PromiseLike<{ error: { message: string } | null }>[] = [
+      supabase
+        .from('user_card_progress')
+        .delete()
+        .eq('user_id', userId)
+        .eq('card_id', cardId),
+    ];
+
+    if (!STANDARD_CARD_IDS.has(cardId)) {
+      tasks.push(
+        supabase
+          .from('custom_cards')
+          .delete()
+          .eq('user_id', userId)
+          .eq('id', cardId)
+      );
+    }
+
+    const results = await Promise.all(tasks);
+    const failed = results.find((r) => r.error);
+    if (failed?.error) {
+      console.error('Failed to delete custom card:', failed.error.message);
+      return { error: 'Failed to delete card' };
+    }
+    return { error: null };
+  } catch (err) {
+    console.error('Unexpected error deleting custom card:', err);
+    return { error: 'Failed to delete card' };
+  }
+}
+
+export async function seedInitialLocalDataToCloud(
+  userId: string,
+  localState: {
+    profile: ProfileData;
+    decks: Deck[];
+    cards: Flashcard[];
+  }
+): Promise<void> {
+  if (!supabase || !userId) return;
+
+  await upsertProfile(userId, localState.profile);
+
+  // Only upload user-created custom decks first (in case of FK from custom_cards.deck_id)
+  const customDecks = localState.decks.filter((d) => !STANDARD_DECK_IDS.has(d.id));
+  if (customDecks.length > 0) {
+    const { error } = await supabase.from('custom_decks').upsert(
+      customDecks.map((deck) => ({
+        id: deck.id,
+        user_id: userId,
+        level: deck.level,
+        title: deck.titleUk || deck.title,
+        title_jp: deck.titleJp || deck.title,
+        description: deck.descriptionUk || deck.description || '',
+        icon_name: deck.iconName || 'BookOpen',
+        color_scheme: deck.colorScheme || 'indigo',
+      })),
+      { onConflict: 'id' }
+    );
+    if (error) {
+      console.error('Failed to seed custom decks:', error.message);
+    }
+  }
+
+  // Only upload user-created custom cards
+  const customCards = localState.cards.filter((c) => !STANDARD_CARD_IDS.has(c.id));
+  if (customCards.length > 0) {
+    const { error } = await supabase.from('custom_cards').upsert(
+      customCards.map((card) => ({
+        id: card.id,
+        user_id: userId,
+        deck_id: card.deckId,
+        japanese: card.japanese,
+        reading: card.reading,
+        romaji: card.romaji || card.reading,
+        meaning: card.meaningUk || card.meaning,
+        notes: card.notesUk || card.notes || '',
+        example_jp: card.exampleJp || '',
+        example_en: card.exampleUk || card.exampleEn || '',
+      })),
+      { onConflict: 'id' }
+    );
+    if (error) {
+      console.error('Failed to seed custom cards:', error.message);
+    }
+  }
+
+  // Only upload card progress rows for cards the user has actually reviewed
+  const reviewedCards = localState.cards.filter((c) => c.mastery > 0 || c.reviewsCount > 0);
+  if (reviewedCards.length > 0) {
+    const now = new Date().toISOString();
+    const { error } = await supabase.from('user_card_progress').upsert(
+      reviewedCards.map((card) => ({
+        user_id: userId,
+        card_id: card.id,
+        mastery: card.mastery,
+        reviews_count: card.reviewsCount,
+        updated_at: card.lastReviewed || now,
+      })),
+      { onConflict: 'user_id,card_id' }
+    );
+    if (error) {
+      console.error('Failed to seed card progress:', error.message);
+    }
   }
 }
