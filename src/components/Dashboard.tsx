@@ -1,19 +1,45 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Clock, Pencil, Plus, RotateCw, X } from 'lucide-react';
-import { AppLanguage, Deck, Flashcard, UserStats } from '../types';
+import { ArrowRight, Check, Clock, Pencil, PenTool, Plus, RotateCw, X } from 'lucide-react';
+import {
+  AppLanguage,
+  Deck,
+  Flashcard,
+  UserStats,
+  WritingProgressEntry,
+  WritingProgressMap,
+} from '../types';
 import { useTranslation } from '../utils/i18n';
 import { getEffectiveUserStats } from '../utils/storage';
 import { formatUkCardsCount, getDueCards } from '../utils/srs';
 
 const DAILY_GOAL_PRESETS = [10, 20, 30, 50];
 
+function formatUkSignsUnit(count: number): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return 'знаків';
+  if (mod10 === 1) return 'знак';
+  if (mod10 >= 2 && mod10 <= 4) return 'знаки';
+  return 'знаків';
+}
+
+function formatUkWeakCaption(count: number): string {
+  const mod100 = count % 100;
+  const mod10 = count % 10;
+  if (mod100 >= 11 && mod100 <= 14) return `${count} слабких`;
+  if (mod10 === 1) return `${count} слабкий`;
+  return `${count} слабких`;
+}
+
 interface DashboardProps {
   decks: Deck[];
   cards: Flashcard[];
   userStats: UserStats;
+  writingProgress: WritingProgressMap;
   userName?: string | null;
   onStartStudy: (deck: Deck) => void;
   onStartSrsReview: () => void;
+  onPracticeWeakWriting: (weakEntries: WritingProgressEntry[]) => void;
   onOpenCardCreator: () => void;
   onGoToDecks: () => void;
   onBrowseDeckCards: (deckId: string) => void;
@@ -26,9 +52,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
   decks,
   cards,
   userStats,
+  writingProgress,
   userName,
   onStartStudy,
   onStartSrsReview,
+  onPracticeWeakWriting,
   onOpenCardCreator,
   onGoToDecks,
   onBrowseDeckCards,
@@ -87,6 +115,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const dueCards = useMemo(() => getDueCards(cards), [cards]);
   const dueCount = dueCards.length;
 
+  const { practicedWritingCount, weakWritingEntries } = useMemo(() => {
+    const practiced = Object.values(writingProgress).filter((entry) => entry.reviewsCount > 0);
+    const weak = practiced
+      .filter((entry) => entry.mastery <= 1)
+      .sort((a, b) => a.mastery - b.mastery || a.reviewsCount - b.reviewsCount);
+
+    return {
+      practicedWritingCount: practiced.length,
+      weakWritingEntries: weak,
+    };
+  }, [writingProgress]);
+  const weakWritingCount = weakWritingEntries.length;
+
   // Pick the most relevant deck for the single primary CTA:
   // If user already reviewed cards, resume the deck of the most recently reviewed card; otherwise start with the recommended beginner deck.
   const activeDeck = React.useMemo(() => {
@@ -135,9 +176,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16 animate-in fade-in duration-200">
       {/* Focal Hero: Compact Greeting + Single Primary CTA + Minimal Stats */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-end">
         {/* Left: Primary Focus */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-6 space-y-6">
           <div className="space-y-3">
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-stone-900 dark:text-stone-100 leading-tight text-balance">
               {headline}
@@ -201,8 +242,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
         </div>
 
-        {/* Right: Minimal Stats (Daily Goal & Streak Only) */}
-        <div className="lg:col-span-5 grid grid-cols-2 gap-8 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-stone-200/80 dark:border-stone-800/80 lg:pl-10">
+        {/* Right: Minimal Stats (Daily Goal, Streak & Writing) */}
+        <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-7 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-stone-200/80 dark:border-stone-800/80 lg:pl-8">
           {/* Daily Goal */}
           <div className="relative space-y-2.5" ref={goalPopoverRef}>
             <div className="flex items-center justify-between gap-2">
@@ -329,6 +370,52 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 ? t('statActiveToday')
                 : t('statNotActiveToday')}
             </p>
+          </div>
+
+          {/* Writing Practice (Прописи) */}
+          <div className="col-span-2 sm:col-span-1 space-y-2.5">
+            <span className="text-xs font-medium text-stone-500 dark:text-stone-400 block">
+              {lang === 'uk' ? 'Прописи' : 'Writing'}
+            </span>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-stone-100 tabular-nums tracking-tight">
+                {practicedWritingCount}
+              </span>
+              <span className="text-sm text-stone-400 dark:text-stone-500">
+                {lang === 'uk'
+                  ? formatUkSignsUnit(practicedWritingCount)
+                  : practicedWritingCount === 1
+                    ? 'char'
+                    : 'chars'}
+              </span>
+            </div>
+            <div className="space-y-1">
+              <p
+                className={`text-xs truncate ${
+                  weakWritingCount > 0
+                    ? 'text-amber-600 dark:text-amber-400 font-medium'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {weakWritingCount > 0
+                  ? lang === 'uk'
+                    ? formatUkWeakCaption(weakWritingCount)
+                    : `${weakWritingCount} weak`
+                  : lang === 'uk'
+                    ? 'Усі в нормі'
+                    : 'All good'}
+              </p>
+              {weakWritingCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onPracticeWeakWriting(weakWritingEntries)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 transition-colors cursor-pointer"
+                >
+                  <PenTool className="w-3 h-3 shrink-0" />
+                  <span>{lang === 'uk' ? 'Тренувати слабкі' : 'Practice weak'}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </section>

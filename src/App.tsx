@@ -17,6 +17,7 @@ import {
   SrsScheduleUpdate,
   UserStats,
   WritingCharType,
+  WritingProgressEntry,
   WritingProgressMap,
 } from './types';
 import { createSrsDailyDeck, DEFAULT_EASE_FACTOR, sanitizeEaseFactor, sanitizeIntervalDays } from './utils/srs';
@@ -64,10 +65,12 @@ import { FlashcardStudyView } from './components/FlashcardStudyView';
 import { CardCreatorModal } from './components/CardCreatorModal';
 import { KanaAcademy } from './components/KanaAcademy';
 import { LearningManual } from './components/LearningManual';
+import { WeakWritingPracticeView } from './components/WeakWritingPracticeView';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
   const [activeStudyDeck, setActiveStudyDeck] = useState<Deck | null>(null);
+  const [weakWritingQueue, setWeakWritingQueue] = useState<WritingProgressEntry[] | null>(null);
   const [isCardCreatorOpen, setIsCardCreatorOpen] = useState(false);
   const [deckFilterForCards, setDeckFilterForCards] = useState<string>('all');
 
@@ -383,6 +386,7 @@ export default function App() {
         lastSyncedProfileRef.current = null;
         clearLocalProgress();
         setActiveStudyDeck(null);
+        setWeakWritingQueue(null);
         setCards(INITIAL_CARDS);
         setDecks(INITIAL_DECKS);
         setUserStats(INITIAL_USER_STATS);
@@ -473,15 +477,25 @@ export default function App() {
       const nextReviewsCount = (existingWriting?.reviewsCount ?? 0) + 1;
       const nowIso = new Date().toISOString();
 
+      const nextEntry: WritingProgressEntry = {
+        character,
+        charType,
+        mastery: ratedMastery,
+        reviewsCount: nextReviewsCount,
+        updatedAt: nowIso,
+      };
+
+      latestLocalStateRef.current = {
+        ...latestLocalStateRef.current,
+        writingProgress: {
+          ...latestLocalStateRef.current.writingProgress,
+          [key]: nextEntry,
+        },
+      };
+
       setWritingProgress(prev => ({
         ...prev,
-        [key]: {
-          character,
-          charType,
-          mastery: ratedMastery,
-          reviewsCount: nextReviewsCount,
-          updatedAt: nowIso,
-        },
+        [key]: nextEntry,
       }));
 
       if (user) {
@@ -612,6 +626,7 @@ export default function App() {
         currentTab={currentTab}
         setCurrentTab={(tab) => {
           setActiveStudyDeck(null);
+          setWeakWritingQueue(null);
           setCurrentTab(tab);
         }}
         darkMode={darkMode}
@@ -650,6 +665,15 @@ export default function App() {
             onExit={() => setActiveStudyDeck(null)}
             lang={lang}
           />
+        ) : weakWritingQueue ? (
+          <WeakWritingPracticeView
+            initialQueue={weakWritingQueue}
+            writingProgress={writingProgress}
+            kanjiList={kanjiList}
+            onRecordWritingPractice={handleRecordWritingPractice}
+            onExit={() => setWeakWritingQueue(null)}
+            lang={lang}
+          />
         ) : (
           <>
             {currentTab === 'dashboard' && (
@@ -657,9 +681,15 @@ export default function App() {
                 decks={decks}
                 cards={cards}
                 userStats={userStats}
+                writingProgress={writingProgress}
                 userName={userDisplayName}
                 onStartStudy={(deck) => setActiveStudyDeck(deck)}
                 onStartSrsReview={() => setActiveStudyDeck(createSrsDailyDeck())}
+                onPracticeWeakWriting={(weakEntries) => {
+                  if (weakEntries.length > 0) {
+                    setWeakWritingQueue(weakEntries);
+                  }
+                }}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}
                 onGoToDecks={() => setCurrentTab('decks')}
                 onBrowseDeckCards={handleBrowseDeckCards}
