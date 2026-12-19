@@ -157,10 +157,10 @@ export default function App() {
     setDarkMode(prev => !prev);
   }, []);
 
-  // Ensure switching tabs or opening a study session always starts cleanly at the top below the sticky header
+  // Ensure switching tabs or opening a study/writing session always starts cleanly at the top below the sticky header
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [currentTab, activeStudyDeck]);
+  }, [currentTab, activeStudyDeck, weakWritingQueue]);
 
   // Initialize Supabase Auth Session & Listener
   useEffect(() => {
@@ -202,6 +202,7 @@ export default function App() {
         if (event === 'SIGNED_OUT') {
           clearLocalProgress();
           setActiveStudyDeck(null);
+          setWeakWritingQueue(null);
           setCards(INITIAL_CARDS);
           setDecks(INITIAL_DECKS);
           setUserStats(INITIAL_USER_STATS);
@@ -680,6 +681,7 @@ export default function App() {
               <Dashboard
                 decks={decks}
                 cards={cards}
+                kanjiCount={kanjiList.length}
                 userStats={userStats}
                 writingProgress={writingProgress}
                 userName={userDisplayName}
@@ -692,6 +694,9 @@ export default function App() {
                 }}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}
                 onGoToDecks={() => setCurrentTab('decks')}
+                onGoToKana={() => setCurrentTab('kana')}
+                onGoToManual={() => setCurrentTab('manual')}
+                onGoToKanji={() => setCurrentTab('kanji')}
                 onBrowseDeckCards={handleBrowseDeckCards}
                 onBrowseAllCards={handleBrowseAllCards}
                 onUpdateDailyGoal={handleUpdateDailyGoal}

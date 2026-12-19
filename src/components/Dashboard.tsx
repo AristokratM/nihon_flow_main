@@ -11,6 +11,9 @@ import {
 import { useTranslation } from '../utils/i18n';
 import { getEffectiveUserStats } from '../utils/storage';
 import { formatUkCardsCount, getDueCards } from '../utils/srs';
+import { HIRAGANA_DATA, KATAKANA_DATA } from '../data/kanaData';
+
+const TOTAL_KANA_COUNT = HIRAGANA_DATA.length + KATAKANA_DATA.length;
 
 const DAILY_GOAL_PRESETS = [10, 20, 30, 50];
 
@@ -34,6 +37,7 @@ function formatUkWeakCaption(count: number): string {
 interface DashboardProps {
   decks: Deck[];
   cards: Flashcard[];
+  kanjiCount: number;
   userStats: UserStats;
   writingProgress: WritingProgressMap;
   userName?: string | null;
@@ -42,6 +46,9 @@ interface DashboardProps {
   onPracticeWeakWriting: (weakEntries: WritingProgressEntry[]) => void;
   onOpenCardCreator: () => void;
   onGoToDecks: () => void;
+  onGoToKana: () => void;
+  onGoToManual: () => void;
+  onGoToKanji: () => void;
   onBrowseDeckCards: (deckId: string) => void;
   onBrowseAllCards: () => void;
   onUpdateDailyGoal: (newGoal: number) => void;
@@ -51,6 +58,7 @@ interface DashboardProps {
 export const Dashboard: React.FC<DashboardProps> = ({
   decks,
   cards,
+  kanjiCount,
   userStats,
   writingProgress,
   userName,
@@ -59,6 +67,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onPracticeWeakWriting,
   onOpenCardCreator,
   onGoToDecks,
+  onGoToKana,
+  onGoToManual,
+  onGoToKanji,
   onBrowseDeckCards,
   onBrowseAllCards,
   onUpdateDailyGoal,
@@ -115,18 +126,56 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const dueCards = useMemo(() => getDueCards(cards), [cards]);
   const dueCount = dueCards.length;
 
-  const { practicedWritingCount, weakWritingEntries } = useMemo(() => {
+  const {
+    practicedWritingCount,
+    weakWritingEntries,
+    kanaPracticedCount,
+    kanjiPracticedCount,
+  } = useMemo(() => {
     const practiced = Object.values(writingProgress).filter((entry) => entry.reviewsCount > 0);
     const weak = practiced
       .filter((entry) => entry.mastery <= 1)
       .sort((a, b) => a.mastery - b.mastery || a.reviewsCount - b.reviewsCount);
 
+    let kanaCount = 0;
+    let kanjiPracticed = 0;
+    for (const entry of practiced) {
+      if (entry.charType === 'hiragana' || entry.charType === 'katakana') {
+        kanaCount++;
+      } else if (entry.charType === 'kanji') {
+        kanjiPracticed++;
+      }
+    }
+
     return {
       practicedWritingCount: practiced.length,
       weakWritingEntries: weak,
+      kanaPracticedCount: kanaCount,
+      kanjiPracticedCount: kanjiPracticed,
     };
   }, [writingProgress]);
   const weakWritingCount = weakWritingEntries.length;
+
+  const reviewedCardsCount = useMemo(
+    () => cards.filter((c) => c.reviewsCount > 0).length,
+    [cards]
+  );
+
+  const recommendedRoadmapStep: 1 | 2 | 3 | 4 = useMemo(() => {
+    if (kanaPracticedCount < 10) return 1;
+    if (reviewedCardsCount < 10) return 2;
+    if (kanjiPracticedCount === 0 && reviewedCardsCount < 20) return 3;
+    return 4;
+  }, [kanaPracticedCount, reviewedCardsCount, kanjiPracticedCount]);
+
+  const levelZeroDeck = useMemo(
+    () =>
+      decks.find((d) => d.id === 'deck-zero-survival') ||
+      decks.find((d) => d.level === 'Zero') ||
+      decks[0] ||
+      null,
+    [decks]
+  );
 
   // Pick the most relevant deck for the single primary CTA:
   // If user already reviewed cards, resume the deck of the most recently reviewed card; otherwise start with the recommended beginner deck.
@@ -417,6 +466,158 @@ export const Dashboard: React.FC<DashboardProps> = ({
               )}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Hairline Divider */}
+      <div className="border-t border-stone-200/70 dark:border-stone-800/70" />
+
+      {/* Interactive Learning Roadmap (4 open steps, soft highlight on recommended step) */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+            {lang === 'uk' ? 'Ваш маршрут вивчення японської' : 'Your Japanese learning roadmap'}
+          </h2>
+          <span className="text-xs text-stone-400 dark:text-stone-500">
+            {lang === 'uk' ? '4 кроки · відкривайте в будь-якому порядку' : '4 steps · open in any order'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {([
+            {
+              step: 1 as const,
+              number: '01',
+              title: lang === 'uk' ? 'Абетка (Хіраґана та Катакана)' : 'Kana (Hiragana & Katakana)',
+              description:
+                lang === 'uk'
+                  ? 'Фундамент читання без ромадзі'
+                  : 'Foundation of reading without romaji',
+              progressText:
+                lang === 'uk'
+                  ? `${kanaPracticedCount} / ${TOTAL_KANA_COUNT} знаків`
+                  : `${kanaPracticedCount} / ${TOTAL_KANA_COUNT} chars`,
+              progressPercent:
+                TOTAL_KANA_COUNT > 0
+                  ? Math.min(100, Math.round((kanaPracticedCount / TOTAL_KANA_COUNT) * 100))
+                  : 0,
+              cta: lang === 'uk' ? 'До абетки' : 'Open Kana',
+              onClick: onGoToKana,
+            },
+            {
+              step: 2 as const,
+              number: '02',
+              title: lang === 'uk' ? 'Базові фрази та слова' : 'Core Phrases & Words',
+              description:
+                lang === 'uk'
+                  ? 'Перші життєво необхідні слова з SRS-повторенням'
+                  : 'Essential first words with SRS review',
+              progressText:
+                lang === 'uk'
+                  ? `${reviewedCardsCount} / ${cards.length} карток`
+                  : `${reviewedCardsCount} / ${cards.length} cards`,
+              progressPercent:
+                cards.length > 0
+                  ? Math.min(100, Math.round((reviewedCardsCount / cards.length) * 100))
+                  : 0,
+              cta: lang === 'uk' ? 'Вчити Рівень 0' : 'Study Level 0',
+              onClick: () => (levelZeroDeck ? onStartStudy(levelZeroDeck) : onGoToDecks()),
+            },
+            {
+              step: 3 as const,
+              number: '03',
+              title: lang === 'uk' ? 'Граматичний скелет' : 'Grammar Skeleton',
+              description:
+                lang === 'uk'
+                  ? 'Порядок слів SOV та базові частки は, を, に, で'
+                  : 'SOV word order and core particles は, を, に, で',
+              progressText: lang === 'uk' ? 'Покроковий підручник' : 'Step-by-step manual',
+              progressPercent: null as number | null,
+              cta: lang === 'uk' ? 'Читати підручник' : 'Open Manual',
+              onClick: onGoToManual,
+            },
+            {
+              step: 4 as const,
+              number: '04',
+              title: lang === 'uk' ? 'Перші Кандзі' : 'First Kanji',
+              description:
+                lang === 'uk'
+                  ? 'Ієрогліфи через слова та тренування пропису'
+                  : 'Characters through words and writing practice',
+              progressText:
+                lang === 'uk'
+                  ? `${kanjiPracticedCount} / ${kanjiCount} кандзі`
+                  : `${kanjiPracticedCount} / ${kanjiCount} kanji`,
+              progressPercent:
+                kanjiCount > 0
+                  ? Math.min(100, Math.round((kanjiPracticedCount / kanjiCount) * 100))
+                  : 0,
+              cta: lang === 'uk' ? 'До кандзі' : 'Open Kanji',
+              onClick: onGoToKanji,
+            },
+          ]).map((item) => {
+            const isRecommended = recommendedRoadmapStep === item.step;
+            return (
+              <button
+                key={item.step}
+                type="button"
+                onClick={item.onClick}
+                className={`group text-left rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between gap-5 cursor-pointer ${
+                  isRecommended
+                    ? 'bg-rose-50/45 dark:bg-rose-950/20 border-rose-300/80 dark:border-rose-500/40 shadow-2xs'
+                    : 'bg-white dark:bg-stone-900/60 border-stone-200/70 dark:border-stone-800/80 hover:border-stone-300 dark:hover:border-stone-700'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span
+                      className={`font-mono font-semibold tracking-wider ${
+                        isRecommended
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-stone-400 dark:text-stone-500'
+                      }`}
+                    >
+                      {lang === 'uk' ? `КРОК ${item.number}` : `STEP ${item.number}`}
+                    </span>
+                    {isRecommended && (
+                      <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                        {lang === 'uk' ? 'Рекомендовано' : 'Recommended'}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="text-sm sm:text-[15px] font-semibold text-stone-900 dark:text-stone-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="space-y-2.5 pt-1">
+                  {item.progressPercent !== null && (
+                    <div className="w-full h-1 bg-stone-200/70 dark:bg-stone-800 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-rose-600/85 dark:bg-rose-500 rounded-full transition-all duration-300"
+                        style={{ width: `${item.progressPercent}%` }}
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="text-stone-500 dark:text-stone-400 tabular-nums truncate">
+                      {item.progressText}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-stone-300 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors shrink-0">
+                      <span>{item.cta}</span>
+                      <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
