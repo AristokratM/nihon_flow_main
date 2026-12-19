@@ -70,11 +70,11 @@ export const DecksView: React.FC<DecksViewProps> = ({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10 animate-in fade-in duration-200">
       {/* Top Header */}
-      <div className="space-y-4 pb-6 border-b border-stone-200/70 dark:border-stone-800/80">
+      <div className="space-y-4 pb-6 border-b border-[#E2E8E4]">
         <button
           type="button"
           onClick={onBackToStudy}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] transition-colors duration-200 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{t('btnBackToStudy')}</span>
@@ -82,10 +82,10 @@ export const DecksView: React.FC<DecksViewProps> = ({
 
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900 dark:text-stone-100">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#1F2924]">
               {t('decksTitle')}
             </h1>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
+            <p className="text-sm text-[#5C6B63]">
               {t('decksDesc')}
             </p>
           </div>
@@ -94,14 +94,14 @@ export const DecksView: React.FC<DecksViewProps> = ({
             <button
               type="button"
               onClick={onBrowseAllCards}
-              className="px-3.5 py-2 text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-900 rounded-lg transition-colors cursor-pointer"
+              className="px-3.5 py-2 text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] hover:bg-white rounded-xl transition-all duration-200 cursor-pointer"
             >
               {t('btnAllCards')} ({cards.length})
             </button>
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="px-3.5 py-2 border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2 border border-[#E2E8E4] bg-white hover:border-[#2D7A4E]/50 text-[#1F2924] rounded-xl text-xs font-medium transition-all duration-200 inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{t('btnNewDeck')}</span>
@@ -109,7 +109,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
             <button
               type="button"
               onClick={onOpenCardCreator}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 bg-[#2D7A4E] hover:bg-[#23613D] text-white rounded-xl text-xs font-medium transition-all duration-200 inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{t('btnAddCard')}</span>
@@ -120,30 +120,28 @@ export const DecksView: React.FC<DecksViewProps> = ({
 
       {/* Dynamic Virtual Deck: Difficult Words (Складні слова) */}
       <div
-        className={`rounded-2xl p-5 sm:p-6 border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+        className={`rounded-2xl p-5 sm:p-6 border shadow-sm transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
           difficultCount > 0
-            ? 'bg-amber-50/40 dark:bg-amber-950/15 border-amber-300/75 dark:border-amber-500/35'
-            : 'bg-white dark:bg-stone-900/50 border-stone-200/70 dark:border-stone-800/80'
+            ? 'bg-[#FDF2F0]/80 border-[#F2C9C4]'
+            : 'bg-white border-[#E2E8E4]'
         }`}
       >
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 text-xs">
             {difficultCount > 0 ? (
-              <Flame className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <Flame className="w-3.5 h-3.5 text-[#D94B3D] shrink-0" />
             ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#2D7A4E] shrink-0" />
             )}
             <span
               className={`font-medium ${
-                difficultCount > 0
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : 'text-emerald-700 dark:text-emerald-400'
+                difficultCount > 0 ? 'text-[#B5372B]' : 'text-[#2D7A4E]'
               }`}
             >
               {lang === 'uk' ? 'Робота над помилками · SRS' : 'Mistake review · SRS'}
             </span>
-            <span className="text-stone-300 dark:text-stone-700" aria-hidden="true">·</span>
-            <span className="tabular-nums text-stone-500 dark:text-stone-400">
+            <span className="text-[#C8D4CD]" aria-hidden="true">·</span>
+            <span className="tabular-nums text-[#5C6B63]">
               {lang === 'uk'
                 ? formatUkCardsCount(difficultCount)
                 : `${difficultCount} ${difficultCount === 1 ? 'card' : 'cards'}`}
@@ -151,15 +149,15 @@ export const DecksView: React.FC<DecksViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-            <h2 className="text-base sm:text-lg font-semibold text-stone-900 dark:text-stone-100">
+            <h2 className="text-base sm:text-lg font-semibold text-[#1F2924]">
               {lang === 'uk' ? 'Складні слова' : 'Difficult Words'}
             </h2>
-            <span className="text-xs font-jp text-stone-400 dark:text-stone-500">
+            <span className="text-xs font-jp text-[#5C6B63]">
               苦手な単語
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400">
+          <p className="text-xs sm:text-sm text-[#5C6B63]">
             {difficultCount > 0
               ? lang === 'uk'
                 ? 'Вивчені картки, у яких ви помилялися або які потребують додаткового закріплення.'
@@ -174,10 +172,10 @@ export const DecksView: React.FC<DecksViewProps> = ({
           type="button"
           onClick={onStartDifficultStudy}
           disabled={difficultCount === 0}
-          className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors shrink-0 ${
+          className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 shrink-0 ${
             difficultCount > 0
-              ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer'
-              : 'bg-stone-100 dark:bg-stone-800/70 text-stone-400 dark:text-stone-500 cursor-not-allowed'
+              ? 'bg-[#D94B3D] hover:bg-[#BE3D30] text-white shadow-xs cursor-pointer'
+              : 'bg-[#F4F7F5] text-[#8A9991] border border-[#E2E8E4] cursor-not-allowed'
           }`}
         >
           <Play className="w-3.5 h-3.5 fill-current" />
@@ -197,35 +195,35 @@ export const DecksView: React.FC<DecksViewProps> = ({
           return (
             <div
               key={deck.id}
-              className="bg-white dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800/80 rounded-2xl p-6 flex flex-col justify-between gap-6 transition-colors hover:border-stone-300 dark:hover:border-stone-700"
+              className="bg-white border border-[#E2E8E4] hover:border-[#2D7A4E]/45 rounded-2xl p-6 shadow-sm hover:shadow-md flex flex-col justify-between gap-6 transition-all duration-200"
             >
               <div className="space-y-2">
-                <div className="text-xs text-stone-400 dark:text-stone-500 flex items-center gap-1.5">
+                <div className="text-xs text-[#5C6B63] flex items-center gap-1.5">
                   <span>{formatLevel(deck.level)}</span>
-                  <span aria-hidden="true">·</span>
+                  <span className="text-[#C8D4CD]" aria-hidden="true">·</span>
                   <span className="tabular-nums">
                     {deckCards.length} {t('statCards')}
                   </span>
                 </div>
 
-                <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100 leading-snug">
+                <h3 className="text-base font-semibold text-[#1F2924] leading-snug">
                   {displayTitle}
                 </h3>
 
-                <p className="text-xs text-stone-400 dark:text-stone-500 font-jp truncate">
+                <p className="text-xs text-[#5C6B63] font-jp truncate">
                   {deck.titleJp}
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <div className="w-full h-1 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-rose-600/80 dark:bg-rose-500 rounded-full transition-all duration-300"
+                      className="h-full bg-[#2D7A4E] rounded-full transition-all duration-200"
                       style={{ width: `${masteredRate}%` }}
                     />
                   </div>
-                  <div className="text-xs text-stone-500 dark:text-stone-400 tabular-nums">
+                  <div className="text-xs text-[#5C6B63] tabular-nums">
                     {masteredRate}% {t('mastered')}
                   </div>
                 </div>
@@ -235,7 +233,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
                     type="button"
                     onClick={() => onStartStudy(deck)}
                     disabled={deckCards.length === 0}
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] disabled:opacity-40 text-white text-xs font-medium transition-all duration-200 shadow-2xs cursor-pointer"
                   >
                     <Play className="w-3 h-3 fill-current" />
                     <span>{t('btnStudyDeck')}</span>
@@ -243,7 +241,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onBrowseDeckCards(deck.id)}
-                    className="text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+                    className="text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] transition-colors duration-200 cursor-pointer"
                   >
                     {t('deckBrowseCards')}
                   </button>
@@ -257,23 +255,23 @@ export const DecksView: React.FC<DecksViewProps> = ({
       {/* New Deck Modal */}
       {showCreateModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in"
+          className="fixed inset-0 z-50 bg-[#1F2924]/35 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in"
           onClick={() => setShowCreateModal(false)}
         >
           <div
-            className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl w-full max-w-md p-6 shadow-xl animate-in zoom-in-95"
+            className="bg-white border border-[#E2E8E4] rounded-2xl w-full max-w-md p-6 shadow-xl animate-in zoom-in-95"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 className="text-lg font-semibold text-stone-900 dark:text-stone-100 mb-1">
+            <h3 className="text-lg font-semibold text-[#1F2924] mb-1">
               {t('newDeckModalTitle')}
             </h3>
-            <p className="text-xs text-stone-500 mb-5">
+            <p className="text-xs text-[#5C6B63] mb-5">
               {t('newDeckModalDesc')}
             </p>
 
             <form onSubmit={handleCreateDeckSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+                <label className="block text-xs font-medium text-[#1F2924] mb-1.5">
                   {t('deckTitleField')}
                 </label>
                 <input
@@ -282,12 +280,12 @@ export const DecksView: React.FC<DecksViewProps> = ({
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Їжа та напої..."
                   required
-                  className="w-full px-3.5 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8E4] bg-[#F4F7F5] text-sm text-[#1F2924] placeholder:text-[#8A9991] focus:outline-none focus:ring-2 focus:ring-[#2D7A4E]/25 focus:border-[#2D7A4E]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+                <label className="block text-xs font-medium text-[#1F2924] mb-1.5">
                   {t('deckJpTitleField')}
                 </label>
                 <input
@@ -295,18 +293,18 @@ export const DecksView: React.FC<DecksViewProps> = ({
                   value={newTitleJp}
                   onChange={(e) => setNewTitleJp(e.target.value)}
                   placeholder="e.g. 外食単語"
-                  className="w-full px-3.5 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm font-jp text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8E4] bg-[#F4F7F5] text-sm font-jp text-[#1F2924] placeholder:text-[#8A9991] focus:outline-none focus:ring-2 focus:ring-[#2D7A4E]/25 focus:border-[#2D7A4E]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+                <label className="block text-xs font-medium text-[#1F2924] mb-1.5">
                   {t('deckLevelField')}
                 </label>
                 <select
                   value={newLevel}
                   onChange={(e) => setNewLevel(e.target.value as JLPTLevel)}
-                  className="w-full px-3.5 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8E4] bg-[#F4F7F5] text-sm text-[#1F2924] focus:outline-none focus:ring-2 focus:ring-[#2D7A4E]/25 focus:border-[#2D7A4E]"
                 >
                   <option value="Zero">Zero Level</option>
                   <option value="N5">JLPT N5</option>
@@ -316,7 +314,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-stone-700 dark:text-stone-300 mb-1.5">
+                <label className="block text-xs font-medium text-[#1F2924] mb-1.5">
                   {t('deckDescField')}
                 </label>
                 <textarea
@@ -324,7 +322,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
                   onChange={(e) => setNewDescription(e.target.value)}
                   placeholder="Короткий опис..."
                   rows={2}
-                  className="w-full px-3.5 py-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-sm text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8E4] bg-[#F4F7F5] text-sm text-[#1F2924] placeholder:text-[#8A9991] focus:outline-none focus:ring-2 focus:ring-[#2D7A4E]/25 focus:border-[#2D7A4E]"
                 />
               </div>
 
@@ -332,13 +330,13 @@ export const DecksView: React.FC<DecksViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 text-xs font-medium text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-lg cursor-pointer"
+                  className="px-4 py-2 text-xs font-medium text-[#5C6B63] hover:bg-[#F4F7F5] rounded-xl transition-colors duration-200 cursor-pointer"
                 >
                   {t('btnCancel')}
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium rounded-lg cursor-pointer"
+                  className="px-4 py-2 bg-[#2D7A4E] hover:bg-[#23613D] text-white text-xs font-medium rounded-xl transition-all duration-200 cursor-pointer"
                 >
                   {t('btnCreateDeck')}
                 </button>

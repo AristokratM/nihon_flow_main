@@ -45,6 +45,7 @@ import {
   loadLanguage,
   saveLanguage,
   clearLocalProgress,
+  getEffectiveUserStats,
   getTodayDateString,
   getYesterdayDateString
 } from './utils/storage';
@@ -155,14 +156,9 @@ export default function App() {
     });
   }, []);
 
+  // Kyoto Matcha Light Edition: always keep light mode active on document root
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('komorebi_theme_mode', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('komorebi_theme_mode', 'light');
-    }
+    document.documentElement.classList.remove('dark');
   }, [darkMode]);
 
   const toggleDarkMode = useCallback(() => {
@@ -643,8 +639,10 @@ export default function App() {
     (user?.user_metadata?.name as string | undefined) ||
     null;
 
+  const effectiveStats = getEffectiveUserStats(userStats);
+
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#F4F7F5] text-[#1F2924] transition-colors duration-200">
       {/* Top Navigation */}
       <Header
         currentTab={currentTab}
@@ -653,8 +651,7 @@ export default function App() {
           setWeakWritingQueue(null);
           setCurrentTab(tab);
         }}
-        darkMode={darkMode}
-        toggleDarkMode={toggleDarkMode}
+        streakDays={effectiveStats.streakDays}
         lang={lang}
         onToggleLanguage={toggleLanguage}
         user={user}
@@ -666,11 +663,11 @@ export default function App() {
       {/* Dismissible Auth Notice (only shown if sign-in/out encounters an issue or env vars are missing) */}
       {authNotice && (
         <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-4">
-          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200">
+          <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#F5E6C4]/70 border border-[#E5CF9E] text-xs text-[#92620A]">
             <span>{authNotice}</span>
             <button
               onClick={() => setAuthNotice(null)}
-              className="p-1 rounded-md hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors shrink-0"
+              className="p-1 rounded-md hover:bg-[#F5E6C4] transition-colors shrink-0 cursor-pointer"
               aria-label="Dismiss notice"
             >
               <X className="w-3.5 h-3.5" />
@@ -810,17 +807,17 @@ export default function App() {
         lang={lang}
       />
 
-      {/* Subtle Zen Footer */}
-      <footer className="border-t border-stone-200/80 dark:border-stone-800/80 py-6 text-center text-xs text-stone-500 dark:text-stone-400">
+      {/* Subtle Kyoto Matcha Footer */}
+      <footer className="border-t border-[#E2E8E4] bg-white/60 py-6 text-center text-xs text-[#5C6B63]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-semibold font-jp text-rose-600 dark:text-rose-400">木漏れ日</span>
-            <span>·</span>
+            <span className="font-semibold font-jp text-[#2D7A4E]">木漏れ日</span>
+            <span className="text-[#C8D4CD]">·</span>
             <span>
               {lang === 'uk' ? 'Komorebi · Японська з нуля' : 'Komorebi · Japanese from zero'}
             </span>
           </div>
-          <div className="text-[11px] text-stone-400 dark:text-stone-500">
+          <div className="text-[11px] text-[#5C6B63]">
             {lang === 'uk' 
               ? 'Натисніть Space, щоб перевернути картку під час навчання'
               : 'Press Space to flip cards during study'}

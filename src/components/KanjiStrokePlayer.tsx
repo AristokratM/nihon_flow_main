@@ -1,15 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  ChevronLeft, 
-  ChevronRight, 
-  Eye, 
-  EyeOff, 
-  Gauge, 
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+  Gauge,
   CheckCircle2,
-  Sparkles
 } from 'lucide-react';
 import { AppLanguage, StrokeStep } from '../types';
 
@@ -47,7 +44,6 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
     timerRef.current = setInterval(() => {
       setCurrentStep((prev) => {
         if (prev >= totalSteps) {
-          // Pause briefly at the end, then loop
           return 1;
         }
         return prev + 1;
@@ -90,28 +86,73 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
   return (
     <div className="flex flex-col items-center w-full">
       {/* SVG Kanji Canvas Player */}
-      <div className="relative w-[240px] h-[240px] rounded-2xl border-2 border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 overflow-hidden shadow-inner select-none">
+      <div className="relative w-[240px] h-[240px] rounded-2xl border border-[#E2E8E4] bg-white overflow-hidden shadow-inner select-none">
         {/* Japanese Calligraphy Square Quadrant Grid */}
-        <svg 
-          viewBox="0 0 100 100" 
+        <svg
+          viewBox="0 0 100 100"
           className="absolute inset-0 w-full h-full pointer-events-none"
         >
           {/* Outer Border */}
-          <rect x="0.5" y="0.5" width="99" height="99" fill="none" stroke="currentColor" className="text-stone-200/50 dark:text-stone-800/40" strokeWidth="1" />
-          
+          <rect
+            x="0.5"
+            y="0.5"
+            width="99"
+            height="99"
+            fill="none"
+            stroke="currentColor"
+            className="text-[#E2E8E4]"
+            strokeWidth="1"
+          />
+
           {/* Center Quadrant Crosshairs (Dashed lines) */}
-          <line x1="50" y1="0" x2="50" y2="100" stroke="currentColor" className="text-stone-200 dark:text-stone-800" strokeWidth="0.8" strokeDasharray="3 3" />
-          <line x1="0" y1="50" x2="100" y2="50" stroke="currentColor" className="text-stone-200 dark:text-stone-800" strokeWidth="0.8" strokeDasharray="3 3" />
-          
+          <line
+            x1="50"
+            y1="0"
+            x2="50"
+            y2="100"
+            stroke="currentColor"
+            className="text-[#DCE5DF]"
+            strokeWidth="0.8"
+            strokeDasharray="3 3"
+          />
+          <line
+            x1="0"
+            y1="50"
+            x2="100"
+            y2="50"
+            stroke="currentColor"
+            className="text-[#DCE5DF]"
+            strokeWidth="0.8"
+            strokeDasharray="3 3"
+          />
+
           {/* Diagonal guides (very faint) */}
-          <line x1="0" y1="0" x2="100" y2="100" stroke="currentColor" className="text-stone-100 dark:text-stone-900" strokeWidth="0.5" strokeDasharray="2 4" />
-          <line x1="100" y1="0" x2="0" y2="100" stroke="currentColor" className="text-stone-100 dark:text-stone-900" strokeWidth="0.5" strokeDasharray="2 4" />
+          <line
+            x1="0"
+            y1="0"
+            x2="100"
+            y2="100"
+            stroke="currentColor"
+            className="text-[#EEF2EF]"
+            strokeWidth="0.5"
+            strokeDasharray="2 4"
+          />
+          <line
+            x1="100"
+            y1="0"
+            x2="0"
+            y2="100"
+            stroke="currentColor"
+            className="text-[#EEF2EF]"
+            strokeWidth="0.5"
+            strokeDasharray="2 4"
+          />
         </svg>
 
         {/* Faint Complete Character Ghost in Background if enabled */}
         {showGhostOutline && (
-          <div 
-            className="absolute inset-0 flex items-center justify-center font-jp text-[140px] font-bold text-stone-200/60 dark:text-stone-800/60 pointer-events-none select-none transition-opacity"
+          <div
+            className="absolute inset-0 flex items-center justify-center font-jp text-[140px] font-bold text-[#DDE5E0] pointer-events-none select-none transition-opacity"
             style={{ lineHeight: 1 }}
           >
             {character}
@@ -129,23 +170,23 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
                   key={`prev-${st.step}`}
                   d={st.path}
                   fill="none"
-                  stroke="currentColor"
+                  stroke="#1F2924"
                   strokeWidth="7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="text-stone-900 dark:text-stone-100 transition-colors"
+                  className="transition-colors"
                 />
               );
             })}
 
-            {/* Currently Active Stroke (Highlighted in vibrant Rose with drawing pulse) */}
+            {/* Currently Active Stroke (Highlighted in Matcha Green with pulse) */}
             {activeStepData && (
               <g key={`active-${activeStepData.step}`}>
                 {/* Glow underlay */}
                 <path
                   d={activeStepData.path}
                   fill="none"
-                  stroke="#fb7185"
+                  stroke="#42A86E"
                   strokeWidth="11"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -155,7 +196,7 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
                 <path
                   d={activeStepData.path}
                   fill="none"
-                  stroke="#e11d48"
+                  stroke="#2D7A4E"
                   strokeWidth="7.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -165,73 +206,75 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
             )}
 
             {/* Step origin numbered badges */}
-            {showNumbers && steps.map((st) => {
-              const isPassed = st.step <= currentStep;
-              const isCurrent = st.step === currentStep;
-              if (st.step > currentStep && !showGhostOutline) return null;
+            {showNumbers &&
+              steps.map((st) => {
+                const isPassed = st.step <= currentStep;
+                const isCurrent = st.step === currentStep;
+                if (st.step > currentStep && !showGhostOutline) return null;
 
-              const [cx, cy] = st.startPoint;
-              // Ensure coordinates don't clip off edges
-              const clampedX = Math.max(9, Math.min(91, cx));
-              const clampedY = Math.max(9, Math.min(91, cy));
+                const [cx, cy] = st.startPoint;
+                const clampedX = Math.max(9, Math.min(91, cx));
+                const clampedY = Math.max(9, Math.min(91, cy));
 
-              return (
-                <g 
-                  key={`num-${st.step}`}
-                  className="transition-transform duration-200"
-                  style={{
-                    transformOrigin: `${clampedX}px ${clampedY}px`,
-                    transform: isCurrent ? 'scale(1.2)' : 'scale(1)',
-                  }}
-                >
-                  <circle
-                    cx={clampedX}
-                    cy={clampedY}
-                    r={isCurrent ? 6 : 4.5}
-                    fill={isCurrent ? '#e11d48' : isPassed ? '#1c1917' : '#94a3b8'}
-                    stroke="#ffffff"
-                    strokeWidth="1.2"
-                  />
-                  <text
-                    x={clampedX}
-                    y={clampedY + (isCurrent ? 2.2 : 1.8)}
-                    textAnchor="middle"
-                    fontSize={isCurrent ? '7' : '5.5'}
-                    fontWeight="bold"
-                    fill="#ffffff"
-                    fontFamily="sans-serif"
-                    className="select-none pointer-events-none"
+                return (
+                  <g
+                    key={`num-${st.step}`}
+                    className="transition-transform duration-200"
+                    style={{
+                      transformOrigin: `${clampedX}px ${clampedY}px`,
+                      transform: isCurrent ? 'scale(1.2)' : 'scale(1)',
+                    }}
                   >
-                    {st.step}
-                  </text>
-                </g>
-              );
-            })}
+                    <circle
+                      cx={clampedX}
+                      cy={clampedY}
+                      r={isCurrent ? 6 : 4.5}
+                      fill={isCurrent ? '#2D7A4E' : isPassed ? '#1F2924' : '#9AA8A0'}
+                      stroke="#ffffff"
+                      strokeWidth="1.2"
+                    />
+                    <text
+                      x={clampedX}
+                      y={clampedY + (isCurrent ? 2.2 : 1.8)}
+                      textAnchor="middle"
+                      fontSize={isCurrent ? '7' : '5.5'}
+                      fontWeight="bold"
+                      fill="#ffffff"
+                      fontFamily="sans-serif"
+                      className="select-none pointer-events-none"
+                    >
+                      {st.step}
+                    </text>
+                  </g>
+                );
+              })}
           </svg>
         ) : (
           /* Fallback when stroke paths are not yet customized */
-          <div className="absolute inset-0 flex items-center justify-center font-jp text-[140px] font-bold text-stone-900 dark:text-stone-100">
+          <div className="absolute inset-0 flex items-center justify-center font-jp text-[140px] font-bold text-[#1F2924]">
             {character}
           </div>
         )}
 
         {/* Step Counter Tag in top-left corner */}
-        <div className="absolute top-2.5 left-2.5 z-20 px-2 py-0.5 rounded-full bg-stone-900/80 dark:bg-stone-100/90 text-white dark:text-stone-900 text-[10px] font-mono font-bold shadow-xs">
-          {lang === 'uk' ? `Риска ${currentStep}/${totalSteps}` : `Stroke ${currentStep}/${totalSteps}`}
+        <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-0.5 rounded-full bg-[#1F2924]/85 text-white text-[10px] font-mono font-bold shadow-xs">
+          {lang === 'uk'
+            ? `Риска ${currentStep}/${totalSteps}`
+            : `Stroke ${currentStep}/${totalSteps}`}
         </div>
       </div>
 
       {/* Stroke Step Instruction Box */}
-      <div className="w-full mt-3 p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 text-center min-h-[52px] flex items-center justify-center">
+      <div className="w-full mt-3 p-2.5 rounded-xl bg-[#F4F7F5] border border-[#E2E8E4] text-center min-h-[52px] flex items-center justify-center">
         {activeStepData ? (
-          <p className="text-xs font-medium text-stone-800 dark:text-stone-200 leading-tight">
-            <span className="font-bold text-rose-600 dark:text-rose-400 mr-1.5 font-mono">
+          <p className="text-xs font-medium text-[#1F2924] leading-tight">
+            <span className="font-bold text-[#2D7A4E] mr-1.5 font-mono">
               #{activeStepData.step}
             </span>
             {lang === 'uk' ? activeStepData.directionUk : activeStepData.directionEn}
           </p>
         ) : (
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-[#5C6B63]">
             {lang === 'uk' ? 'Послідовність написання' : 'Stroke order sequence'}
           </p>
         )}
@@ -252,13 +295,15 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
                 setIsPlaying(false);
                 setCurrentStep(stepNum);
               }}
-              title={lang === 'uk' ? `Перейти до риски ${stepNum}` : `Go to stroke ${stepNum}`}
-              className={`h-1.5 rounded-full transition-all duration-200 ${
-                isCurrent 
-                  ? 'w-6 bg-rose-600 dark:bg-rose-500 shadow-xs' 
-                  : isDone 
-                  ? 'w-2 bg-stone-800 dark:bg-stone-300' 
-                  : 'w-2 bg-stone-200 dark:bg-stone-800'
+              title={
+                lang === 'uk' ? `Перейти до риски ${stepNum}` : `Go to stroke ${stepNum}`
+              }
+              className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                isCurrent
+                  ? 'w-6 bg-[#2D7A4E] shadow-xs'
+                  : isDone
+                    ? 'w-2 bg-[#1F2924]'
+                    : 'w-2 bg-[#D7E0DA]'
               }`}
             />
           );
@@ -266,14 +311,14 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
       </div>
 
       {/* Main Playback Controls Bar */}
-      <div className="flex items-center justify-between w-full mt-3 pt-2.5 border-t border-stone-100 dark:border-stone-800">
+      <div className="flex items-center justify-between w-full mt-3 pt-2.5 border-t border-[#EFF3F0]">
         {/* Reset / Step Back */}
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={handleReset}
             title={lang === 'uk' ? 'З початку (Риска 1)' : 'Reset to stroke 1'}
-            className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+            className="p-1.5 rounded-lg text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -282,7 +327,7 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
             onClick={handlePrev}
             disabled={currentStep <= 1}
             title={lang === 'uk' ? 'Попередня риска' : 'Previous stroke'}
-            className="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+            className="p-1.5 rounded-lg text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -292,10 +337,10 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
         <button
           type="button"
           onClick={() => setIsPlaying(!isPlaying)}
-          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-medium text-xs shadow-xs transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-semibold text-xs shadow-xs transition-all duration-200 cursor-pointer ${
             isPlaying
-              ? 'bg-amber-500 hover:bg-amber-600 text-white'
-              : 'bg-rose-600 hover:bg-rose-700 text-white'
+              ? 'bg-[#F5E6C4] hover:bg-[#EFE0B5] text-[#92620A] border border-[#E8D4A4]'
+              : 'bg-[#2D7A4E] hover:bg-[#23613D] text-white'
           }`}
         >
           {isPlaying ? (
@@ -318,7 +363,7 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
             onClick={handleNext}
             disabled={currentStep >= totalSteps}
             title={lang === 'uk' ? 'Наступна риска' : 'Next stroke'}
-            className="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+            className="p-1.5 rounded-lg text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -326,7 +371,7 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
             type="button"
             onClick={handleShowAll}
             title={lang === 'uk' ? 'Показати всі риски одразу' : 'Show all strokes'}
-            className="p-1.5 rounded-lg text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+            className="p-1.5 rounded-lg text-[#5C6B63] hover:text-[#2D7A4E] hover:bg-[#F4F7F5] transition-colors cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4" />
           </button>
@@ -334,11 +379,11 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
       </div>
 
       {/* Auxiliary Settings: Speed & Visibility Toggles */}
-      <div className="flex items-center justify-between w-full mt-2.5 text-[11px] text-stone-500 dark:text-stone-400">
+      <div className="flex items-center justify-between w-full mt-2.5 text-[11px] text-[#5C6B63]">
         {/* Speed Selector */}
         <div className="flex items-center gap-1">
-          <Gauge className="w-3 h-3 text-stone-400" />
-          <span className="text-[10px] uppercase font-semibold text-stone-400">
+          <Gauge className="w-3 h-3 text-[#8C9B93]" />
+          <span className="text-[10px] uppercase font-semibold text-[#5C6B63]">
             {lang === 'uk' ? 'Темп:' : 'Speed:'}
           </span>
           {[0.6, 1, 1.5].map((spd) => (
@@ -346,10 +391,10 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
               key={spd}
               type="button"
               onClick={() => setPlaybackSpeed(spd)}
-              className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-medium transition-colors ${
+              className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-medium transition-colors cursor-pointer ${
                 playbackSpeed === spd
-                  ? 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold'
-                  : 'hover:text-stone-800 dark:hover:text-stone-200'
+                  ? 'bg-[#E8F3EC] text-[#2D7A4E] font-bold'
+                  : 'hover:text-[#1F2924]'
               }`}
             >
               {spd}x
@@ -362,27 +407,39 @@ export const KanjiStrokePlayer: React.FC<KanjiStrokePlayerProps> = ({
           <button
             type="button"
             onClick={() => setShowNumbers(!showNumbers)}
-            className={`px-1.5 py-0.5 rounded text-[10px] transition-colors ${
-              showNumbers 
-                ? 'bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 font-medium' 
-                : 'text-stone-400 hover:text-stone-600'
+            className={`px-1.5 py-0.5 rounded text-[10px] transition-colors cursor-pointer ${
+              showNumbers
+                ? 'bg-[#F4F7F5] border border-[#E2E8E4] text-[#1F2924] font-medium'
+                : 'text-[#8C9B93] hover:text-[#5C6B63]'
             }`}
             title={lang === 'uk' ? 'Номери точок старту' : 'Toggle stroke start badges'}
           >
-            {lang === 'uk' ? (showNumbers ? 'Номери: Увімк' : 'Номери: Вимк') : (showNumbers ? 'Nums On' : 'Nums Off')}
+            {lang === 'uk'
+              ? showNumbers
+                ? 'Номери: Увімк'
+                : 'Номери: Вимк'
+              : showNumbers
+                ? 'Nums On'
+                : 'Nums Off'}
           </button>
 
           <button
             type="button"
             onClick={() => setShowGhostOutline(!showGhostOutline)}
-            className={`px-1.5 py-0.5 rounded text-[10px] transition-colors ${
-              showGhostOutline 
-                ? 'bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 font-medium' 
-                : 'text-stone-400 hover:text-stone-600'
+            className={`px-1.5 py-0.5 rounded text-[10px] transition-colors cursor-pointer ${
+              showGhostOutline
+                ? 'bg-[#F4F7F5] border border-[#E2E8E4] text-[#1F2924] font-medium'
+                : 'text-[#8C9B93] hover:text-[#5C6B63]'
             }`}
             title={lang === 'uk' ? 'Контур кандзі на тлі' : 'Toggle ghost guide in background'}
           >
-            {lang === 'uk' ? (showGhostOutline ? 'Фон: Увімк' : 'Фон: Вимк') : (showGhostOutline ? 'Guide On' : 'Guide Off')}
+            {lang === 'uk'
+              ? showGhostOutline
+                ? 'Фон: Увімк'
+                : 'Фон: Вимк'
+              : showGhostOutline
+                ? 'Guide On'
+                : 'Guide Off'}
           </button>
         </div>
       </div>

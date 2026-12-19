@@ -108,13 +108,13 @@ export const WeakWritingPracticeView: React.FC<WeakWritingPracticeViewProps> = (
   if (!currentItem && !isCompleted) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <p className="text-sm text-stone-500 dark:text-stone-400">
+        <p className="text-sm text-[#5C6B63]">
           {isUk ? 'Усі прописи в нормі — слабких знаків немає.' : 'All writing characters look good!'}
         </p>
         <button
           type="button"
           onClick={onExit}
-          className="px-5 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-sm font-medium cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-sm font-semibold transition-all duration-200 cursor-pointer"
         >
           {isUk ? 'На головну' : 'Back to Dashboard'}
         </button>
@@ -125,16 +125,16 @@ export const WeakWritingPracticeView: React.FC<WeakWritingPracticeViewProps> = (
   if (isCompleted) {
     return (
       <div className="max-w-lg mx-auto px-4 py-14 animate-in fade-in duration-200">
-        <div className="bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-8 text-center space-y-6">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+        <div className="bg-white border border-[#E2E8E4] rounded-2xl p-8 text-center space-y-6 shadow-sm">
+          <div className="w-12 h-12 rounded-2xl bg-[#E8F3EC] text-[#2D7A4E] flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-6 h-6" />
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-xl font-semibold text-stone-900 dark:text-stone-100">
+            <h2 className="text-xl font-bold text-[#1F2924]">
               {isUk ? 'Тренування завершено' : 'Practice complete'}
             </h2>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
+            <p className="text-sm text-[#5C6B63]">
               {remainingWeakAfterSession.length === 0
                 ? isUk
                   ? 'Чудова робота! Усі слабкі прописи підтягнуто.'
@@ -150,7 +150,7 @@ export const WeakWritingPracticeView: React.FC<WeakWritingPracticeViewProps> = (
               <button
                 type="button"
                 onClick={handleRestartWeak}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-sm font-semibold transition-all duration-200 shadow-sm cursor-pointer"
               >
                 <RotateCw className="w-4 h-4" />
                 <span>{isUk ? 'Повторити ще раз' : 'Practice again'}</span>
@@ -159,7 +159,7 @@ export const WeakWritingPracticeView: React.FC<WeakWritingPracticeViewProps> = (
             <button
               type="button"
               onClick={onExit}
-              className="px-5 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-100 text-sm font-medium transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-xl border border-[#E2E8E4] bg-white hover:bg-[#F4F7F5] text-[#1F2924] text-sm font-medium transition-all duration-200 cursor-pointer"
             >
               {isUk ? 'На головну' : 'Back to Dashboard'}
             </button>
@@ -178,22 +178,22 @@ export const WeakWritingPracticeView: React.FC<WeakWritingPracticeViewProps> = (
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 animate-in fade-in duration-200">
       {/* Top Session Bar */}
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-200/80 dark:border-stone-800">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8E4]">
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5C6B63] hover:text-[#1F2924] transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{isUk ? 'Назад' : 'Back'}</span>
         </button>
 
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-stone-500 dark:text-stone-400">
-          <span className="font-semibold text-stone-900 dark:text-stone-100">
+        <div className="flex items-center gap-2 text-xs sm:text-sm text-[#5C6B63]">
+          <span className="font-semibold text-[#1F2924]">
             {isUk ? 'Слабкі прописи' : 'Weak Writing'}
           </span>
-          <span>·</span>
-          <span className="tabular-nums font-mono font-medium text-stone-900 dark:text-stone-100">
+          <span className="text-[#C8D4CC]">·</span>
+          <span className="tabular-nums font-mono font-semibold text-[#2D7A4E]">
             {currentIndex + 1} / {queue.length}
           </span>
         </div>
@@ -202,32 +202,32 @@ export const WeakWritingPracticeView: React.FC<WeakWritingPracticeViewProps> = (
       </div>
 
       {/* Thin Progress Bar */}
-      <div className="w-full h-1 bg-stone-200/80 dark:bg-stone-800 rounded-full overflow-hidden mb-8">
+      <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden mb-8">
         <div
-          className="h-full bg-rose-600 dark:bg-rose-500 transition-all duration-300"
+          className="h-full bg-[#2D7A4E] rounded-full transition-all duration-200"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
       {/* Focused Practice Card */}
-      <div className="bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-6 sm:p-8 flex flex-col items-center gap-6">
+      <div className="bg-white border border-[#E2E8E4] rounded-2xl p-6 sm:p-8 flex flex-col items-center gap-6 shadow-sm">
         {/* Character Context Header */}
-        <div className="w-full flex items-center justify-between gap-4 pb-5 border-b border-stone-100 dark:border-stone-800/80">
+        <div className="w-full flex items-center justify-between gap-4 pb-5 border-b border-[#EFF3F0]">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="text-5xl font-bold font-jp text-stone-900 dark:text-stone-100 leading-none shrink-0">
+            <div className="text-5xl font-bold font-jp text-[#1F2924] leading-none shrink-0">
               {currentItem.character}
             </div>
             <div className="min-w-0 space-y-0.5">
-              <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400 block">
+              <span className="text-[11px] font-semibold text-[#2D7A4E] block">
                 {charDetails?.typeLabel}
               </span>
               {charDetails?.meaning && (
-                <div className="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 truncate">
+                <div className="text-sm sm:text-base font-semibold text-[#1F2924] truncate">
                   {charDetails.meaning}
                 </div>
               )}
               {charDetails?.reading && (
-                <div className="text-xs text-stone-500 dark:text-stone-400 font-mono truncate">
+                <div className="text-xs text-[#5C6B63] font-mono truncate">
                   {charDetails.reading}
                 </div>
               )}
@@ -237,10 +237,10 @@ export const WeakWritingPracticeView: React.FC<WeakWritingPracticeViewProps> = (
           <button
             type="button"
             onClick={() => playJapaneseSpeech(charDetails?.audioText || currentItem.character)}
-            className="p-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer shrink-0"
+            className="p-2.5 rounded-xl border border-[#C5DFD0] bg-[#E8F3EC] hover:bg-[#DCF0E3] text-[#2D7A4E] transition-colors cursor-pointer shrink-0"
             title={isUk ? 'Прослухати вимову' : 'Listen pronunciation'}
           >
-            <Volume2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+            <Volume2 className="w-4 h-4" />
           </button>
         </div>
 

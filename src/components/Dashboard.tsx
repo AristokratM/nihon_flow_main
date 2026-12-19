@@ -1,5 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, CheckCircle2, Clock, Flame, Pencil, PenTool, Play, Plus, RotateCw, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Pencil,
+  PenTool,
+  Play,
+  Plus,
+  RotateCw,
+  X,
+} from 'lucide-react';
 import {
   AppLanguage,
   Deck,
@@ -190,8 +202,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     [decks]
   );
 
-  // Pick the most relevant deck for the single primary CTA:
-  // If user already reviewed cards, resume the deck of the most recently reviewed card; otherwise start with the recommended beginner deck.
   const activeDeck = React.useMemo(() => {
     const reviewed = cards
       .filter((c) => c.lastReviewed)
@@ -235,35 +245,125 @@ export const Dashboard: React.FC<DashboardProps> = ({
     return level;
   };
 
+  const roadmapSteps = [
+    {
+      step: 1 as const,
+      number: '01',
+      title: lang === 'uk' ? 'Абетка (Хіраґана та Катакана)' : 'Kana (Hiragana & Katakana)',
+      description:
+        lang === 'uk'
+          ? 'Фундамент читання без ромадзі'
+          : 'Foundation of reading without romaji',
+      progressText:
+        lang === 'uk'
+          ? `${kanaPracticedCount} / ${TOTAL_KANA_COUNT} знаків`
+          : `${kanaPracticedCount} / ${TOTAL_KANA_COUNT} chars`,
+      progressPercent:
+        TOTAL_KANA_COUNT > 0
+          ? Math.min(100, Math.round((kanaPracticedCount / TOTAL_KANA_COUNT) * 100))
+          : 0,
+      isCompleted: TOTAL_KANA_COUNT > 0 && kanaPracticedCount >= TOTAL_KANA_COUNT,
+      cta: lang === 'uk' ? 'До абетки' : 'Open Kana',
+      onClick: onGoToKana,
+    },
+    {
+      step: 2 as const,
+      number: '02',
+      title: lang === 'uk' ? 'Базові фрази та слова' : 'Core Phrases & Words',
+      description:
+        lang === 'uk'
+          ? 'Перші життєво необхідні слова з SRS-повторенням'
+          : 'Essential first words with SRS review',
+      progressText:
+        lang === 'uk'
+          ? `${reviewedCardsCount} / ${cards.length} карток`
+          : `${reviewedCardsCount} / ${cards.length} cards`,
+      progressPercent:
+        cards.length > 0
+          ? Math.min(100, Math.round((reviewedCardsCount / cards.length) * 100))
+          : 0,
+      isCompleted: cards.length > 0 && reviewedCardsCount >= cards.length,
+      cta: lang === 'uk' ? 'Вчити Рівень 0' : 'Study Level 0',
+      onClick: () => (levelZeroDeck ? onStartStudy(levelZeroDeck) : onGoToDecks()),
+    },
+    {
+      step: 3 as const,
+      number: '03',
+      title: lang === 'uk' ? 'Граматичний скелет' : 'Grammar Skeleton',
+      description:
+        lang === 'uk'
+          ? 'Порядок слів SOV та базові частки は, を, に, で'
+          : 'SOV word order and core particles は, を, に, で',
+      progressText:
+        lang === 'uk'
+          ? `${manualReadCount} / ${manualTotalCount} розділів`
+          : `${manualReadCount} / ${manualTotalCount} chapters`,
+      progressPercent: manualProgressPercent,
+      isCompleted: isManualCompleted,
+      cta: isManualCompleted
+        ? lang === 'uk'
+          ? 'Повторити'
+          : 'Review'
+        : lang === 'uk'
+          ? 'Читати підручник'
+          : 'Open Manual',
+      onClick: onGoToManual,
+    },
+    {
+      step: 4 as const,
+      number: '04',
+      title: lang === 'uk' ? 'Перші Кандзі' : 'First Kanji',
+      description:
+        lang === 'uk'
+          ? 'Ієрогліфи через слова та тренування пропису'
+          : 'Characters through words and writing practice',
+      progressText:
+        lang === 'uk'
+          ? `${kanjiPracticedCount} / ${kanjiCount} кандзі`
+          : `${kanjiPracticedCount} / ${kanjiCount} kanji`,
+      progressPercent:
+        kanjiCount > 0
+          ? Math.min(100, Math.round((kanjiPracticedCount / kanjiCount) * 100))
+          : 0,
+      isCompleted: kanjiCount > 0 && kanjiPracticedCount >= kanjiCount,
+      cta: lang === 'uk' ? 'До кандзі' : 'Open Kanji',
+      onClick: onGoToKanji,
+    },
+  ];
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-16 animate-in fade-in duration-200">
-      {/* Focal Hero: Compact Greeting + Single Primary CTA + Minimal Stats */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-end">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12 animate-in fade-in duration-200">
+      {/* Top Hero: Open Calm Greeting + Primary CTA on Left, Open Live Metrics on Right */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
         {/* Left: Primary Focus */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="space-y-3">
-            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-stone-900 dark:text-stone-100 leading-tight text-balance">
+        <div className="lg:col-span-6 space-y-5">
+          <div className="space-y-2.5">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F2924] leading-tight text-balance">
               {headline}
             </h1>
-            <p className="text-base text-stone-500 dark:text-stone-400 leading-relaxed max-w-lg">
+            <p className="text-base text-[#5C6B63] leading-relaxed max-w-lg">
               {subtitle}
             </p>
           </div>
 
-          {/* Compact SRS Due-Today Status */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-100/90 dark:bg-stone-900/80 border border-stone-200/70 dark:border-stone-800 text-xs text-stone-600 dark:text-stone-300">
-            <Clock className={`w-3.5 h-3.5 shrink-0 ${dueCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`} />
+          {/* Quiet SRS Due-Today Status */}
+          <div className="inline-flex items-center gap-2 text-xs text-[#5C6B63]">
+            <Clock
+              className={`w-3.5 h-3.5 shrink-0 ${
+                dueCount > 0 ? 'text-[#92620A]' : 'text-[#2D7A4E]'
+              }`}
+            />
             {dueCount > 0 ? (
               <span className="tabular-nums">
                 {lang === 'uk' ? 'Сьогодні до повторення: ' : 'Due for review today: '}
-                <strong className="font-semibold text-stone-900 dark:text-stone-100">
+                <strong className="font-semibold text-[#1F2924]">
                   {lang === 'uk'
                     ? formatUkCardsCount(dueCount)
                     : `${dueCount} ${dueCount === 1 ? 'card' : 'cards'}`}
                 </strong>
               </span>
             ) : (
-              <span className="font-medium text-emerald-700 dark:text-emerald-300">
+              <span className="font-medium text-[#2D7A4E]">
                 {lang === 'uk' ? 'Усе повторено на сьогодні' : 'All caught up for today'}
               </span>
             )}
@@ -275,7 +375,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartStudy(activeDeck)}
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm sm:text-base font-medium transition-all active:scale-[0.99] shadow-xs cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-sm sm:text-base font-medium transition-all duration-200 active:scale-[0.99] shadow-sm cursor-pointer"
                 >
                   <span>{hasStarted ? t('btnContinueLearning') : t('btnStartLearning')}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -285,31 +385,31 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <button
                     type="button"
                     onClick={onStartSrsReview}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:border-rose-300 dark:hover:border-rose-800 text-stone-800 dark:text-stone-100 hover:text-rose-600 dark:hover:text-rose-400 text-sm sm:text-base font-medium transition-all active:scale-[0.99] cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl border border-[#E2E8E4] bg-white hover:border-[#2D7A4E] text-[#1F2924] hover:text-[#2D7A4E] text-sm sm:text-base font-medium transition-all duration-200 active:scale-[0.99] shadow-xs cursor-pointer"
                   >
-                    <RotateCw className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <RotateCw className="w-4 h-4 text-[#2D7A4E]" />
                     <span>{lang === 'uk' ? 'Повторити на сьогодні' : 'Review due today'}</span>
                   </button>
                 )}
               </div>
 
-              <p className="text-xs text-stone-500 dark:text-stone-400">
+              <p className="text-xs text-[#5C6B63]">
                 <span>{formatLevel(activeDeck.level)}</span>
-                <span className="mx-2 text-stone-300 dark:text-stone-700" aria-hidden="true">·</span>
-                <span className="text-stone-700 dark:text-stone-300 font-medium">{activeDeckTitle}</span>
-                <span className="mx-2 text-stone-300 dark:text-stone-700" aria-hidden="true">·</span>
+                <span className="mx-2 text-[#C8D4CD]" aria-hidden="true">·</span>
+                <span className="text-[#1F2924] font-medium">{activeDeckTitle}</span>
+                <span className="mx-2 text-[#C8D4CD]" aria-hidden="true">·</span>
                 <span className="tabular-nums">{activeDeckCardCount} {t('statCards')}</span>
               </p>
             </div>
           )}
         </div>
 
-        {/* Right: Minimal Stats (Daily Goal, Streak & Writing) */}
-        <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-7 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-stone-200/80 dark:border-stone-800/80 lg:pl-8">
+        {/* Right: Clean Open Live Metrics (Daily Goal, Streak, Writing) */}
+        <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-7 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E2E8E4] lg:pl-8">
           {/* Daily Goal */}
           <div className="relative space-y-2.5" ref={goalPopoverRef}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
+              <span className="text-xs font-medium text-[#5C6B63]">
                 {t('statDailyGoal')}
               </span>
               <button
@@ -318,7 +418,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   setGoalDraft(String(effectiveStats.dailyGoal));
                   setIsEditingGoal((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] text-[#5C6B63] hover:text-[#2D7A4E] transition-colors duration-200 cursor-pointer"
                 aria-label={t('btnEditGoal')}
               >
                 <Pencil className="w-3 h-3" />
@@ -327,7 +427,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
 
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-stone-100 tabular-nums tracking-tight">
+              <span className="text-3xl sm:text-4xl font-semibold text-[#1F2924] tabular-nums tracking-tight">
                 {effectiveStats.cardsStudiedToday}
               </span>
               <button
@@ -336,30 +436,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   setGoalDraft(String(effectiveStats.dailyGoal));
                   setIsEditingGoal(true);
                 }}
-                className="text-sm text-stone-400 dark:text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 tabular-nums transition-colors cursor-pointer"
+                className="text-sm text-[#5C6B63] hover:text-[#2D7A4E] tabular-nums transition-colors duration-200 cursor-pointer"
                 title={t('btnEditGoal')}
               >
                 / {effectiveStats.dailyGoal}
               </button>
             </div>
 
-            <div className="w-full h-1 bg-stone-200/80 dark:bg-stone-800 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden">
               <div
-                className="h-full bg-rose-600 dark:bg-rose-500 rounded-full transition-all duration-500"
+                className="h-full bg-[#2D7A4E] rounded-full transition-all duration-200"
                 style={{ width: `${dailyGoalProgress}%` }}
               />
             </div>
 
             {isEditingGoal && (
-              <div className="absolute left-0 top-full mt-3 z-30 w-60 p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-lg space-y-3 animate-in fade-in duration-150">
+              <div className="absolute left-0 top-full mt-3 z-30 w-60 p-4 rounded-2xl bg-white border border-[#E2E8E4] shadow-lg space-y-3 animate-in fade-in duration-150">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-stone-600 dark:text-stone-300">
+                  <span className="text-xs font-medium text-[#1F2924]">
                     {t('dailyGoalPrompt')}
                   </span>
                   <button
                     type="button"
                     onClick={() => setIsEditingGoal(false)}
-                    className="p-0.5 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors cursor-pointer"
+                    className="p-0.5 text-[#5C6B63] hover:text-[#1F2924] transition-colors cursor-pointer"
                     aria-label={t('btnCancel')}
                   >
                     <X className="w-3.5 h-3.5" />
@@ -374,10 +474,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         key={preset}
                         type="button"
                         onClick={() => handleSaveGoal(preset)}
-                        className={`py-1.5 rounded-lg text-xs font-medium tabular-nums transition-colors cursor-pointer ${
+                        className={`py-1.5 rounded-lg text-xs font-medium tabular-nums transition-all duration-200 cursor-pointer ${
                           isSelected
-                            ? 'bg-rose-600 text-white'
-                            : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
+                            ? 'bg-[#2D7A4E] text-white'
+                            : 'bg-[#F4F7F5] text-[#1F2924] hover:bg-[#E8F3EC] hover:text-[#2D7A4E]'
                         }`}
                       >
                         {preset}
@@ -399,12 +499,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     max={200}
                     value={goalDraft}
                     onChange={(e) => setGoalDraft(e.target.value)}
-                    className="w-full px-3 py-1.5 text-sm tabular-nums rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-stone-100 focus:outline-none focus:border-rose-500"
+                    className="w-full px-3 py-1.5 text-sm tabular-nums rounded-lg bg-[#F4F7F5] border border-[#E2E8E4] text-[#1F2924] focus:outline-none focus:border-[#2D7A4E]"
                     autoFocus
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
+                    className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[#2D7A4E] hover:bg-[#23613D] text-white text-xs font-medium transition-all duration-200 shrink-0 cursor-pointer"
                     aria-label={t('btnSave')}
                   >
                     <Check className="w-4 h-4" />
@@ -416,18 +516,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           {/* Current Streak */}
           <div className="space-y-2.5">
-            <span className="text-xs font-medium text-stone-500 dark:text-stone-400 block">
+            <span className="text-xs font-medium text-[#5C6B63] block">
               {t('statStreak')}
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-stone-100 tabular-nums tracking-tight">
+              <span className="text-3xl sm:text-4xl font-semibold text-[#1F2924] tabular-nums tracking-tight">
                 {effectiveStats.streakDays}
               </span>
-              <span className="text-sm text-stone-400 dark:text-stone-500">
+              <span className="text-sm text-[#5C6B63]">
                 {lang === 'uk' ? 'днів' : 'days'}
               </span>
             </div>
-            <p className="text-xs text-stone-400 dark:text-stone-500 truncate">
+            <p className="text-xs text-[#92620A] font-medium truncate">
               {effectiveStats.cardsStudiedToday > 0
                 ? t('statActiveToday')
                 : t('statNotActiveToday')}
@@ -436,14 +536,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           {/* Writing Practice (Прописи) */}
           <div className="col-span-2 sm:col-span-1 space-y-2.5">
-            <span className="text-xs font-medium text-stone-500 dark:text-stone-400 block">
+            <span className="text-xs font-medium text-[#5C6B63] block">
               {lang === 'uk' ? 'Прописи' : 'Writing'}
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl sm:text-4xl font-semibold text-stone-900 dark:text-stone-100 tabular-nums tracking-tight">
+              <span className="text-3xl sm:text-4xl font-semibold text-[#1F2924] tabular-nums tracking-tight">
                 {practicedWritingCount}
               </span>
-              <span className="text-sm text-stone-400 dark:text-stone-500">
+              <span className="text-sm text-[#5C6B63]">
                 {lang === 'uk'
                   ? formatUkSignsUnit(practicedWritingCount)
                   : practicedWritingCount === 1
@@ -453,10 +553,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
             <div className="space-y-1">
               <p
-                className={`text-xs truncate ${
-                  weakWritingCount > 0
-                    ? 'text-amber-600 dark:text-amber-400 font-medium'
-                    : 'text-emerald-600 dark:text-emerald-400'
+                className={`text-xs truncate font-medium ${
+                  weakWritingCount > 0 ? 'text-[#92620A]' : 'text-[#2D7A4E]'
                 }`}
               >
                 {weakWritingCount > 0
@@ -471,7 +569,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onPracticeWeakWriting(weakWritingEntries)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2D7A4E] hover:text-[#23613D] transition-colors duration-200 cursor-pointer"
                 >
                   <PenTool className="w-3 h-3 shrink-0" />
                   <span>{lang === 'uk' ? 'Тренувати слабкі' : 'Practice weak'}</span>
@@ -482,193 +580,116 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
       </section>
 
-      {/* Hairline Divider */}
-      <div className="border-t border-stone-200/70 dark:border-stone-800/70" />
-
-      {/* Interactive Learning Roadmap (4 open steps, soft highlight on recommended step) */}
-      <section className="space-y-5">
+      {/* Interactive Learning Roadmap: Unified White Container with Connected 4-Step Row */}
+      <section className="bg-white border border-[#E2E8E4] rounded-2xl shadow-sm p-6 sm:p-7 space-y-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+          <h2 className="text-lg font-semibold text-[#1F2924]">
             {lang === 'uk' ? 'Ваш маршрут вивчення японської' : 'Your Japanese learning roadmap'}
           </h2>
-          <span className="text-xs text-stone-400 dark:text-stone-500">
+          <span className="text-xs text-[#5C6B63]">
             {lang === 'uk' ? '4 кроки · відкривайте в будь-якому порядку' : '4 steps · open in any order'}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {([
-            {
-              step: 1 as const,
-              number: '01',
-              title: lang === 'uk' ? 'Абетка (Хіраґана та Катакана)' : 'Kana (Hiragana & Katakana)',
-              description:
-                lang === 'uk'
-                  ? 'Фундамент читання без ромадзі'
-                  : 'Foundation of reading without romaji',
-              progressText:
-                lang === 'uk'
-                  ? `${kanaPracticedCount} / ${TOTAL_KANA_COUNT} знаків`
-                  : `${kanaPracticedCount} / ${TOTAL_KANA_COUNT} chars`,
-              progressPercent:
-                TOTAL_KANA_COUNT > 0
-                  ? Math.min(100, Math.round((kanaPracticedCount / TOTAL_KANA_COUNT) * 100))
-                  : 0,
-              isCompleted: TOTAL_KANA_COUNT > 0 && kanaPracticedCount >= TOTAL_KANA_COUNT,
-              cta: lang === 'uk' ? 'До абетки' : 'Open Kana',
-              onClick: onGoToKana,
-            },
-            {
-              step: 2 as const,
-              number: '02',
-              title: lang === 'uk' ? 'Базові фрази та слова' : 'Core Phrases & Words',
-              description:
-                lang === 'uk'
-                  ? 'Перші життєво необхідні слова з SRS-повторенням'
-                  : 'Essential first words with SRS review',
-              progressText:
-                lang === 'uk'
-                  ? `${reviewedCardsCount} / ${cards.length} карток`
-                  : `${reviewedCardsCount} / ${cards.length} cards`,
-              progressPercent:
-                cards.length > 0
-                  ? Math.min(100, Math.round((reviewedCardsCount / cards.length) * 100))
-                  : 0,
-              isCompleted: cards.length > 0 && reviewedCardsCount >= cards.length,
-              cta: lang === 'uk' ? 'Вчити Рівень 0' : 'Study Level 0',
-              onClick: () => (levelZeroDeck ? onStartStudy(levelZeroDeck) : onGoToDecks()),
-            },
-            {
-              step: 3 as const,
-              number: '03',
-              title: lang === 'uk' ? 'Граматичний скелет' : 'Grammar Skeleton',
-              description:
-                lang === 'uk'
-                  ? 'Порядок слів SOV та базові частки は, を, に, で'
-                  : 'SOV word order and core particles は, を, に, で',
-              progressText:
-                lang === 'uk'
-                  ? `${manualReadCount} / ${manualTotalCount} розділів`
-                  : `${manualReadCount} / ${manualTotalCount} chapters`,
-              progressPercent: manualProgressPercent,
-              isCompleted: isManualCompleted,
-              cta: isManualCompleted
-                ? lang === 'uk'
-                  ? 'Повторити'
-                  : 'Review'
-                : lang === 'uk'
-                  ? 'Читати підручник'
-                  : 'Open Manual',
-              onClick: onGoToManual,
-            },
-            {
-              step: 4 as const,
-              number: '04',
-              title: lang === 'uk' ? 'Перші Кандзі' : 'First Kanji',
-              description:
-                lang === 'uk'
-                  ? 'Ієрогліфи через слова та тренування пропису'
-                  : 'Characters through words and writing practice',
-              progressText:
-                lang === 'uk'
-                  ? `${kanjiPracticedCount} / ${kanjiCount} кандзі`
-                  : `${kanjiPracticedCount} / ${kanjiCount} kanji`,
-              progressPercent:
-                kanjiCount > 0
-                  ? Math.min(100, Math.round((kanjiPracticedCount / kanjiCount) * 100))
-                  : 0,
-              isCompleted: kanjiCount > 0 && kanjiPracticedCount >= kanjiCount,
-              cta: lang === 'uk' ? 'До кандзі' : 'Open Kanji',
-              onClick: onGoToKanji,
-            },
-          ]).map((item) => {
-            const isRecommended = !item.isCompleted && recommendedRoadmapStep === item.step;
-            return (
-              <button
-                key={item.step}
-                type="button"
-                onClick={item.onClick}
-                className={`group text-left rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between gap-5 cursor-pointer ${
-                  item.isCompleted
-                    ? 'bg-emerald-50/35 dark:bg-emerald-950/15 border-emerald-300/70 dark:border-emerald-500/30 hover:border-emerald-400/80 dark:hover:border-emerald-500/50'
-                    : isRecommended
-                      ? 'bg-rose-50/45 dark:bg-rose-950/20 border-rose-300/80 dark:border-rose-500/40 shadow-2xs'
-                      : 'bg-white dark:bg-stone-900/60 border-stone-200/70 dark:border-stone-800/80 hover:border-stone-300 dark:hover:border-stone-700'
-                }`}
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span
-                      className={`font-mono font-semibold tracking-wider ${
-                        item.isCompleted
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : isRecommended
-                            ? 'text-rose-600 dark:text-rose-400'
-                            : 'text-stone-400 dark:text-stone-500'
-                      }`}
-                    >
-                      {lang === 'uk' ? `КРОК ${item.number}` : `STEP ${item.number}`}
-                    </span>
-                    {item.isCompleted ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                        <Check className="w-3 h-3" />
-                        <span>{lang === 'uk' ? 'Завершено' : 'Completed'}</span>
+        <div className="relative">
+          {/* Desktop thin horizontal connecting track behind step nodes */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute top-[29px] left-[12.5%] right-[12.5%] h-px bg-[#E2E8E4] pointer-events-none"
+          />
+
+          <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {roadmapSteps.map((item) => {
+              const isRecommended = !item.isCompleted && recommendedRoadmapStep === item.step;
+              const isInProgress = !item.isCompleted && !isRecommended && item.progressPercent > 0;
+
+              return (
+                <button
+                  key={item.step}
+                  type="button"
+                  onClick={item.onClick}
+                  className={`group text-left rounded-2xl p-4 sm:p-5 border transition-all duration-200 flex flex-col justify-between gap-4 cursor-pointer ${
+                    item.isCompleted
+                      ? 'bg-[#F0F7F2]/70 border-[#C5DFD0] hover:border-[#2D7A4E]/60'
+                      : isRecommended
+                        ? 'bg-[#FFFDF7] border-[#E8D4A4] hover:border-[#C9A654] shadow-xs'
+                        : 'bg-[#F8FAF9] border-[#E2E8E4] hover:bg-white hover:border-[#2D7A4E]/45 hover:shadow-xs'
+                  }`}
+                >
+                  <div className="space-y-3">
+                    {/* Top Row: Step Node + Status Badge */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-mono font-semibold border transition-colors duration-200 ${
+                          item.isCompleted
+                            ? 'bg-[#2D7A4E] text-white border-[#2D7A4E]'
+                            : isRecommended
+                              ? 'bg-[#F5E6C4] text-[#92620A] border-[#E5CF9E]'
+                              : 'bg-white text-[#5C6B63] border-[#E2E8E4] group-hover:border-[#2D7A4E] group-hover:text-[#2D7A4E]'
+                        }`}
+                      >
+                        {item.isCompleted ? <Check className="w-3.5 h-3.5" /> : item.number}
                       </span>
-                    ) : isRecommended ? (
-                      <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
-                        {lang === 'uk' ? 'Рекомендовано' : 'Recommended'}
+
+                      {item.isCompleted ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#E8F3EC] text-[#2D7A4E] text-[11px] font-medium whitespace-nowrap">
+                          {lang === 'uk' ? 'Завершено' : 'Completed'}
+                        </span>
+                      ) : isRecommended ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#F5E6C4] text-[#92620A] text-[11px] font-medium whitespace-nowrap">
+                          {lang === 'uk' ? 'Рекомендовано' : 'Recommended'}
+                        </span>
+                      ) : isInProgress ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#EDF7F5] text-[#2D8A78] text-[11px] font-medium whitespace-nowrap">
+                          {lang === 'uk' ? 'В процесі' : 'In progress'}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h3 className="text-sm font-semibold text-[#1F2924] group-hover:text-[#2D7A4E] transition-colors duration-200 leading-snug">
+                        {item.title}
+                      </h3>
+
+                      <p className="text-xs text-[#5C6B63] leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 pt-1">
+                    <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#2D7A4E] rounded-full transition-all duration-200"
+                        style={{ width: `${item.progressPercent}%` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-[#5C6B63] tabular-nums truncate">
+                        {item.progressText}
                       </span>
-                    ) : null}
+                      <span className="inline-flex items-center gap-1 font-medium text-[#2D7A4E] group-hover:text-[#23613D] transition-colors duration-200 shrink-0">
+                        <span>{item.cta}</span>
+                        <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
                   </div>
-
-                  <h3 className="text-sm sm:text-[15px] font-semibold text-stone-900 dark:text-stone-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="space-y-2.5 pt-1">
-                  <div className="w-full h-1 bg-stone-200/70 dark:bg-stone-800 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        item.isCompleted
-                          ? 'bg-emerald-500'
-                          : 'bg-rose-600/85 dark:bg-rose-500'
-                      }`}
-                      style={{ width: `${item.progressPercent}%` }}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="text-stone-500 dark:text-stone-400 tabular-nums truncate">
-                      {item.progressText}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-stone-300 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors shrink-0">
-                      <span>{item.cta}</span>
-                      <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Hairline Divider */}
-      <div className="border-t border-stone-200/70 dark:border-stone-800/70" />
-
-      {/* Clean Decks Section */}
+      {/* Bottom Section: Quick Mistake Review + Balanced 3-Column Decks Grid */}
       <section className="space-y-6">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <div className="flex items-baseline gap-2.5">
-            <h2 className="text-lg font-semibold text-stone-900 dark:text-stone-100">
+            <h2 className="text-lg font-semibold text-[#1F2924]">
               {t('navDecks')}
             </h2>
-            <span className="text-xs text-stone-400 dark:text-stone-500 tabular-nums">
+            <span className="text-xs text-[#5C6B63] tabular-nums">
               {decks.length}
             </span>
           </div>
@@ -677,21 +698,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <button
               type="button"
               onClick={onBrowseAllCards}
-              className="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+              className="text-[#5C6B63] hover:text-[#1F2924] transition-colors duration-200 cursor-pointer"
             >
               {t('btnAllCards')} ({cards.length})
             </button>
             <button
               type="button"
               onClick={onGoToDecks}
-              className="text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+              className="text-[#5C6B63] hover:text-[#1F2924] transition-colors duration-200 cursor-pointer"
             >
               {t('secViewAll')}
             </button>
             <button
               type="button"
               onClick={onOpenCardCreator}
-              className="inline-flex items-center gap-1 font-medium text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 font-medium text-[#2D7A4E] hover:text-[#23613D] transition-colors duration-200 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{t('btnAddCard')}</span>
@@ -701,30 +722,28 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         {/* Dynamic Virtual Deck: Difficult Words (Складні слова) */}
         <div
-          className={`rounded-2xl p-5 border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+          className={`rounded-2xl p-5 border shadow-sm transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
             difficultCount > 0
-              ? 'bg-amber-50/40 dark:bg-amber-950/15 border-amber-300/75 dark:border-amber-500/35'
-              : 'bg-white dark:bg-stone-900/50 border-stone-200/70 dark:border-stone-800/80'
+              ? 'bg-[#FDF2F0]/80 border-[#F2C9C4]'
+              : 'bg-white border-[#E2E8E4]'
           }`}
         >
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2 text-xs">
               {difficultCount > 0 ? (
-                <Flame className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <Flame className="w-3.5 h-3.5 text-[#D94B3D] shrink-0" />
               ) : (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2D7A4E] shrink-0" />
               )}
               <span
                 className={`font-medium ${
-                  difficultCount > 0
-                    ? 'text-amber-700 dark:text-amber-400'
-                    : 'text-emerald-700 dark:text-emerald-400'
+                  difficultCount > 0 ? 'text-[#B5372B]' : 'text-[#2D7A4E]'
                 }`}
               >
                 {lang === 'uk' ? 'Робота над помилками · SRS' : 'Mistake review · SRS'}
               </span>
-              <span className="text-stone-300 dark:text-stone-700" aria-hidden="true">·</span>
-              <span className="tabular-nums text-stone-500 dark:text-stone-400">
+              <span className="text-[#C8D4CD]" aria-hidden="true">·</span>
+              <span className="tabular-nums text-[#5C6B63]">
                 {lang === 'uk'
                   ? formatUkCardsCount(difficultCount)
                   : `${difficultCount} ${difficultCount === 1 ? 'card' : 'cards'}`}
@@ -732,15 +751,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
 
             <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-              <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+              <h3 className="text-base font-semibold text-[#1F2924]">
                 {lang === 'uk' ? 'Складні слова' : 'Difficult Words'}
               </h3>
-              <span className="text-xs font-jp text-stone-400 dark:text-stone-500">
+              <span className="text-xs font-jp text-[#5C6B63]">
                 苦手な単語
               </span>
             </div>
 
-            <p className="text-xs text-stone-500 dark:text-stone-400">
+            <p className="text-xs text-[#5C6B63]">
               {difficultCount > 0
                 ? lang === 'uk'
                   ? 'Вивчені картки, у яких ви помилялися або які потребують додаткового закріплення.'
@@ -755,10 +774,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
             type="button"
             onClick={onStartDifficultStudy}
             disabled={difficultCount === 0}
-            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium transition-colors shrink-0 ${
+            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 shrink-0 ${
               difficultCount > 0
-                ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer'
-                : 'bg-stone-100 dark:bg-stone-800/70 text-stone-400 dark:text-stone-500 cursor-not-allowed'
+                ? 'bg-[#D94B3D] hover:bg-[#BE3D30] text-white shadow-xs cursor-pointer'
+                : 'bg-[#F4F7F5] text-[#8A9991] border border-[#E2E8E4] cursor-not-allowed'
             }`}
           >
             <Play className="w-3.5 h-3.5 fill-current" />
@@ -766,6 +785,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </button>
         </div>
 
+        {/* Clean 3-Column Decks Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {decks.map((deck) => {
             const deckCards = cards.filter((c) => c.deckId === deck.id);
@@ -778,36 +798,36 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div
                 key={deck.id}
                 onClick={() => deckCards.length > 0 && onStartStudy(deck)}
-                className="group bg-white dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800/80 hover:border-stone-300 dark:hover:border-stone-700 rounded-2xl p-6 transition-all duration-200 flex flex-col justify-between gap-6 cursor-pointer"
+                className="group bg-white border border-[#E2E8E4] hover:border-[#2D7A4E]/45 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-6 cursor-pointer"
               >
                 <div className="space-y-2">
-                  <div className="text-xs text-stone-400 dark:text-stone-500 flex items-center gap-1.5">
+                  <div className="text-xs text-[#5C6B63] flex items-center gap-1.5">
                     <span>{formatLevel(deck.level)}</span>
-                    <span aria-hidden="true">·</span>
+                    <span className="text-[#C8D4CD]" aria-hidden="true">·</span>
                     <span className="tabular-nums">
                       {deckCards.length} {t('statCards')}
                     </span>
                   </div>
 
-                  <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug">
+                  <h3 className="text-base font-semibold text-[#1F2924] group-hover:text-[#2D7A4E] transition-colors duration-200 leading-snug">
                     {displayTitle}
                   </h3>
 
-                  <p className="text-xs text-stone-400 dark:text-stone-500 font-jp truncate">
+                  <p className="text-xs text-[#5C6B63] font-jp truncate">
                     {deck.titleJp}
                   </p>
                 </div>
 
                 <div className="space-y-2.5">
-                  <div className="w-full h-1 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-rose-600/80 dark:bg-rose-500 rounded-full transition-all duration-300"
+                      className="h-full bg-[#2D7A4E] rounded-full transition-all duration-200"
                       style={{ width: `${deckPercent}%` }}
                     />
                   </div>
 
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-stone-500 dark:text-stone-400 tabular-nums">
+                    <span className="text-[#5C6B63] tabular-nums">
                       {deckPercent}% {t('mastered')}
                     </span>
                     <button
@@ -816,7 +836,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         e.stopPropagation();
                         onBrowseDeckCards(deck.id);
                       }}
-                      className="text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+                      className="text-[#5C6B63] hover:text-[#2D7A4E] font-medium transition-colors duration-200 cursor-pointer"
                     >
                       {lang === 'uk' ? 'Картки' : 'Cards'}
                     </button>

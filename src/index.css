@@ -1,9 +1,32 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-matcha: #2D7A4E;
+  --color-matcha-hover: #23613D;
+  --color-matcha-soft: #E8F3EC;
+  --color-canvas: #F4F7F5;
+  --color-border-sage: #E2E8E4;
+  --color-ink: #1F2924;
+  --color-ink-muted: #5C6B63;
+  --color-amber-soft: #F5E6C4;
+  --color-amber-ink: #92620A;
+  --color-coral: #D94B3D;
+  --color-teal: #2D8A78;
+  --color-mint: #42A86E;
+}
+
 @layer base {
   :root {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color-scheme: light;
+    background-color: #F4F7F5;
+    color: #1F2924;
+  }
+
+  body {
+    background-color: #F4F7F5;
+    color: #1F2924;
   }
 
   .font-jp {

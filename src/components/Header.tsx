@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Moon, Sun, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
+import { Flame, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { AppLanguage, NavigationTab } from '../types';
 import { useTranslation } from '../utils/i18n';
@@ -8,14 +8,22 @@ import { getSafeAvatarUrl } from '../utils/cloudProgress';
 interface HeaderProps {
   currentTab: NavigationTab;
   setCurrentTab: (tab: NavigationTab) => void;
-  darkMode: boolean;
-  toggleDarkMode: () => void;
+  streakDays: number;
   lang: AppLanguage;
   onToggleLanguage: () => void;
   user: User | null;
   authLoading: boolean;
   onSignInWithGoogle: () => void;
   onSignOut: () => void;
+}
+
+function formatUkDays(days: number): string {
+  const mod100 = days % 100;
+  const mod10 = days % 10;
+  if (mod100 >= 11 && mod100 <= 14) return `${days} днів`;
+  if (mod10 === 1) return `${days} день`;
+  if (mod10 >= 2 && mod10 <= 4) return `${days} дні`;
+  return `${days} днів`;
 }
 
 const GoogleIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
@@ -42,8 +50,7 @@ const GoogleIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' })
 export const Header: React.FC<HeaderProps> = ({
   currentTab,
   setCurrentTab,
-  darkMode,
-  toggleDarkMode,
+  streakDays,
   lang,
   onToggleLanguage,
   user,
@@ -119,68 +126,72 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'kanji', label: t('navKanji'), active: currentTab === 'kanji' },
   ];
 
+  const streakLabel =
+    lang === 'uk'
+      ? formatUkDays(streakDays)
+      : `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`;
+
   return (
-    <header className="sticky top-0 z-30 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur-md border-b border-stone-200/70 dark:border-stone-800/80 transition-colors">
+    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8E4] transition-all duration-200">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
         {/* Zone 1: Clean single-line brand wordmark */}
         <button
           type="button"
           onClick={() => setCurrentTab('dashboard')}
-          className="flex items-center gap-2.5 text-left group shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 rounded-lg"
+          className="flex items-center gap-2.5 text-left group shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D7A4E]/40 rounded-lg"
         >
-          <span className="w-7 h-7 rounded-md bg-rose-600 text-white flex items-center justify-center font-bold text-sm font-jp">
+          <span className="w-7 h-7 rounded-lg bg-[#2D7A4E] text-white flex items-center justify-center font-bold text-sm font-jp shadow-xs">
             木
           </span>
-          <span className="text-base font-semibold tracking-tight text-stone-900 dark:text-stone-100 font-jp">
+          <span className="text-base font-semibold tracking-tight text-[#1F2924] font-jp">
             Komorebi
           </span>
         </button>
 
-        {/* Zone 2: 4 Clean Typographic Navigation Links */}
+        {/* Zone 2: 4 Clean Typographic Navigation Links with Matcha Underline */}
         <nav className="hidden md:flex items-center gap-7" aria-label="Primary">
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setCurrentTab(item.id)}
-              className={`relative py-5 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none ${
+              className={`relative py-5 text-sm transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none ${
                 item.active
-                  ? 'text-stone-900 dark:text-stone-100 font-semibold'
-                  : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 font-normal'
+                  ? 'text-[#2D7A4E] font-semibold'
+                  : 'text-[#5C6B63] hover:text-[#1F2924] font-normal'
               }`}
             >
               {item.label}
               {item.active && (
-                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-rose-600 dark:bg-rose-500 rounded-full" />
+                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#2D7A4E] rounded-full" />
               )}
             </button>
           ))}
         </nav>
 
-        {/* Zone 3: Minimal Utility & Auth Controls */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Zone 3: Streak Badge, Language & Auth Controls */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Warm Amber / Olive Streak Indicator */}
+          <div
+            title={t('statStreak')}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F5E6C4]/85 text-[#92620A] border border-[#E8D4A4] text-xs font-semibold tabular-nums whitespace-nowrap shrink-0"
+          >
+            <Flame className="w-3.5 h-3.5 shrink-0" />
+            <span>{streakLabel}</span>
+          </div>
+
           <button
             type="button"
             onClick={onToggleLanguage}
             title={lang === 'uk' ? 'Перемкнути на English' : 'Switch to Ukrainian'}
-            className="px-2 py-1.5 rounded-lg text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors whitespace-nowrap cursor-pointer"
+            className="px-2 py-1.5 rounded-lg text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] transition-all duration-200 whitespace-nowrap cursor-pointer"
           >
             {lang === 'uk' ? 'УКР' : 'ENG'}
           </button>
 
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            title={t('toggleTheme')}
-            className="p-2 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors cursor-pointer"
-            aria-label="Toggle dark mode"
-          >
-            {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-          </button>
-
           {/* Supabase Google Auth Controls */}
           {user ? (
-            <div className="flex items-center gap-1.5 pl-1" ref={profileMenuRef}>
+            <div className="flex items-center gap-1 pl-0.5" ref={profileMenuRef}>
               <div className="relative">
                 <button
                   type="button"
@@ -188,7 +199,7 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-expanded={isProfileMenuOpen}
                   aria-haspopup="menu"
                   title={displayName}
-                  className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors cursor-pointer"
+                  className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-[#F4F7F5] transition-all duration-200 cursor-pointer"
                 >
                   {safeAvatarUrl && !avatarFailed ? (
                     <img
@@ -196,18 +207,18 @@ export const Header: React.FC<HeaderProps> = ({
                       alt={displayName}
                       referrerPolicy="no-referrer"
                       onError={() => setAvatarFailed(true)}
-                      className="w-6 h-6 rounded-full object-cover shrink-0"
+                      className="w-6 h-6 rounded-full object-cover shrink-0 ring-1 ring-[#E2E8E4]"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 flex items-center justify-center text-xs font-semibold shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-[#E8F3EC] text-[#2D7A4E] flex items-center justify-center text-xs font-semibold shrink-0">
                       {initials || <UserIcon className="w-3.5 h-3.5" />}
                     </div>
                   )}
-                  <span className="text-xs font-medium text-stone-700 dark:text-stone-200 max-w-[96px] truncate hidden sm:inline">
+                  <span className="text-xs font-medium text-[#1F2924] max-w-[96px] truncate hidden sm:inline">
                     {displayName}
                   </span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-stone-400 transition-transform ${
+                    className={`w-3.5 h-3.5 text-[#5C6B63] transition-transform duration-200 ${
                       isProfileMenuOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -216,14 +227,14 @@ export const Header: React.FC<HeaderProps> = ({
                 {isProfileMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-56 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-lg py-1.5 z-50"
+                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[#E2E8E4] shadow-md py-1.5 z-50"
                   >
-                    <div className="px-3.5 py-2 border-b border-stone-100 dark:border-stone-800">
-                      <p className="text-xs font-semibold text-stone-900 dark:text-stone-100 truncate">
+                    <div className="px-3.5 py-2 border-b border-[#E2E8E4]">
+                      <p className="text-xs font-semibold text-[#1F2924] truncate">
                         {displayName}
                       </p>
                       {user.email && (
-                        <p className="text-[11px] text-stone-500 dark:text-stone-400 truncate mt-0.5">
+                        <p className="text-[11px] text-[#5C6B63] truncate mt-0.5">
                           {user.email}
                         </p>
                       )}
@@ -234,7 +245,7 @@ export const Header: React.FC<HeaderProps> = ({
                         role="menuitem"
                         onClick={handleSignOutClick}
                         disabled={authLoading}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#D94B3D] hover:bg-[#FDF2F0] rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>{t('btnSignOut')}</span>
@@ -249,7 +260,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={handleSignOutClick}
                 disabled={authLoading}
                 title={t('btnSignOut')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-stone-100 dark:hover:bg-stone-900 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#5C6B63] hover:text-[#D94B3D] hover:bg-[#FDF2F0] rounded-lg transition-all duration-200 whitespace-nowrap disabled:opacity-50 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{t('btnSignOut')}</span>
@@ -260,7 +271,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onSignInWithGoogle}
               disabled={authLoading}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-stone-800 dark:text-stone-100 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#1F2924] bg-white hover:bg-[#F4F7F5] border border-[#E2E8E4] rounded-xl transition-all duration-200 whitespace-nowrap disabled:opacity-50 shadow-xs cursor-pointer"
             >
               <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{t('btnSignInGoogle')}</span>
@@ -271,7 +282,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Clean Mobile 4-Tab Bar (below md) */}
       <nav
-        className="md:hidden flex items-center justify-around border-t border-stone-200/70 dark:border-stone-800/80 bg-stone-50 dark:bg-stone-950 px-2 py-2"
+        className="md:hidden flex items-center justify-around border-t border-[#E2E8E4] bg-white px-2 py-2"
         aria-label="Mobile navigation"
       >
         {navItems.map((item) => (
@@ -279,13 +290,16 @@ export const Header: React.FC<HeaderProps> = ({
             key={item.id}
             type="button"
             onClick={() => setCurrentTab(item.id)}
-            className={`px-2.5 py-1 text-xs transition-colors whitespace-nowrap ${
+            className={`relative px-2.5 py-1 text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
               item.active
-                ? 'text-rose-600 dark:text-rose-400 font-semibold'
-                : 'text-stone-500 dark:text-stone-400 font-normal'
+                ? 'text-[#2D7A4E] font-semibold'
+                : 'text-[#5C6B63] font-normal'
             }`}
           >
             {item.label}
+            {item.active && (
+              <span className="absolute inset-x-2 -bottom-2 h-0.5 bg-[#2D7A4E] rounded-full" />
+            )}
           </button>
         ))}
       </nav>
