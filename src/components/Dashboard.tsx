@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Clock, Pencil, PenTool, Plus, RotateCw, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Clock, Flame, Pencil, PenTool, Play, Plus, RotateCw, X } from 'lucide-react';
 import {
   AppLanguage,
   Deck,
@@ -10,7 +10,7 @@ import {
 } from '../types';
 import { useTranslation } from '../utils/i18n';
 import { getEffectiveUserStats } from '../utils/storage';
-import { formatUkCardsCount, getDueCards } from '../utils/srs';
+import { formatUkCardsCount, getDifficultCardIds, getDueCards } from '../utils/srs';
 import { HIRAGANA_DATA, KATAKANA_DATA } from '../data/kanaData';
 
 const TOTAL_KANA_COUNT = HIRAGANA_DATA.length + KATAKANA_DATA.length;
@@ -45,6 +45,7 @@ interface DashboardProps {
   userName?: string | null;
   onStartStudy: (deck: Deck) => void;
   onStartSrsReview: () => void;
+  onStartDifficultStudy: () => void;
   onPracticeWeakWriting: (weakEntries: WritingProgressEntry[]) => void;
   onOpenCardCreator: () => void;
   onGoToDecks: () => void;
@@ -68,6 +69,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   userName,
   onStartStudy,
   onStartSrsReview,
+  onStartDifficultStudy,
   onPracticeWeakWriting,
   onOpenCardCreator,
   onGoToDecks,
@@ -129,6 +131,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const hasStarted = userStats.totalReviews > 0 || cardsLearned > 0;
   const dueCards = useMemo(() => getDueCards(cards), [cards]);
   const dueCount = dueCards.length;
+  const difficultCount = useMemo(() => getDifficultCardIds(cards).length, [cards]);
 
   const {
     practicedWritingCount,
@@ -694,6 +697,73 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <span>{t('btnAddCard')}</span>
             </button>
           </div>
+        </div>
+
+        {/* Dynamic Virtual Deck: Difficult Words (Складні слова) */}
+        <div
+          className={`rounded-2xl p-5 border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            difficultCount > 0
+              ? 'bg-amber-50/40 dark:bg-amber-950/15 border-amber-300/75 dark:border-amber-500/35'
+              : 'bg-white dark:bg-stone-900/50 border-stone-200/70 dark:border-stone-800/80'
+          }`}
+        >
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2 text-xs">
+              {difficultCount > 0 ? (
+                <Flame className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              )}
+              <span
+                className={`font-medium ${
+                  difficultCount > 0
+                    ? 'text-amber-700 dark:text-amber-400'
+                    : 'text-emerald-700 dark:text-emerald-400'
+                }`}
+              >
+                {lang === 'uk' ? 'Робота над помилками · SRS' : 'Mistake review · SRS'}
+              </span>
+              <span className="text-stone-300 dark:text-stone-700" aria-hidden="true">·</span>
+              <span className="tabular-nums text-stone-500 dark:text-stone-400">
+                {lang === 'uk'
+                  ? formatUkCardsCount(difficultCount)
+                  : `${difficultCount} ${difficultCount === 1 ? 'card' : 'cards'}`}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100">
+                {lang === 'uk' ? 'Складні слова' : 'Difficult Words'}
+              </h3>
+              <span className="text-xs font-jp text-stone-400 dark:text-stone-500">
+                苦手な単語
+              </span>
+            </div>
+
+            <p className="text-xs text-stone-500 dark:text-stone-400">
+              {difficultCount > 0
+                ? lang === 'uk'
+                  ? 'Вивчені картки, у яких ви помилялися або які потребують додаткового закріплення.'
+                  : 'Previously studied cards with low ease factor or recent misses for focused review.'
+                : lang === 'uk'
+                  ? 'Немає складних слів — чудова робота!'
+                  : 'No difficult words — great job!'}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onStartDifficultStudy}
+            disabled={difficultCount === 0}
+            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium transition-colors shrink-0 ${
+              difficultCount > 0
+                ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer'
+                : 'bg-stone-100 dark:bg-stone-800/70 text-stone-400 dark:text-stone-500 cursor-not-allowed'
+            }`}
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>{lang === 'uk' ? 'Тренувати складні' : 'Practice difficult'}</span>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

@@ -712,6 +712,7 @@ export default function App() {
                 userName={userDisplayName}
                 onStartStudy={(deck) => setActiveStudyDeck(deck)}
                 onStartSrsReview={() => setActiveStudyDeck(createSrsDailyDeck())}
+                onStartDifficultStudy={() => setActiveStudyDeck(createDifficultWordsDeck())}
                 onPracticeWeakWriting={(weakEntries) => {
                   if (weakEntries.length > 0) {
                     setWeakWritingQueue(weakEntries);
