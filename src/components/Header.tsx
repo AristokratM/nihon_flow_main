@@ -139,9 +139,9 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => setCurrentTab('dashboard')}
-          className="flex items-center gap-2.5 text-left group shrink-0 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D7A4E]/40 rounded-lg"
+          className="flex items-center gap-2.5 text-left group shrink-0 whitespace-nowrap cursor-pointer active:scale-[0.98] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D7A4E]/40 rounded-lg"
         >
-          <span className="w-7 h-7 rounded-lg bg-[#2D7A4E] text-white flex items-center justify-center font-bold text-sm font-jp shadow-xs">
+          <span className="w-7 h-7 rounded-lg bg-[#2D7A4E] text-white flex items-center justify-center font-bold text-sm font-jp shadow-xs transition-transform duration-200 group-hover:scale-[1.03]">
             木
           </span>
           <span className="text-base font-semibold tracking-tight text-[#1F2924] font-jp">
@@ -156,7 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
               key={item.id}
               type="button"
               onClick={() => setCurrentTab(item.id)}
-              className={`relative py-5 text-sm transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none ${
+              className={`relative py-5 text-sm transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] focus-visible:outline-none ${
                 item.active
                   ? 'text-[#2D7A4E] font-semibold'
                   : 'text-[#5C6B63] hover:text-[#1F2924] font-normal'
@@ -185,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onToggleLanguage}
             title={lang === 'uk' ? 'Перемкнути на English' : 'Switch to Ukrainian'}
-            className="px-2 py-1.5 rounded-lg text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] transition-all duration-200 whitespace-nowrap cursor-pointer"
+            className="px-2 py-1.5 rounded-lg text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer"
           >
             {lang === 'uk' ? 'УКР' : 'ENG'}
           </button>
@@ -200,7 +200,7 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-expanded={isProfileMenuOpen}
                   aria-haspopup="menu"
                   title={displayName}
-                  className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-[#F4F7F5] transition-all duration-200 cursor-pointer"
+                  className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-xl hover:bg-[#F4F7F5] active:scale-[0.98] transition-all duration-200 cursor-pointer"
                 >
                   {safeAvatarUrl && !avatarFailed ? (
                     <img
@@ -228,7 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {isProfileMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[#E2E8E4] shadow-md py-1.5 z-50"
+                    className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[#E2E8E4] shadow-md py-1.5 z-50 animate-fade-up-fast"
                   >
                     <div className="px-3.5 py-2 border-b border-[#E2E8E4]">
                       <p className="text-xs font-semibold text-[#1F2924] truncate">
@@ -246,7 +246,7 @@ export const Header: React.FC<HeaderProps> = ({
                         role="menuitem"
                         onClick={handleSignOutClick}
                         disabled={authLoading}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#D94B3D] hover:bg-[#FDF2F0] rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#D94B3D] hover:bg-[#FDF2F0] active:scale-[0.98] rounded-xl transition-all duration-150 disabled:opacity-50 cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>{t('btnSignOut')}</span>
@@ -261,7 +261,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={handleSignOutClick}
                 disabled={authLoading}
                 title={t('btnSignOut')}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#5C6B63] hover:text-[#D94B3D] hover:bg-[#FDF2F0] rounded-lg transition-all duration-200 whitespace-nowrap disabled:opacity-50 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#5C6B63] hover:text-[#D94B3D] hover:bg-[#FDF2F0] active:scale-[0.98] rounded-lg transition-all duration-200 whitespace-nowrap disabled:opacity-50 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>{t('btnSignOut')}</span>
@@ -272,7 +272,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onSignInWithGoogle}
               disabled={authLoading}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#1F2924] bg-white hover:bg-[#F4F7F5] border border-[#E2E8E4] rounded-xl transition-all duration-200 whitespace-nowrap disabled:opacity-50 shadow-xs cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#1F2924] bg-white hover:bg-[#F4F7F5] border border-[#E2E8E4] active:scale-[0.98] rounded-xl transition-all duration-200 whitespace-nowrap disabled:opacity-50 shadow-xs cursor-pointer"
             >
               <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
               <span>{t('btnSignInGoogle')}</span>

@@ -246,7 +246,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
         : 100;
 
     return (
-      <div className="max-w-xl mx-auto py-12 px-4 animate-in fade-in duration-300">
+      <div className="max-w-xl mx-auto py-12 px-4 animate-fade-up">
         <div className="bg-white border border-[#E2E8E4] rounded-2xl p-8 shadow-sm text-center">
           <div className="w-16 h-16 bg-[#E8F3EC] text-[#2D7A4E] rounded-2xl flex items-center justify-center mx-auto mb-6">
             <Sparkles className="w-8 h-8" />
@@ -291,7 +291,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
             {sessionResults.missedCards.length > 0 && (
               <button
                 onClick={() => handleRestart(true)}
-                className="w-full sm:w-auto px-5 py-2.5 bg-[#D94B3D] hover:bg-[#BE3D30] text-white rounded-xl text-sm font-medium transition-all duration-200 shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 bg-[#D94B3D] hover:bg-[#BE3D30] active:scale-[0.98] text-white rounded-xl text-sm font-medium transition-all duration-200 shadow-xs flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>{t('btnDrillMissed')} ({sessionResults.missedCards.length})</span>
@@ -299,14 +299,14 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
             )}
             <button
               onClick={() => handleRestart(false)}
-              className="w-full sm:w-auto px-5 py-2.5 bg-[#2D7A4E] hover:bg-[#23613D] text-white rounded-xl text-sm font-medium transition-all duration-200 shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 bg-[#2D7A4E] hover:bg-[#23613D] active:scale-[0.98] text-white rounded-xl text-sm font-medium transition-all duration-200 shadow-xs flex items-center justify-center gap-2 cursor-pointer"
             >
               <RotateCw className="w-4 h-4" />
               <span>{t('btnRestartDeck')}</span>
             </button>
             <button
               onClick={onExit}
-              className="w-full sm:w-auto px-5 py-2.5 border border-[#E2E8E4] bg-white hover:bg-[#F4F7F5] text-[#1F2924] rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2.5 border border-[#E2E8E4] bg-white hover:bg-[#F4F7F5] active:scale-[0.98] text-[#1F2924] rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer"
             >
               {t('btnBackToDecks')}
             </button>
@@ -319,12 +319,12 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
   const progressPercent = Math.round(((currentIndex + 1) / studyCards.length) * 100);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 animate-in fade-in duration-200">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 animate-fade-up">
       {/* Top Session Bar */}
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E2E8E4]">
         <button
           onClick={onExit}
-          className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5C6B63] hover:text-[#1F2924] transition-colors duration-200 cursor-pointer"
+          className="flex items-center gap-2 text-xs sm:text-sm font-medium text-[#5C6B63] hover:text-[#1F2924] active:scale-[0.98] transition-all duration-200 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{t('btnExit')}</span>
@@ -345,7 +345,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
           <button
             onClick={() => setShowFurigana(!showFurigana)}
             title={showFurigana ? 'Hide Furigana' : 'Show Furigana'}
-            className={`p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs flex items-center gap-1 transition-all duration-200 cursor-pointer ${
+            className={`p-1.5 sm:px-2.5 sm:py-1 rounded-lg text-xs flex items-center gap-1 active:scale-[0.98] transition-all duration-200 cursor-pointer ${
               showFurigana
                 ? 'bg-[#E8F3EC] text-[#2D7A4E] font-medium'
                 : 'text-[#5C6B63] hover:text-[#1F2924] hover:bg-white'
@@ -358,7 +358,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
           <button
             onClick={() => setShowRomaji(!showRomaji)}
             title={showRomaji ? 'Hide Romaji' : 'Show Romaji'}
-            className={`px-2 py-1 rounded-lg text-[11px] font-medium transition-all duration-200 cursor-pointer ${
+            className={`px-2 py-1 rounded-lg text-[11px] font-medium active:scale-[0.98] transition-all duration-200 cursor-pointer ${
               showRomaji
                 ? 'bg-white border border-[#E2E8E4] text-[#1F2924] shadow-2xs'
                 : 'text-[#5C6B63] hover:text-[#1F2924]'
@@ -370,23 +370,26 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
           <button
             onClick={handleShuffle}
             title={t('btnShuffle')}
-            className="p-1.5 text-[#5C6B63] hover:text-[#1F2924] rounded-lg hover:bg-white transition-all duration-200 cursor-pointer"
+            className="p-1.5 text-[#5C6B63] hover:text-[#1F2924] rounded-lg hover:bg-white active:scale-[0.98] transition-all duration-200 cursor-pointer"
           >
             <Shuffle className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Progress Bar */}
+      {/* Smoothly Growing Session Progress Bar */}
       <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden mb-6">
         <div
-          className="h-full bg-[#2D7A4E] transition-all duration-200 ease-out rounded-full"
+          className="h-full bg-[#2D7A4E] transition-all duration-700 ease-out rounded-full"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      {/* 3D Flashcard Container */}
-      <div className="perspective-1000 w-full mb-6">
+      {/* 3D Flashcard Container with Smooth Card-Change Transition */}
+      <div
+        key={`${currentCard.id}-${currentIndex}`}
+        className="perspective-1000 w-full mb-6 animate-soft-slide"
+      >
         <div
           onClick={handleFlip}
           className={`relative w-full min-h-[390px] sm:min-h-[430px] cursor-pointer rounded-2xl transition-transform-600 transform-style-preserve-3d shadow-sm hover:shadow-md select-none border border-[#E2E8E4] ${
@@ -460,7 +463,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
               <button
                 type="button"
                 onClick={handlePlayWordAudio}
-                className={`mt-5 px-3.5 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-all duration-200 border cursor-pointer ${
+                className={`mt-5 px-3.5 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 active:scale-[0.98] transition-all duration-200 border cursor-pointer ${
                   isPlayingAudio
                     ? 'bg-[#E8F3EC] text-[#2D7A4E] border-[#C5DFD0]'
                     : 'bg-[#F4F7F5] text-[#1F2924] border-[#E2E8E4] hover:border-[#2D7A4E]/50 hover:text-[#2D7A4E]'
@@ -509,7 +512,11 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
             </div>
 
             {/* Main Meaning (Expressive Ukrainian + Secondary English) */}
-            <div className="flex-1 flex flex-col justify-center py-4">
+            <div
+              className={`flex-1 flex flex-col justify-center py-4 transition-all duration-300 ${
+                isFlipped ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
+              }`}
+            >
               <div className="mb-4 text-center sm:text-left">
                 <span className="text-[11px] uppercase tracking-wider text-[#2D7A4E] font-semibold font-mono">
                   {t('meaningTitle')}
@@ -600,7 +607,10 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
         const easyPreview = calculateNextSrs(currentCard, 'easy');
 
         return (
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div
+            key={`rate-${currentCard.id}-${currentIndex}`}
+            className="animate-fade-up-fast"
+          >
             <div className="grid grid-cols-3 gap-3">
               {/* Again Button (Coral Red #D94B3D) */}
               <button

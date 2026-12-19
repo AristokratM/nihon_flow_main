@@ -26,12 +26,94 @@
 
   body {
     background-color: #F4F7F5;
+    background-image:
+      radial-gradient(ellipse 680px 520px at 96% 4%, rgba(45, 122, 78, 0.045) 0%, rgba(62, 110, 80, 0.015) 48%, transparent 74%),
+      radial-gradient(ellipse 560px 460px at 4% 88%, rgba(62, 110, 80, 0.032) 0%, transparent 70%);
+    background-attachment: fixed;
     color: #1F2924;
   }
 
   .font-jp {
     font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
   }
+}
+
+/* Calm Kyoto Matcha organic micro-animations */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-slide {
+  from {
+    opacity: 0;
+    transform: translateX(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-up-fast {
+  animation: fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-soft-slide {
+  animation: soft-slide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-delay-75 {
+  animation-delay: 75ms;
+}
+
+.anim-delay-150 {
+  animation-delay: 150ms;
+}
+
+.anim-delay-225 {
+  animation-delay: 225ms;
+}
+
+/* Sumi-e bamboo gentle breeze sway */
+@keyframes gentle-sway {
+  0%, 100% {
+    transform: rotate(0.6deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(-0.65deg) translate3d(-2px, 1px, 0);
+  }
+}
+
+@keyframes gentle-sway-alt {
+  0%, 100% {
+    transform: rotate(-0.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(0.75deg) translate3d(1.5px, -1px, 0);
+  }
+}
+
+.animate-gentle-sway {
+  animation: gentle-sway 12s ease-in-out infinite;
+  transform-box: fill-box;
+  will-change: transform;
+}
+
+.animate-gentle-sway-alt {
+  animation: gentle-sway-alt 15s ease-in-out infinite;
+  transform-box: fill-box;
+  will-change: transform;
 }
 
 /* 3D Flashcard transforms */
@@ -53,7 +135,30 @@
   transform: rotateY(180deg);
 }
 
-/* Smooth transitions */
+/* Smooth organic 3D card flip */
 .transition-transform-600 {
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+/* Accessibility: respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-up-fast,
+  .animate-soft-slide,
+  .animate-gentle-sway,
+  .animate-gentle-sway-alt {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .transition-transform-600 {
+    transition-duration: 0.01ms !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }
