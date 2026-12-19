@@ -233,7 +233,7 @@ export const SumiEBambooBackdrop: React.FC<IconProps> = ({ className = '' }) => 
     viewBox="0 0 560 760"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className={className}
+    className={`overflow-visible ${className}`}
     aria-hidden="true"
   >
     <defs>
@@ -268,8 +268,8 @@ export const SumiEBambooBackdrop: React.FC<IconProps> = ({ className = '' }) => 
     {/* === LAYER 1: Distant misty bamboo stalk & pale watercolor leaves === */}
     <g
       className="animate-gentle-sway-alt"
-      style={{ transformOrigin: '82% 100%' }}
-      opacity="0.52"
+      style={{ transformOrigin: 'bottom right' }}
+      opacity="0.58"
     >
       {/* Distant culm segments */}
       <path
@@ -335,8 +335,8 @@ export const SumiEBambooBackdrop: React.FC<IconProps> = ({ className = '' }) => 
     {/* === LAYER 2: Secondary mid-ground arching culm === */}
     <g
       className="animate-gentle-sway"
-      style={{ transformOrigin: '78% 100%', animationDelay: '-4s' }}
-      opacity="0.78"
+      style={{ transformOrigin: 'bottom right', animationDelay: '-1.3s' }}
+      opacity="0.82"
     >
       {/* Internode segments with subtle natural taper */}
       <path
@@ -426,7 +426,7 @@ export const SumiEBambooBackdrop: React.FC<IconProps> = ({ className = '' }) => 
     {/* === LAYER 3: Primary foreground sumi-e arching branch & bold calligraphic leaves === */}
     <g
       className="animate-gentle-sway"
-      style={{ transformOrigin: '92% 18%' }}
+      style={{ transformOrigin: 'bottom right' }}
     >
       {/* Foreground bold diagonal bamboo stalk sweeping from top-right */}
       <path
@@ -551,7 +551,7 @@ export const SumiEBambooLeftAccent: React.FC<IconProps> = ({ className = '' }) =
     viewBox="0 0 280 420"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className={className}
+    className={`overflow-visible ${className}`}
     aria-hidden="true"
   >
     <defs>
@@ -568,7 +568,7 @@ export const SumiEBambooLeftAccent: React.FC<IconProps> = ({ className = '' }) =
 
     <g
       className="animate-gentle-sway-alt"
-      style={{ transformOrigin: '14% 100%' }}
+      style={{ transformOrigin: 'bottom center' }}
     >
       {/* Slender rising left bamboo culm */}
       <path

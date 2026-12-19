@@ -343,7 +343,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Artistic Japanese sumi-e bamboo backdrop — upper-right & right margin */}
       <div
         aria-hidden="true"
-        className="hidden md:block absolute top-0 right-0 w-[420px] lg:w-[520px] xl:w-[580px] pointer-events-none select-none z-0 opacity-[0.085] lg:opacity-[0.1]"
+        className="hidden md:block absolute top-0 right-0 w-[420px] lg:w-[520px] xl:w-[580px] pointer-events-none select-none z-0 opacity-[0.14] lg:opacity-[0.16]"
       >
         <SumiEBambooBackdrop className="w-full h-auto" />
       </div>
@@ -351,7 +351,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {/* Delicate balancing sumi-e bamboo sprout in open left margin on wide screens */}
       <div
         aria-hidden="true"
-        className="hidden xl:block absolute top-[340px] left-0 w-[240px] 2xl:w-[290px] pointer-events-none select-none z-0 opacity-[0.065]"
+        className="hidden xl:block absolute top-[340px] left-0 w-[240px] 2xl:w-[290px] pointer-events-none select-none z-0 opacity-[0.12]"
       >
         <SumiEBambooLeftAccent className="w-full h-auto" />
       </div>
