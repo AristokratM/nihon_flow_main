@@ -22,7 +22,12 @@ const STORAGE_KEYS = {
   WRITING_PROGRESS: 'komorebi_writing_progress_v2',
   WRITING_PROGRESS_LEGACY: 'komorebi_writing_progress_v1',
   CHARACTER_STUDY: 'komorebi_character_study_v1',
+  MANUAL_PROGRESS: 'nihonflow_manual_progress',
 };
+
+export const MANUAL_CHAPTER_IDS = [1, 2, 3, 4, 5, 6] as const;
+export const MANUAL_TOTAL_CHAPTERS = MANUAL_CHAPTER_IDS.length;
+const VALID_MANUAL_CHAPTER_SET = new Set<number>(MANUAL_CHAPTER_IDS);
 
 const VALID_CHAR_TYPES = new Set<WritingCharType>(['kanji', 'hiragana', 'katakana']);
 
@@ -247,6 +252,37 @@ export function saveCharacterStudyProgress(progress: CharacterStudyMap): void {
     localStorage.setItem(STORAGE_KEYS.CHARACTER_STUDY, JSON.stringify(progress));
   } catch (e) {
     console.error('Error saving character study progress to storage:', e);
+  }
+}
+
+export function loadManualProgress(): number[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.MANUAL_PROGRESS);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const unique = new Set<number>();
+    for (const item of parsed) {
+      const id = typeof item === 'number' ? item : Number(item);
+      if (Number.isInteger(id) && VALID_MANUAL_CHAPTER_SET.has(id)) {
+        unique.add(id);
+      }
+    }
+    return Array.from(unique).sort((a, b) => a - b);
+  } catch (e) {
+    console.error('Error loading manual progress from storage:', e);
+    return [];
+  }
+}
+
+export function saveManualProgress(chapterIds: number[]): void {
+  try {
+    const clean = Array.from(
+      new Set(chapterIds.filter((id) => Number.isInteger(id) && VALID_MANUAL_CHAPTER_SET.has(id)))
+    ).sort((a, b) => a - b);
+    localStorage.setItem(STORAGE_KEYS.MANUAL_PROGRESS, JSON.stringify(clean));
+  } catch (e) {
+    console.error('Error saving manual progress to storage:', e);
   }
 }
 

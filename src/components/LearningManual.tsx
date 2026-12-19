@@ -29,12 +29,16 @@ import {
 
 interface LearningManualProps {
   lang: AppLanguage;
+  completedChapters: number[];
+  onToggleChapterComplete: (chapterId: number) => void;
   onOpenDeckStudy: (deckId: string) => void;
   onGoToKana: () => void;
 }
 
 export const LearningManual: React.FC<LearningManualProps> = ({
   lang,
+  completedChapters,
+  onToggleChapterComplete,
   onOpenDeckStudy,
   onGoToKana,
 }) => {
@@ -176,34 +180,63 @@ export const LearningManual: React.FC<LearningManualProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Sidebar: Chapters Index */}
         <div className="lg:col-span-4 space-y-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 shadow-xs lg:sticky lg:top-24">
-          <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800 text-xs font-semibold text-stone-500">
-            <span>{lang === 'uk' ? 'Зміст курсу' : 'Manual Chapters'}</span>
-            <span>6 {lang === 'uk' ? 'розділів' : 'modules'}</span>
+          <div className="space-y-2.5 pb-3 border-b border-stone-200 dark:border-stone-800">
+            <div className="flex items-center justify-between text-xs font-semibold text-stone-500">
+              <span>{lang === 'uk' ? 'Зміст курсу' : 'Manual Chapters'}</span>
+              <span className={`tabular-nums ${
+                completedChapters.length === chapters.length
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-stone-700 dark:text-stone-300'
+              }`}>
+                {lang === 'uk'
+                  ? `Прочитано: ${completedChapters.length} / ${chapters.length}`
+                  : `Read: ${completedChapters.length} / ${chapters.length}`}
+              </span>
+            </div>
+            <div className="w-full h-1 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  completedChapters.length === chapters.length
+                    ? 'bg-emerald-500'
+                    : 'bg-rose-600/85 dark:bg-rose-500'
+                }`}
+                style={{ width: `${Math.round((completedChapters.length / chapters.length) * 100)}%` }}
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5 pt-2">
             {chapters.map((ch) => {
               const isActive = activeChapter === ch.id;
+              const isCompleted = completedChapters.includes(ch.id);
               return (
                 <button
                   key={ch.id}
+                  type="button"
                   onClick={() => setActiveChapter(ch.id)}
-                  className={`w-full text-left p-3 rounded-xl transition-all duration-150 flex items-start gap-3 ${
+                  className={`w-full text-left p-3 rounded-xl transition-all duration-150 flex items-start gap-3 cursor-pointer ${
                     isActive
                       ? 'bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900/60 text-stone-900 dark:text-stone-100 shadow-xs'
-                      : 'hover:bg-stone-50 dark:hover:bg-stone-850 text-stone-600 dark:text-stone-400 border border-transparent'
+                      : 'hover:bg-stone-50 dark:hover:bg-stone-800/50 text-stone-600 dark:text-stone-400 border border-transparent'
                   }`}
                 >
-                  <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
+                  <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md shrink-0 ${
                     isActive
                       ? 'bg-rose-600 text-white'
-                      : 'bg-stone-100 dark:bg-stone-800 text-stone-500'
+                      : isCompleted
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                        : 'bg-stone-100 dark:bg-stone-800 text-stone-500'
                   }`}>
                     {ch.num}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold truncate">
-                      {lang === 'uk' ? ch.titleUk : ch.titleEn}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold truncate">
+                        {lang === 'uk' ? ch.titleUk : ch.titleEn}
+                      </span>
+                      {isCompleted && (
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      )}
                     </div>
                     <div className="text-[11px] text-stone-400 dark:text-stone-500 truncate mt-0.5">
                       {ch.time} · {lang === 'uk' ? ch.descUk : ch.descEn}
@@ -217,9 +250,13 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 
         {/* Right Content Zone: Selected Chapter Display */}
         <div className="lg:col-span-8 space-y-6">
+          <div
+            key={activeChapter}
+            className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 animate-in fade-in"
+          >
           {/* ================= CHAPTER 1 ================= */}
           {activeChapter === 1 && (
-            <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 animate-in fade-in">
+            <div className="space-y-6">
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                 <span>{lang === 'uk' ? 'Розділ 01' : 'Chapter 01'}</span>
                 <span>·</span>
@@ -376,7 +413,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 
           {/* ================= CHAPTER 2 ================= */}
           {activeChapter === 2 && (
-            <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 animate-in fade-in">
+            <div className="space-y-6">
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                 <span>{lang === 'uk' ? 'Розділ 02' : 'Chapter 02'}</span>
                 <span>·</span>
@@ -488,7 +525,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 
           {/* ================= CHAPTER 3 ================= */}
           {activeChapter === 3 && (
-            <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 animate-in fade-in">
+            <div className="space-y-6">
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                 <span>{lang === 'uk' ? 'Розділ 03' : 'Chapter 03'}</span>
                 <span>·</span>
@@ -663,7 +700,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 
           {/* ================= CHAPTER 4 ================= */}
           {activeChapter === 4 && (
-            <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 animate-in fade-in">
+            <div className="space-y-6">
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                 <span>{lang === 'uk' ? 'Розділ 04' : 'Chapter 04'}</span>
                 <span>·</span>
@@ -823,7 +860,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 
           {/* ================= CHAPTER 5 ================= */}
           {activeChapter === 5 && (
-            <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 animate-in fade-in">
+            <div className="space-y-6">
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                 <span>{lang === 'uk' ? 'Розділ 05' : 'Chapter 05'}</span>
                 <span>·</span>
@@ -929,7 +966,7 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 
           {/* ================= CHAPTER 6 ================= */}
           {activeChapter === 6 && (
-            <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 animate-in fade-in">
+            <div className="space-y-6">
               <div className="flex items-center gap-2 text-xs font-mono font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
                 <span>{lang === 'uk' ? 'Розділ 06' : 'Chapter 06'}</span>
                 <span>·</span>
@@ -1007,6 +1044,48 @@ export const LearningManual: React.FC<LearningManualProps> = ({
               </div>
             </div>
           )}
+
+          {/* Chapter Completion Footer */}
+          {(() => {
+            const isCurrentRead = completedChapters.includes(activeChapter);
+            const hasNextChapter = activeChapter < chapters.length;
+            return (
+              <div className="pt-5 border-t border-stone-200/80 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => onToggleChapterComplete(activeChapter)}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
+                    isCurrentRead
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15'
+                      : 'bg-stone-50 dark:bg-stone-950/60 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 hover:border-rose-300 dark:hover:border-rose-800 hover:text-rose-600 dark:hover:text-rose-400'
+                  }`}
+                >
+                  {isCurrentRead ? (
+                    <>
+                      <span>{lang === 'uk' ? 'Прочитано ✓' : 'Read ✓'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{lang === 'uk' ? 'Позначити як прочитано' : 'Mark as read'}</span>
+                    </>
+                  )}
+                </button>
+
+                {hasNextChapter && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveChapter(activeChapter + 1)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+                  >
+                    <span>{lang === 'uk' ? 'Наступний розділ' : 'Next chapter'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            );
+          })()}
+          </div>
         </div>
       </div>
     </div>

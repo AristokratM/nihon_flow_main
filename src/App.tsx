@@ -20,7 +20,13 @@ import {
   WritingProgressEntry,
   WritingProgressMap,
 } from './types';
-import { createSrsDailyDeck, DEFAULT_EASE_FACTOR, sanitizeEaseFactor, sanitizeIntervalDays } from './utils/srs';
+import {
+  createDifficultWordsDeck,
+  createSrsDailyDeck,
+  DEFAULT_EASE_FACTOR,
+  sanitizeEaseFactor,
+  sanitizeIntervalDays,
+} from './utils/srs';
 import { 
   loadCards, 
   saveCards, 
@@ -33,6 +39,9 @@ import {
   saveWritingProgress,
   loadCharacterStudyProgress,
   saveCharacterStudyProgress,
+  loadManualProgress,
+  saveManualProgress,
+  MANUAL_TOTAL_CHAPTERS,
   loadLanguage,
   saveLanguage,
   clearLocalProgress,
@@ -88,6 +97,9 @@ export default function App() {
   );
   const [characterStudyProgress, setCharacterStudyProgress] = useState<CharacterStudyMap>(() =>
     loadCharacterStudyProgress()
+  );
+  const [manualCompletedChapters, setManualCompletedChapters] = useState<number[]>(() =>
+    loadManualProgress()
   );
 
   // Supabase Auth State
@@ -615,6 +627,17 @@ export default function App() {
     }));
   }, []);
 
+  // Toggle Learning Manual chapter read state (persisted locally in localStorage)
+  const handleToggleManualChapter = useCallback((chapterId: number) => {
+    setManualCompletedChapters((prev) => {
+      const next = prev.includes(chapterId)
+        ? prev.filter((id) => id !== chapterId)
+        : [...prev, chapterId].sort((a, b) => a - b);
+      saveManualProgress(next);
+      return next;
+    });
+  }, []);
+
   const userDisplayName =
     (user?.user_metadata?.full_name as string | undefined) ||
     (user?.user_metadata?.name as string | undefined) ||
@@ -682,6 +705,8 @@ export default function App() {
                 decks={decks}
                 cards={cards}
                 kanjiCount={kanjiList.length}
+                manualReadCount={manualCompletedChapters.length}
+                manualTotalCount={MANUAL_TOTAL_CHAPTERS}
                 userStats={userStats}
                 writingProgress={writingProgress}
                 userName={userDisplayName}
@@ -707,6 +732,8 @@ export default function App() {
             {currentTab === 'manual' && (
               <LearningManual
                 lang={lang}
+                completedChapters={manualCompletedChapters}
+                onToggleChapterComplete={handleToggleManualChapter}
                 onOpenDeckStudy={(deckId) => {
                   const targetDeck = decks.find(d => d.id === deckId);
                   if (targetDeck) setActiveStudyDeck(targetDeck);
@@ -735,6 +762,7 @@ export default function App() {
                 decks={decks}
                 cards={cards}
                 onStartStudy={(deck) => setActiveStudyDeck(deck)}
+                onStartDifficultStudy={() => setActiveStudyDeck(createDifficultWordsDeck())}
                 onBrowseDeckCards={handleBrowseDeckCards}
                 onBrowseAllCards={handleBrowseAllCards}
                 onBackToStudy={() => setCurrentTab('dashboard')}

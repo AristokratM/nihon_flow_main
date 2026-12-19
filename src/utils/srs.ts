@@ -3,6 +3,7 @@ import { AppLanguage, Deck, Flashcard, SrsRating, SrsScheduleUpdate } from '../t
 export const DEFAULT_EASE_FACTOR = 2.5;
 export const MIN_EASE_FACTOR = 1.3;
 export const SRS_DAILY_REVIEW_DECK_ID = '__srs_due_today__';
+export const DIFFICULT_WORDS_DECK_ID = '__srs_difficult_words__';
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -141,6 +142,68 @@ export function createSrsDailyDeck(): Deck {
     level: 'N5',
     iconName: 'Sparkles',
     colorScheme: 'rose',
+  };
+}
+
+/**
+ * A card belongs to the "Difficult Words" virtual deck ONLY if:
+ * 1. The user has already studied it (`reviewsCount > 0`) — never-studied cards are excluded.
+ * 2. Its `easeFactor < 2.3`, OR it sits at the lowest mastery after pressing "Again"
+ *    (`mastery <= 0`, or `mastery <= 1` with `easeFactor <= 2.3` or `reviewsCount >= 2`).
+ */
+export function isCardDifficult(card: Flashcard): boolean {
+  const reviewsCount = card.reviewsCount ?? 0;
+  if (reviewsCount <= 0) {
+    return false;
+  }
+
+  const ease = sanitizeEaseFactor(card.easeFactor, DEFAULT_EASE_FACTOR);
+  if (ease < 2.3) {
+    return true;
+  }
+  if (card.mastery <= 0) {
+    return true;
+  }
+  if (card.mastery <= 1 && (ease <= 2.3 || reviewsCount >= 2)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Returns studied difficult cards ordered hardest first
+ * (lowest ease_factor, then lowest mastery, then highest reviews_count).
+ */
+export function getDifficultCards(cards: Flashcard[]): Flashcard[] {
+  return cards
+    .filter((card) => isCardDifficult(card))
+    .sort((a, b) => {
+      const aEase = sanitizeEaseFactor(a.easeFactor, DEFAULT_EASE_FACTOR);
+      const bEase = sanitizeEaseFactor(b.easeFactor, DEFAULT_EASE_FACTOR);
+      if (aEase !== bEase) return aEase - bEase;
+      if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+      return (b.reviewsCount ?? 0) - (a.reviewsCount ?? 0);
+    });
+}
+
+/**
+ * Returns the ordered IDs of all studied difficult cards for mistake review.
+ */
+export function getDifficultCardIds(cards: Flashcard[]): string[] {
+  return getDifficultCards(cards).map((card) => card.id);
+}
+
+export function createDifficultWordsDeck(): Deck {
+  return {
+    id: DIFFICULT_WORDS_DECK_ID,
+    title: 'Difficult Words',
+    titleUk: 'Складні слова',
+    titleJp: '苦手な単語',
+    description: 'Studied cards with low ease factor or recent misses for focused review.',
+    descriptionUk: 'Вивчені слова з низькою легкістю або після натискання «Знову» для роботи над помилками.',
+    level: 'N5',
+    iconName: 'RotateCcw',
+    colorScheme: 'amber',
   };
 }
 

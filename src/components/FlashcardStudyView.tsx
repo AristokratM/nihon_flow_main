@@ -20,6 +20,8 @@ import { playJapaneseSpeech } from '../utils/audio';
 import { useTranslation } from '../utils/i18n';
 import {
   calculateNextSrs,
+  DIFFICULT_WORDS_DECK_ID,
+  getDifficultCards,
   getDueCards,
   SRS_DAILY_REVIEW_DECK_ID,
 } from '../utils/srs';
@@ -45,14 +47,18 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
 }) => {
   const { t } = useTranslation(lang);
   const isSrsSession = deck.id === SRS_DAILY_REVIEW_DECK_ID;
+  const isDifficultSession = deck.id === DIFFICULT_WORDS_DECK_ID;
 
   const buildSessionCards = useCallback(() => {
     if (isSrsSession) {
       return getDueCards(allCards);
     }
+    if (isDifficultSession) {
+      return getDifficultCards(allCards);
+    }
     const deckCards = allCards.filter(c => c.deckId === deck.id);
     return deckCards.length > 0 ? [...deckCards] : [...allCards.slice(0, 10)];
-  }, [allCards, deck.id, isSrsSession]);
+  }, [allCards, deck.id, isSrsSession, isDifficultSession]);
 
   const [studyCards, setStudyCards] = useState<Flashcard[]>(() => buildSessionCards());
 
@@ -224,9 +230,13 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
             ? lang === 'uk'
               ? 'На сьогодні всі картки вже повторено!'
               : 'All due cards for today are completed!'
-            : lang === 'uk'
-              ? 'У цій колоді поки немає карток.'
-              : 'No cards found in this deck.'}
+            : isDifficultSession
+              ? lang === 'uk'
+                ? 'Немає складних слів — чудова робота!'
+                : 'No difficult words — great job!'
+              : lang === 'uk'
+                ? 'У цій колоді поки немає карток.'
+                : 'No cards found in this deck.'}
         </p>
         <button
           onClick={onExit}

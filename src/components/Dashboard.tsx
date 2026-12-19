@@ -38,6 +38,8 @@ interface DashboardProps {
   decks: Deck[];
   cards: Flashcard[];
   kanjiCount: number;
+  manualReadCount: number;
+  manualTotalCount: number;
   userStats: UserStats;
   writingProgress: WritingProgressMap;
   userName?: string | null;
@@ -59,6 +61,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   decks,
   cards,
   kanjiCount,
+  manualReadCount,
+  manualTotalCount,
   userStats,
   writingProgress,
   userName,
@@ -161,12 +165,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
     [cards]
   );
 
+  const isManualCompleted = manualTotalCount > 0 && manualReadCount >= manualTotalCount;
+  const manualProgressPercent =
+    manualTotalCount > 0
+      ? Math.min(100, Math.round((manualReadCount / manualTotalCount) * 100))
+      : 0;
+
   const recommendedRoadmapStep: 1 | 2 | 3 | 4 = useMemo(() => {
     if (kanaPracticedCount < 10) return 1;
     if (reviewedCardsCount < 10) return 2;
-    if (kanjiPracticedCount === 0 && reviewedCardsCount < 20) return 3;
+    if (!isManualCompleted && kanjiPracticedCount === 0) return 3;
     return 4;
-  }, [kanaPracticedCount, reviewedCardsCount, kanjiPracticedCount]);
+  }, [kanaPracticedCount, reviewedCardsCount, isManualCompleted, kanjiPracticedCount]);
 
   const levelZeroDeck = useMemo(
     () =>
@@ -501,6 +511,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 TOTAL_KANA_COUNT > 0
                   ? Math.min(100, Math.round((kanaPracticedCount / TOTAL_KANA_COUNT) * 100))
                   : 0,
+              isCompleted: TOTAL_KANA_COUNT > 0 && kanaPracticedCount >= TOTAL_KANA_COUNT,
               cta: lang === 'uk' ? 'До абетки' : 'Open Kana',
               onClick: onGoToKana,
             },
@@ -520,6 +531,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 cards.length > 0
                   ? Math.min(100, Math.round((reviewedCardsCount / cards.length) * 100))
                   : 0,
+              isCompleted: cards.length > 0 && reviewedCardsCount >= cards.length,
               cta: lang === 'uk' ? 'Вчити Рівень 0' : 'Study Level 0',
               onClick: () => (levelZeroDeck ? onStartStudy(levelZeroDeck) : onGoToDecks()),
             },
@@ -531,9 +543,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 lang === 'uk'
                   ? 'Порядок слів SOV та базові частки は, を, に, で'
                   : 'SOV word order and core particles は, を, に, で',
-              progressText: lang === 'uk' ? 'Покроковий підручник' : 'Step-by-step manual',
-              progressPercent: null as number | null,
-              cta: lang === 'uk' ? 'Читати підручник' : 'Open Manual',
+              progressText:
+                lang === 'uk'
+                  ? `${manualReadCount} / ${manualTotalCount} розділів`
+                  : `${manualReadCount} / ${manualTotalCount} chapters`,
+              progressPercent: manualProgressPercent,
+              isCompleted: isManualCompleted,
+              cta: isManualCompleted
+                ? lang === 'uk'
+                  ? 'Повторити'
+                  : 'Review'
+                : lang === 'uk'
+                  ? 'Читати підручник'
+                  : 'Open Manual',
               onClick: onGoToManual,
             },
             {
@@ -552,38 +574,48 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 kanjiCount > 0
                   ? Math.min(100, Math.round((kanjiPracticedCount / kanjiCount) * 100))
                   : 0,
+              isCompleted: kanjiCount > 0 && kanjiPracticedCount >= kanjiCount,
               cta: lang === 'uk' ? 'До кандзі' : 'Open Kanji',
               onClick: onGoToKanji,
             },
           ]).map((item) => {
-            const isRecommended = recommendedRoadmapStep === item.step;
+            const isRecommended = !item.isCompleted && recommendedRoadmapStep === item.step;
             return (
               <button
                 key={item.step}
                 type="button"
                 onClick={item.onClick}
                 className={`group text-left rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between gap-5 cursor-pointer ${
-                  isRecommended
-                    ? 'bg-rose-50/45 dark:bg-rose-950/20 border-rose-300/80 dark:border-rose-500/40 shadow-2xs'
-                    : 'bg-white dark:bg-stone-900/60 border-stone-200/70 dark:border-stone-800/80 hover:border-stone-300 dark:hover:border-stone-700'
+                  item.isCompleted
+                    ? 'bg-emerald-50/35 dark:bg-emerald-950/15 border-emerald-300/70 dark:border-emerald-500/30 hover:border-emerald-400/80 dark:hover:border-emerald-500/50'
+                    : isRecommended
+                      ? 'bg-rose-50/45 dark:bg-rose-950/20 border-rose-300/80 dark:border-rose-500/40 shadow-2xs'
+                      : 'bg-white dark:bg-stone-900/60 border-stone-200/70 dark:border-stone-800/80 hover:border-stone-300 dark:hover:border-stone-700'
                 }`}
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
                     <span
                       className={`font-mono font-semibold tracking-wider ${
-                        isRecommended
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : 'text-stone-400 dark:text-stone-500'
+                        item.isCompleted
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : isRecommended
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : 'text-stone-400 dark:text-stone-500'
                       }`}
                     >
                       {lang === 'uk' ? `КРОК ${item.number}` : `STEP ${item.number}`}
                     </span>
-                    {isRecommended && (
+                    {item.isCompleted ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                        <Check className="w-3 h-3" />
+                        <span>{lang === 'uk' ? 'Завершено' : 'Completed'}</span>
+                      </span>
+                    ) : isRecommended ? (
                       <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
                         {lang === 'uk' ? 'Рекомендовано' : 'Recommended'}
                       </span>
-                    )}
+                    ) : null}
                   </div>
 
                   <h3 className="text-sm sm:text-[15px] font-semibold text-stone-900 dark:text-stone-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors leading-snug">
@@ -596,14 +628,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
 
                 <div className="space-y-2.5 pt-1">
-                  {item.progressPercent !== null && (
-                    <div className="w-full h-1 bg-stone-200/70 dark:bg-stone-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-rose-600/85 dark:bg-rose-500 rounded-full transition-all duration-300"
-                        style={{ width: `${item.progressPercent}%` }}
-                      />
-                    </div>
-                  )}
+                  <div className="w-full h-1 bg-stone-200/70 dark:bg-stone-800 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        item.isCompleted
+                          ? 'bg-emerald-500'
+                          : 'bg-rose-600/85 dark:bg-rose-500'
+                      }`}
+                      style={{ width: `${item.progressPercent}%` }}
+                    />
+                  </div>
 
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="text-stone-500 dark:text-stone-400 tabular-nums truncate">
