@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Flame, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
+import { LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { AppLanguage, NavigationTab } from '../types';
 import { useTranslation } from '../utils/i18n';
 import { getSafeAvatarUrl } from '../utils/cloudProgress';
+import { BambooSprigIcon } from './BotanicalIcons';
 
 interface HeaderProps {
   currentTab: NavigationTab;
@@ -171,12 +172,12 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3: Streak Badge, Language & Auth Controls */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Warm Amber / Olive Streak Indicator */}
+          {/* Warm Amber / Olive Streak Indicator with Botanical Bamboo Accent */}
           <div
             title={t('statStreak')}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F5E6C4]/85 text-[#92620A] border border-[#E8D4A4] text-xs font-semibold tabular-nums whitespace-nowrap shrink-0"
           >
-            <Flame className="w-3.5 h-3.5 shrink-0" />
+            <BambooSprigIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{streakLabel}</span>
           </div>
 

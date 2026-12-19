@@ -6,7 +6,6 @@ import {
   Clock,
   Flame,
   Pencil,
-  PenTool,
   Play,
   Plus,
   RotateCw,
@@ -24,6 +23,12 @@ import { useTranslation } from '../utils/i18n';
 import { getEffectiveUserStats } from '../utils/storage';
 import { formatUkCardsCount, getDifficultCardIds, getDueCards } from '../utils/srs';
 import { HIRAGANA_DATA, KATAKANA_DATA } from '../data/kanaData';
+import {
+  BambooCornerSilhouette,
+  BambooSprigIcon,
+  CalligraphyBrushIcon,
+  DailyGoalRing,
+} from './BotanicalIcons';
 
 const TOTAL_KANA_COUNT = HIRAGANA_DATA.length + KATAKANA_DATA.length;
 
@@ -263,7 +268,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           ? Math.min(100, Math.round((kanaPracticedCount / TOTAL_KANA_COUNT) * 100))
           : 0,
       isCompleted: TOTAL_KANA_COUNT > 0 && kanaPracticedCount >= TOTAL_KANA_COUNT,
-      cta: lang === 'uk' ? 'До абетки' : 'Open Kana',
+      cta: lang === 'uk' ? 'До абетки' : 'Kana',
       onClick: onGoToKana,
     },
     {
@@ -283,7 +288,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           ? Math.min(100, Math.round((reviewedCardsCount / cards.length) * 100))
           : 0,
       isCompleted: cards.length > 0 && reviewedCardsCount >= cards.length,
-      cta: lang === 'uk' ? 'Вчити Рівень 0' : 'Study Level 0',
+      cta: lang === 'uk' ? 'Вчити' : 'Study',
       onClick: () => (levelZeroDeck ? onStartStudy(levelZeroDeck) : onGoToDecks()),
     },
     {
@@ -305,8 +310,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
           ? 'Повторити'
           : 'Review'
         : lang === 'uk'
-          ? 'Читати підручник'
-          : 'Open Manual',
+          ? 'Читати'
+          : 'Read',
       onClick: onGoToManual,
     },
     {
@@ -326,7 +331,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           ? Math.min(100, Math.round((kanjiPracticedCount / kanjiCount) * 100))
           : 0,
       isCompleted: kanjiCount > 0 && kanjiPracticedCount >= kanjiCount,
-      cta: lang === 'uk' ? 'До кандзі' : 'Open Kanji',
+      cta: lang === 'uk' ? 'До кандзі' : 'Kanji',
       onClick: onGoToKanji,
     },
   ];
@@ -334,7 +339,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12 animate-in fade-in duration-200">
       {/* Top Hero: Open Calm Greeting + Primary CTA on Left, Open Live Metrics on Right */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
         {/* Left: Primary Focus */}
         <div className="lg:col-span-6 space-y-5">
           <div className="space-y-2.5">
@@ -375,19 +380,19 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartStudy(activeDeck)}
-                  className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-sm sm:text-base font-medium transition-all duration-200 active:scale-[0.99] shadow-sm cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.99] shadow-sm cursor-pointer"
                 >
                   <span>{hasStarted ? t('btnContinueLearning') : t('btnStartLearning')}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
 
                 {dueCount > 0 && (
                   <button
                     type="button"
                     onClick={onStartSrsReview}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl border border-[#E2E8E4] bg-white hover:border-[#2D7A4E] text-[#1F2924] hover:text-[#2D7A4E] text-sm sm:text-base font-medium transition-all duration-200 active:scale-[0.99] shadow-xs cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#E2E8E4] bg-white hover:border-[#2D7A4E] text-[#1F2924] hover:text-[#2D7A4E] text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.99] shadow-xs cursor-pointer"
                   >
-                    <RotateCw className="w-4 h-4 text-[#2D7A4E]" />
+                    <RotateCw className="w-4 h-4 text-[#2D7A4E] shrink-0" />
                     <span>{lang === 'uk' ? 'Повторити на сьогодні' : 'Review due today'}</span>
                   </button>
                 )}
@@ -405,11 +410,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {/* Right: Clean Open Live Metrics (Daily Goal, Streak, Writing) */}
-        <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-7 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E2E8E4] lg:pl-8">
+        <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 items-start gap-5 sm:gap-6 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E2E8E4] lg:pl-7">
           {/* Daily Goal */}
           <div className="relative space-y-2.5" ref={goalPopoverRef}>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#5C6B63]">
+            <div className="flex items-center justify-between gap-1.5 min-h-[18px]">
+              <span className="text-xs font-medium text-[#5C6B63] whitespace-nowrap">
                 {t('statDailyGoal')}
               </span>
               <button
@@ -418,37 +423,43 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   setGoalDraft(String(effectiveStats.dailyGoal));
                   setIsEditingGoal((prev) => !prev);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] text-[#5C6B63] hover:text-[#2D7A4E] transition-colors duration-200 cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] text-[#5C6B63] hover:text-[#2D7A4E] whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer"
                 aria-label={t('btnEditGoal')}
               >
-                <Pencil className="w-3 h-3" />
+                <Pencil className="w-3 h-3 shrink-0" />
                 <span>{t('btnEditGoal')}</span>
               </button>
             </div>
 
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl sm:text-4xl font-semibold text-[#1F2924] tabular-nums tracking-tight">
-                {effectiveStats.cardsStudiedToday}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setGoalDraft(String(effectiveStats.dailyGoal));
-                  setIsEditingGoal(true);
-                }}
-                className="text-sm text-[#5C6B63] hover:text-[#2D7A4E] tabular-nums transition-colors duration-200 cursor-pointer"
-                title={t('btnEditGoal')}
-              >
-                / {effectiveStats.dailyGoal}
-              </button>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl sm:text-4xl font-semibold text-[#1F2924] tabular-nums tracking-tight">
+                  {effectiveStats.cardsStudiedToday}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGoalDraft(String(effectiveStats.dailyGoal));
+                    setIsEditingGoal(true);
+                  }}
+                  className="text-sm text-[#5C6B63] hover:text-[#2D7A4E] tabular-nums transition-colors duration-200 cursor-pointer"
+                  title={t('btnEditGoal')}
+                >
+                  / {effectiveStats.dailyGoal}
+                </button>
+              </div>
+              <DailyGoalRing percent={dailyGoalProgress} size={38} strokeWidth={3} />
             </div>
 
-            <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#2D7A4E] rounded-full transition-all duration-200"
-                style={{ width: `${dailyGoalProgress}%` }}
-              />
-            </div>
+            <p className="text-xs text-[#5C6B63] whitespace-nowrap">
+              {dailyGoalProgress >= 100
+                ? lang === 'uk'
+                  ? 'Ціль досягнуто'
+                  : 'Goal reached'
+                : lang === 'uk'
+                  ? 'Сьогодні карток'
+                  : 'Cards today'}
+            </p>
 
             {isEditingGoal && (
               <div className="absolute left-0 top-full mt-3 z-30 w-60 p-4 rounded-2xl bg-white border border-[#E2E8E4] shadow-lg space-y-3 animate-in fade-in duration-150">
@@ -516,8 +527,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
           {/* Current Streak */}
           <div className="space-y-2.5">
-            <span className="text-xs font-medium text-[#5C6B63] block">
-              {t('statStreak')}
+            <span className="text-xs font-medium text-[#5C6B63] whitespace-nowrap flex items-center gap-1.5 min-h-[18px]">
+              <BambooSprigIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>{t('statStreak')}</span>
             </span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-3xl sm:text-4xl font-semibold text-[#1F2924] tabular-nums tracking-tight">
@@ -527,17 +539,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {lang === 'uk' ? 'днів' : 'days'}
               </span>
             </div>
-            <p className="text-xs text-[#92620A] font-medium truncate">
+            <p className="text-xs text-[#92620A] font-medium whitespace-nowrap">
               {effectiveStats.cardsStudiedToday > 0
-                ? t('statActiveToday')
-                : t('statNotActiveToday')}
+                ? lang === 'uk'
+                  ? 'Активні сьогодні'
+                  : 'Active today'
+                : lang === 'uk'
+                  ? 'Сьогодні без сесій'
+                  : 'Not active today'}
             </p>
           </div>
 
           {/* Writing Practice (Прописи) */}
           <div className="col-span-2 sm:col-span-1 space-y-2.5">
-            <span className="text-xs font-medium text-[#5C6B63] block">
-              {lang === 'uk' ? 'Прописи' : 'Writing'}
+            <span className="text-xs font-medium text-[#5C6B63] whitespace-nowrap flex items-center gap-1.5 min-h-[18px]">
+              <CalligraphyBrushIcon className="w-3.5 h-3.5 shrink-0" />
+              <span>{lang === 'uk' ? 'Прописи' : 'Writing'}</span>
             </span>
             <div className="flex items-baseline gap-1.5">
               <span className="text-3xl sm:text-4xl font-semibold text-[#1F2924] tabular-nums tracking-tight">
@@ -553,7 +570,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </div>
             <div className="space-y-1">
               <p
-                className={`text-xs truncate font-medium ${
+                className={`text-xs font-medium whitespace-nowrap ${
                   weakWritingCount > 0 ? 'text-[#92620A]' : 'text-[#2D7A4E]'
                 }`}
               >
@@ -571,7 +588,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   onClick={() => onPracticeWeakWriting(weakWritingEntries)}
                   className="inline-flex items-center gap-1 text-xs font-medium text-[#2D7A4E] hover:text-[#23613D] transition-colors duration-200 cursor-pointer"
                 >
-                  <PenTool className="w-3 h-3 shrink-0" />
+                  <CalligraphyBrushIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{lang === 'uk' ? 'Тренувати слабкі' : 'Practice weak'}</span>
                 </button>
               )}
@@ -581,8 +598,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </section>
 
       {/* Interactive Learning Roadmap: Unified White Container with Connected 4-Step Row */}
-      <section className="bg-white border border-[#E2E8E4] rounded-2xl shadow-sm p-6 sm:p-7 space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <section className="relative overflow-hidden bg-white border border-[#E2E8E4] rounded-2xl shadow-sm p-6 sm:p-7 space-y-6">
+        {/* Whisper-quiet decorative bamboo leaf silhouette in top-right corner */}
+        <BambooCornerSilhouette className="pointer-events-none select-none absolute -top-2 -right-2 w-28 h-24 opacity-[0.12]" />
+
+        <div className="relative flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold text-[#1F2924]">
             {lang === 'uk' ? 'Ваш маршрут вивчення японської' : 'Your Japanese learning roadmap'}
           </h2>
@@ -666,12 +686,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-[#5C6B63] tabular-nums truncate">
+                      <span className="text-[#5C6B63] tabular-nums whitespace-nowrap">
                         {item.progressText}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-medium text-[#2D7A4E] group-hover:text-[#23613D] transition-colors duration-200 shrink-0">
+                      <span className="inline-flex items-center gap-1 font-medium text-[#2D7A4E] group-hover:text-[#23613D] transition-colors duration-200 whitespace-nowrap shrink-0">
                         <span>{item.cta}</span>
-                        <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
                       </span>
                     </div>
                   </div>
