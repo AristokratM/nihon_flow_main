@@ -358,7 +358,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
       {/* Top Hero: Open Calm Greeting + Primary CTA on Left, Open Live Metrics on Right */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+      <section className="relative z-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
         {/* Left: Primary Focus */}
         <div className="lg:col-span-6 space-y-5 animate-fade-up">
           <div className="space-y-2.5">
@@ -429,7 +429,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {/* Right: Clean Open Live Metrics (Daily Goal, Streak, Writing) */}
-        <div className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 items-start gap-5 sm:gap-6 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E2E8E4] lg:pl-7 animate-fade-up anim-delay-75">
+        <div className="relative z-20 lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 items-start gap-5 sm:gap-6 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E2E8E4] lg:pl-7 animate-fade-up anim-delay-75">
           {/* Daily Goal */}
           <div className="relative space-y-2.5" ref={goalPopoverRef}>
             <div className="flex items-center justify-between gap-1.5 min-h-[18px]">
@@ -481,7 +481,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </p>
 
             {isEditingGoal && (
-              <div className="absolute left-0 top-full mt-3 z-30 w-60 p-4 rounded-2xl bg-white border border-[#E2E8E4] shadow-lg space-y-3 animate-fade-up-fast">
+              <div className="absolute left-0 top-full mt-3 z-50 w-60 p-4 rounded-2xl bg-white border border-[#E2E8E4] shadow-lg space-y-3 animate-fade-up-fast">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-[#1F2924]">
                     {t('dailyGoalPrompt')}
@@ -617,7 +617,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </section>
 
       {/* Interactive Learning Roadmap: Unified White Container with Connected 4-Step Row */}
-      <section className="relative overflow-hidden bg-white border border-[#E2E8E4] rounded-2xl shadow-sm p-6 sm:p-7 space-y-6 animate-fade-up anim-delay-150">
+      <section className="relative z-10 overflow-hidden bg-white border border-[#E2E8E4] rounded-2xl shadow-sm p-6 sm:p-7 space-y-6 animate-fade-up anim-delay-150">
         {/* Whisper-quiet decorative bamboo leaf silhouette in top-right corner */}
         <BambooCornerSilhouette className="pointer-events-none select-none absolute -top-2 -right-2 w-28 h-24 opacity-[0.12]" />
 
