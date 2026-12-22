@@ -11,7 +11,6 @@ import {
 } from '../types';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_KANJI, INITIAL_USER_STATS } from '../data/initialData';
 import { getDeckDifficulty } from './difficulty';
-import { resolveDeckTopicId } from '../data/topics';
 
 const STORAGE_KEYS = {
   CARDS: 'komorebi_cards_v3',
@@ -124,11 +123,17 @@ export function loadDecks(): Deck[] {
     const standardById = new Map(INITIAL_DECKS.map((d) => [d.id, d]));
     return parsed.map((cached: Deck) => {
       const standard = standardById.get(cached.id);
-      const merged = standard ? { ...cached, ...standard } : cached;
+      if (standard) {
+        return {
+          ...cached,
+          ...standard,
+          difficulty: getDeckDifficulty(standard),
+        };
+      }
+      const { topicId: _ignoredTopicId, ...customRest } = cached;
       return {
-        ...merged,
-        difficulty: getDeckDifficulty(merged),
-        topicId: resolveDeckTopicId(merged),
+        ...customRest,
+        difficulty: getDeckDifficulty(customRest),
       };
     });
   } catch (e) {

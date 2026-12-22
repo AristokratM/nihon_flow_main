@@ -86,7 +86,6 @@ import { LegalModal, type LegalDocType } from './components/LegalModal';
 import { SUPPORT_EMAIL, SUPPORT_FEEDBACK_URL, isExternalSupportLink } from './config/support';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { jlptLevelToDifficulty } from './utils/difficulty';
-import { resolveDeckTopicId } from './data/topics';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
@@ -710,7 +709,7 @@ export default function App() {
     let createdDeck: Deck | null = null;
 
     if (newDeckTitle) {
-      const baseDeck: Deck = {
+      createdDeck = {
         id: newCard.deckId,
         title: newDeckTitle,
         titleJp: newDeckTitle,
@@ -721,10 +720,6 @@ export default function App() {
         difficulty: jlptLevelToDifficulty(newCard.jlpt),
         iconName: 'BookOpen',
         colorScheme: 'indigo',
-      };
-      createdDeck = {
-        ...baseDeck,
-        topicId: resolveDeckTopicId(baseDeck),
       };
       setDecks(prev => [createdDeck!, ...prev]);
     }

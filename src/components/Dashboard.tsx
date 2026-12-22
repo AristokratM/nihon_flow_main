@@ -127,10 +127,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [goalDraft, setGoalDraft] = useState(String(userStats.dailyGoal));
   const goalPopoverRef = useRef<HTMLDivElement>(null);
 
+  const officialDecks = useMemo(
+    () => decks.filter((deck) => STANDARD_DECK_IDS.has(deck.id)),
+    [decks]
+  );
+
   const filteredDashboardDecks = useMemo(() => {
-    if (selectedDifficulty === 'all') return decks;
-    return decks.filter((deck) => getDeckDifficulty(deck) === selectedDifficulty);
-  }, [decks, selectedDifficulty]);
+    if (selectedDifficulty === 'all') return officialDecks;
+    return officialDecks.filter((deck) => getDeckDifficulty(deck) === selectedDifficulty);
+  }, [officialDecks, selectedDifficulty]);
 
   const effectiveStats = getEffectiveUserStats(userStats);
 
@@ -813,7 +818,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {t('navDecks')}
             </h2>
             <span className="text-xs text-[#5C6B63] tabular-nums">
-              {decks.length}
+              {officialDecks.length}
             </span>
           </div>
 
@@ -919,7 +924,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
         {/* JLPT Difficulty Filter Chips */}
         <DifficultyFilterBar
-          decks={decks}
+          decks={officialDecks}
           selected={selectedDifficulty}
           onSelect={setSelectedDifficulty}
           lang={lang}

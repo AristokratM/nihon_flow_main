@@ -159,6 +159,9 @@ export const TRANSLATIONS = {
     deckDescField: 'Опис',
     btnCancel: 'Скасувати',
     btnCreateDeck: 'Створити колоду',
+    officialDecksTitle: 'Офіційні колоди JLPT',
+    myDecksTitle: 'Мої колоди',
+    myDecksDesc: 'Ваші власні колоди — видимі лише вам і відокремлені від офіційного маршруту JLPT.',
 
     // Card Creator
     creatorBadge: 'Конструктор карток',
@@ -430,6 +433,9 @@ export const TRANSLATIONS = {
     deckDescField: 'Description',
     btnCancel: 'Cancel',
     btnCreateDeck: 'Create Deck',
+    officialDecksTitle: 'Official JLPT Decks',
+    myDecksTitle: 'My Decks',
+    myDecksDesc: 'Your custom decks — visible only to you and kept separate from the official JLPT roadmap.',
 
     // Card Creator
     creatorBadge: 'Custom Card Creator',

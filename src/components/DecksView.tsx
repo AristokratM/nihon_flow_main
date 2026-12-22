@@ -2,10 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Flame, Layers, Lock, Play, Plus } from 'lucide-react';
 import { AppLanguage, Deck, Flashcard, JLPTLevel } from '../types';
 import { useTranslation } from '../utils/i18n';
-import { generateEntityId } from '../utils/cloudProgress';
+import { generateEntityId, STANDARD_DECK_IDS } from '../utils/cloudProgress';
 import { formatUkCardsCount, getDifficultCardIds } from '../utils/srs';
 import { getDeckDifficulty, jlptLevelToDifficulty } from '../utils/difficulty';
-import { resolveDeckTopicId } from '../data/topics';
 import {
   DifficultyEmptyState,
   DifficultyFilterBar,
@@ -54,16 +53,26 @@ export const DecksView: React.FC<DecksViewProps> = ({
   const [newDescription, setNewDescription] = useState('');
   const [newLevel, setNewLevel] = useState<JLPTLevel>('N5');
 
-  const filteredDecks = useMemo(() => {
-    if (selectedDifficulty === 'all') return decks;
-    return decks.filter((deck) => getDeckDifficulty(deck) === selectedDifficulty);
-  }, [decks, selectedDifficulty]);
+  const officialDecks = useMemo(
+    () => decks.filter((deck) => STANDARD_DECK_IDS.has(deck.id)),
+    [decks]
+  );
+
+  const customDecks = useMemo(
+    () => decks.filter((deck) => !STANDARD_DECK_IDS.has(deck.id)),
+    [decks]
+  );
+
+  const filteredOfficialDecks = useMemo(() => {
+    if (selectedDifficulty === 'all') return officialDecks;
+    return officialDecks.filter((deck) => getDeckDifficulty(deck) === selectedDifficulty);
+  }, [officialDecks, selectedDifficulty]);
 
   const handleCreateDeckSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
-    const baseDeck: Deck = {
+    const deck: Deck = {
       id: generateEntityId(),
       title: newTitle.trim(),
       titleUk: newTitle.trim(),
@@ -74,10 +83,6 @@ export const DecksView: React.FC<DecksViewProps> = ({
       difficulty: jlptLevelToDifficulty(newLevel),
       iconName: 'BookOpen',
       colorScheme: 'indigo',
-    };
-    const deck: Deck = {
-      ...baseDeck,
-      topicId: resolveDeckTopicId(baseDeck),
     };
 
     onCreateDeck(deck);
@@ -219,16 +224,27 @@ export const DecksView: React.FC<DecksViewProps> = ({
         </button>
       </div>
 
-      {/* Difficulty Filter Chips (All, Level 0, N5, N4, N3, N2, N1) */}
-      <div className="space-y-5">
+      {/* Official JLPT Roadmap Decks with Difficulty Filter Chips */}
+      <section className="space-y-5">
+        {customDecks.length > 0 && (
+          <div className="flex items-baseline gap-2.5">
+            <h2 className="text-lg font-semibold text-[#1F2924]">
+              {t('officialDecksTitle')}
+            </h2>
+            <span className="text-xs text-[#5C6B63] tabular-nums">
+              {officialDecks.length}
+            </span>
+          </div>
+        )}
+
         <DifficultyFilterBar
-          decks={decks}
+          decks={officialDecks}
           selected={selectedDifficulty}
           onSelect={setSelectedDifficulty}
           lang={lang}
         />
 
-        {filteredDecks.length === 0 && selectedDifficulty !== 'all' ? (
+        {filteredOfficialDecks.length === 0 && selectedDifficulty !== 'all' ? (
           <DifficultyEmptyState
             difficulty={selectedDifficulty}
             onReset={() => setSelectedDifficulty('all')}
@@ -236,7 +252,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
           />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredDecks.map((deck) => (
+            {filteredOfficialDecks.map((deck) => (
               <DeckCard
                 key={deck.id}
                 deck={deck}
@@ -250,7 +266,41 @@ export const DecksView: React.FC<DecksViewProps> = ({
             ))}
           </div>
         )}
-      </div>
+      </section>
+
+      {/* Owner's Custom Decks ("Мої колоди" / "My Decks"), kept separate from official JLPT roadmap */}
+      {customDecks.length > 0 && (
+        <section className="space-y-5 pt-6 border-t border-[#E2E8E4]">
+          <div className="space-y-1">
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="text-lg font-semibold text-[#1F2924]">
+                {t('myDecksTitle')}
+              </h2>
+              <span className="text-xs text-[#5C6B63] tabular-nums">
+                {customDecks.length}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-[#5C6B63]">
+              {t('myDecksDesc')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {customDecks.map((deck) => (
+              <DeckCard
+                key={deck.id}
+                deck={deck}
+                deckCards={cards.filter((c) => c.deckId === deck.id)}
+                isPro={isPro}
+                onOpenPricing={onOpenPricing}
+                onStartStudy={onStartStudy}
+                onBrowseDeckCards={onBrowseDeckCards}
+                lang={lang}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* New Deck Modal */}
       {showCreateModal && (
