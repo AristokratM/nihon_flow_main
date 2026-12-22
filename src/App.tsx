@@ -76,12 +76,16 @@ import { CardCreatorModal } from './components/CardCreatorModal';
 import { KanaAcademy } from './components/KanaAcademy';
 import { LearningManual } from './components/LearningManual';
 import { WeakWritingPracticeView } from './components/WeakWritingPracticeView';
+import { PricingModal } from './components/PricingModal';
+import { LegalModal, type LegalDocType } from './components/LegalModal';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
   const [activeStudyDeck, setActiveStudyDeck] = useState<Deck | null>(null);
   const [weakWritingQueue, setWeakWritingQueue] = useState<WritingProgressEntry[] | null>(null);
   const [isCardCreatorOpen, setIsCardCreatorOpen] = useState(false);
+  const [isPricingOpen, setIsPricingOpen] = useState(false);
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
   const [deckFilterForCards, setDeckFilterForCards] = useState<string>('all');
 
   // Language state (defaults to Ukrainian 'uk')
@@ -654,6 +658,7 @@ export default function App() {
         streakDays={effectiveStats.streakDays}
         lang={lang}
         onToggleLanguage={toggleLanguage}
+        onOpenPricing={() => setIsPricingOpen(true)}
         user={user}
         authLoading={authLoading}
         onSignInWithGoogle={handleSignInWithGoogle}
@@ -807,20 +812,70 @@ export default function App() {
         lang={lang}
       />
 
-      {/* Subtle Kyoto Matcha Footer */}
-      <footer className="border-t border-[#E2E8E4] bg-white/60 py-6 text-center text-xs text-[#5C6B63]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold font-jp text-[#2D7A4E]">木漏れ日</span>
-            <span className="text-[#C8D4CD]">·</span>
-            <span>
-              {lang === 'uk' ? 'Komorebi · Японська з нуля' : 'Komorebi · Japanese from zero'}
-            </span>
+      {/* Public Pricing Modal */}
+      <PricingModal
+        isOpen={isPricingOpen}
+        onClose={() => setIsPricingOpen(false)}
+        onOpenLegal={(doc) => setActiveLegalDoc(doc)}
+        lang={lang}
+      />
+
+      {/* Legal Documents Modal (Terms / Privacy / Refund) */}
+      <LegalModal
+        docType={activeLegalDoc}
+        onClose={() => setActiveLegalDoc(null)}
+        onSwitchDoc={(doc) => setActiveLegalDoc(doc)}
+      />
+
+      {/* Minimalist Kyoto Matcha Footer */}
+      <footer className="relative z-10 border-t border-gray-200/70 bg-white/70 py-6 text-sm text-gray-500">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-[#5C6B63]">
+            <span>© 2026 Komorebi</span>
           </div>
-          <div className="text-[11px] text-[#5C6B63]">
-            {lang === 'uk' 
-              ? 'Натисніть Space, щоб перевернути картку під час навчання'
-              : 'Press Space to flip cards during study'}
+
+          <nav
+            aria-label="Legal and pricing"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[#5C6B63]"
+          >
+            <button
+              type="button"
+              onClick={() => setIsPricingOpen(true)}
+              className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
+            >
+              Pricing
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLegalDoc('terms')}
+              className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
+            >
+              Terms of Service
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLegalDoc('privacy')}
+              className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLegalDoc('refund')}
+              className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
+            >
+              Refund Policy
+            </button>
+          </nav>
+
+          <div className="text-[#5C6B63]">
+            <span>Support: </span>
+            <a
+              href="mailto:olrpgaristokrat@gmail.com"
+              className="hover:text-[#2D7A4E] underline-offset-2 hover:underline transition-colors duration-150"
+            >
+              olrpgaristokrat@gmail.com
+            </a>
           </div>
         </div>
       </footer>

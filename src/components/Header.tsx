@@ -12,6 +12,7 @@ interface HeaderProps {
   streakDays: number;
   lang: AppLanguage;
   onToggleLanguage: () => void;
+  onOpenPricing: () => void;
   user: User | null;
   authLoading: boolean;
   onSignInWithGoogle: () => void;
@@ -54,6 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
   streakDays,
   lang,
   onToggleLanguage,
+  onOpenPricing,
   user,
   authLoading,
   onSignInWithGoogle,
@@ -180,6 +182,14 @@ export const Header: React.FC<HeaderProps> = ({
             <BambooSprigIcon className="w-3.5 h-3.5 shrink-0" />
             <span>{streakLabel}</span>
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenPricing}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#2D7A4E] hover:bg-[#E8F3EC]/80 active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer"
+          >
+            {t('navPricing')}
+          </button>
 
           <button
             type="button"
