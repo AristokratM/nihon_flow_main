@@ -182,7 +182,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
           type="button"
           onClick={onStartDifficultStudy}
           disabled={difficultCount === 0}
-          className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 shrink-0 ${
+          className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 shrink-0 ${
             difficultCount > 0
               ? 'bg-[#D94B3D] hover:bg-[#BE3D30] text-white shadow-xs active:scale-[0.98] cursor-pointer'
               : 'bg-[#F4F7F5] text-[#8A9991] border border-[#E2E8E4] cursor-not-allowed'
@@ -261,7 +261,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
                     type="button"
                     onClick={() => (isCustomLocked ? onOpenPricing() : onStartStudy(deck))}
                     disabled={!isCustomLocked && deckCards.length === 0}
-                    className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl disabled:opacity-40 text-xs font-medium transition-all duration-200 active:scale-[0.98] shadow-2xs cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl disabled:opacity-40 text-xs font-medium transition-all duration-200 active:scale-[0.98] shadow-2xs cursor-pointer ${
                       isCustomLocked
                         ? 'bg-[#F5E6C4]/80 hover:bg-[#F5E6C4] text-[#92620A] border border-[#E8D4A4]'
                         : 'bg-[#2D7A4E] hover:bg-[#23613D] text-white'
@@ -277,7 +277,7 @@ export const DecksView: React.FC<DecksViewProps> = ({
                   <button
                     type="button"
                     onClick={() => (isCustomLocked ? onOpenPricing() : onBrowseDeckCards(deck.id))}
-                    className="text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] transition-colors duration-200 cursor-pointer"
+                    className="min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] transition-colors duration-200 cursor-pointer"
                   >
                     {t('deckBrowseCards')}
                   </button>

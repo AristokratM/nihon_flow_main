@@ -288,7 +288,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
           <button
             type="button"
             onClick={() => setMode('flashcards')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
               mode === 'flashcards'
                 ? 'bg-white text-[#2D7A4E] shadow-2xs'
                 : 'text-[#5C6B63] hover:text-[#1F2924]'
@@ -300,7 +300,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
           <button
             type="button"
             onClick={() => setMode('trace')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 min-h-[40px] sm:min-h-0 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 cursor-pointer ${
               mode === 'trace'
                 ? 'bg-white text-[#2D7A4E] shadow-2xs'
                 : 'text-[#5C6B63] hover:text-[#1F2924]'
@@ -432,7 +432,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
                       setCardIndex(idx);
                       setIsFlipped(false);
                     }}
-                    className={`flex-1 py-2 px-2.5 rounded-xl border text-xs font-jp font-medium transition-all duration-150 cursor-pointer flex items-center justify-center gap-1 ${
+                    className={`flex-1 min-h-[44px] sm:min-h-0 py-2 px-2.5 rounded-xl border text-xs font-jp font-medium transition-all duration-150 cursor-pointer flex items-center justify-center gap-1 ${
                       isSelected
                         ? 'bg-[#E8F3EC] border-[#2D7A4E]/50 text-[#2D7A4E]'
                         : isSeen
@@ -451,7 +451,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
               <button
                 type="button"
                 onClick={handleFlipCard}
-                className="flex-1 py-2.5 px-3.5 rounded-xl border border-[#E2E8E4] bg-white hover:border-[#2D7A4E] text-[#1F2924] text-xs font-medium active:scale-[0.98] transition-all cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 px-3.5 rounded-xl border border-[#E2E8E4] bg-white hover:border-[#2D7A4E] text-[#1F2924] text-xs font-medium active:scale-[0.98] transition-all cursor-pointer"
               >
                 {isFlipped
                   ? isUk
@@ -464,7 +464,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
               <button
                 type="button"
                 onClick={handleNextCard}
-                className="flex-1 py-2.5 px-3.5 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-xs font-medium active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 px-3.5 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-xs font-medium active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>
                   {cardIndex < PREVIEW_CARDS.length - 1
@@ -484,7 +484,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
         /* Mode 2: Compact Interactive Kanji Tracing for 木 with real stroke validation */
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
           <div className="md:col-span-5 flex justify-center">
-            <div className="relative rounded-2xl border border-[#E2E8E4] bg-[#F8FAF9] overflow-hidden shadow-2xs select-none touch-none">
+            <div className="relative rounded-2xl border border-[#E2E8E4] bg-[#F8FAF9] overflow-hidden shadow-2xs select-none touch-none overscroll-contain">
               {/* Calligraphy Crosshair Grid */}
               <div className="pointer-events-none absolute inset-0">
                 <div className="absolute left-1/2 top-0 bottom-0 w-px border-l border-dashed border-[#C8D4CD]" />
@@ -501,19 +501,11 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
                 onMouseMove={drawMove}
                 onMouseUp={endDrawing}
                 onMouseLeave={endDrawing}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  startDrawing(e);
-                }}
-                onTouchMove={(e) => {
-                  e.preventDefault();
-                  drawMove(e);
-                }}
-                onTouchEnd={(e) => {
-                  e.preventDefault();
-                  endDrawing();
-                }}
-                className="relative z-10 cursor-crosshair block"
+                onTouchStart={startDrawing}
+                onTouchMove={drawMove}
+                onTouchEnd={endDrawing}
+                onTouchCancel={endDrawing}
+                className="relative z-10 cursor-crosshair block touch-none select-none"
               />
               <canvas
                 ref={overlayCanvasRef}
@@ -593,7 +585,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
                 type="button"
                 onClick={handleCheckTrace}
                 disabled={!hasDrawn}
-                className="px-4 py-2.5 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] disabled:opacity-45 text-white text-xs font-medium active:scale-[0.98] transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] disabled:opacity-45 text-white text-xs font-medium active:scale-[0.98] transition-all inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>{isUk ? 'Перевірити пропис' : 'Check stroke'}</span>
@@ -601,7 +593,7 @@ export const LandingInteractivePreview: React.FC<LandingInteractivePreviewProps>
               <button
                 type="button"
                 onClick={clearTraceCanvas}
-                className="px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] bg-white hover:bg-[#F4F7F5] text-[#5C6B63] hover:text-[#1F2924] text-xs font-medium active:scale-[0.98] transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[#E2E8E4] bg-white hover:bg-[#F4F7F5] text-[#5C6B63] hover:text-[#1F2924] text-xs font-medium active:scale-[0.98] transition-all inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {evaluation ? <RotateCcw className="w-3.5 h-3.5" /> : <Eraser className="w-3.5 h-3.5" />}
                 <span>{isUk ? 'Очистити' : 'Clear'}</span>

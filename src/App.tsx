@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, PlusSquare, Share, Smartphone, X } from 'lucide-react';
 import {
   AppLanguage,
   CharacterStudyMap,
@@ -83,6 +83,7 @@ import { WeakWritingPracticeView } from './components/WeakWritingPracticeView';
 import { PricingModal } from './components/PricingModal';
 import { LegalModal, type LegalDocType } from './components/LegalModal';
 import { SUPPORT_EMAIL, SUPPORT_FEEDBACK_URL, isExternalSupportLink } from './config/support';
+import { usePWAInstall } from './hooks/usePWAInstall';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
@@ -90,6 +91,7 @@ export default function App() {
   const [weakWritingQueue, setWeakWritingQueue] = useState<WritingProgressEntry[] | null>(null);
   const [isCardCreatorOpen, setIsCardCreatorOpen] = useState(false);
   const [isPricingOpen, setIsPricingOpen] = useState(false);
+  const [isInstallHintOpen, setIsInstallHintOpen] = useState(false);
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType | null>(null);
   const [deckFilterForCards, setDeckFilterForCards] = useState<string>('all');
 
@@ -146,6 +148,29 @@ export default function App() {
       }
     };
   }, []);
+
+  const handlePwaInstalled = useCallback(() => {
+    setIsInstallHintOpen(false);
+    const activeLang = latestLocalStateRef.current.profile.lang;
+    showToast(TRANSLATIONS[activeLang].pwaInstalledToast, 'success');
+  }, [showToast]);
+
+  const {
+    canPromptInstall,
+    isInstalled: isPwaInstalled,
+    isIOS,
+    promptInstall,
+  } = usePWAInstall(handlePwaInstalled);
+
+  const handleInstallAppClick = useCallback(async () => {
+    if (canPromptInstall) {
+      const outcome = await promptInstall();
+      if (outcome !== 'unavailable') {
+        return;
+      }
+    }
+    setIsInstallHintOpen(true);
+  }, [canPromptInstall, promptInstall]);
 
   const fetchProAccess = useCallback(async (targetUserId: string): Promise<boolean> => {
     if (!supabase) return false;
@@ -782,6 +807,8 @@ export default function App() {
         lang={lang}
         onToggleLanguage={toggleLanguage}
         onOpenPricing={() => setIsPricingOpen(true)}
+        showInstallAction={!isPwaInstalled}
+        onInstallApp={() => void handleInstallAppClick()}
         isPro={isPro}
         user={user}
         authLoading={authLoading}
@@ -1010,6 +1037,78 @@ export default function App() {
         </div>
       )}
 
+      {/* Subtle PWA Install Instructions Modal (iOS Safari 2-step guide or browser fallback) */}
+      {isInstallHintOpen && !isPwaInstalled && (
+        <div
+          className="fixed inset-0 z-50 bg-[#1F2924]/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-4 animate-fade-up-fast"
+          onClick={() => setIsInstallHintOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pwa-install-hint-title"
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl bg-white border border-[#E2E8E4] shadow-xl p-5 sm:p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#2D7A4E] text-white flex items-center justify-center font-bold text-base font-jp shrink-0 shadow-xs">
+                  木
+                </div>
+                <div>
+                  <h3
+                    id="pwa-install-hint-title"
+                    className="text-sm font-semibold text-[#1F2924]"
+                  >
+                    {t('pwaInstallModalTitle')}
+                  </h3>
+                  <p className="text-xs text-[#5C6B63]">
+                    {t('pwaInstallModalSubtitle')}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsInstallHintOpen(false)}
+                aria-label={t('pricingClose')}
+                className="p-1.5 rounded-lg text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {isIOS ? (
+              <ol className="space-y-2.5 text-xs text-[#1F2924]">
+                <li className="flex items-center gap-3 p-3 rounded-xl bg-[#F4F7F5] border border-[#E2E8E4]">
+                  <span className="w-7 h-7 rounded-lg bg-white border border-[#E2E8E4] text-[#2D7A4E] flex items-center justify-center shrink-0">
+                    <Share className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="leading-snug">{t('pwaInstallIosStep1')}</span>
+                </li>
+                <li className="flex items-center gap-3 p-3 rounded-xl bg-[#F4F7F5] border border-[#E2E8E4]">
+                  <span className="w-7 h-7 rounded-lg bg-white border border-[#E2E8E4] text-[#2D7A4E] flex items-center justify-center shrink-0">
+                    <PlusSquare className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="leading-snug">{t('pwaInstallIosStep2')}</span>
+                </li>
+              </ol>
+            ) : (
+              <p className="text-xs text-[#5C6B63] leading-relaxed p-3 rounded-xl bg-[#F4F7F5] border border-[#E2E8E4]">
+                {t('pwaInstallFallbackHint')}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsInstallHintOpen(false)}
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-xs font-medium active:scale-[0.98] transition-all cursor-pointer"
+            >
+              {t('pwaInstallGotIt')}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Minimalist Kyoto Matcha Footer */}
       <footer className="relative z-10 border-t border-gray-200/70 bg-white/70 py-6 text-sm text-gray-500">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
@@ -1057,6 +1156,16 @@ export default function App() {
             >
               {t('supportFeedbackLabel')}
             </a>
+            {!isPwaInstalled && (
+              <button
+                type="button"
+                onClick={() => void handleInstallAppClick()}
+                className="inline-flex items-center gap-1.5 text-[#2D7A4E] hover:text-[#23613D] font-medium transition-colors duration-150 cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                <span>{t('pwaInstallLabel')}</span>
+              </button>
+            )}
           </nav>
 
           <div className="text-[#5C6B63]">

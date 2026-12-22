@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="matchaBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#328455" />
+      <stop offset="100%" stop-color="#24633F" />
+    </linearGradient>
+    <radialGradient id="sunlight" cx="28%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#F5E6C4" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#F5E6C4" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Kyoto Matcha Rounded Square Tile -->
+  <rect width="512" height="512" rx="112" fill="url(#matchaBg)" />
+  <rect width="512" height="512" rx="112" fill="url(#sunlight)" />
+
+  <!-- Subtle inner border frame -->
+  <rect
+    x="24"
+    y="24"
+    width="464"
+    height="464"
+    rx="92"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-opacity="0.14"
+    stroke-width="3"
+  />
+
+  <!-- Crisp Calligraphy-Styled Kanji 木 (Tree / Komorebi) -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Horizontal bar -->
+    <path d="M 134 214 Q 256 206 378 214" />
+    <!-- Vertical trunk -->
+    <path d="M 256 108 L 256 404" />
+    <!-- Left diagonal sweep -->
+    <path d="M 252 218 Q 204 306 130 374" />
+    <!-- Right diagonal sweep -->
+    <path d="M 260 218 Q 308 306 382 374" />
+  </g>
+
+  <!-- Subtle golden sunlight leaf dot (Komorebi accent) -->
+  <circle cx="378" cy="138" r="14" fill="#F5E6C4" fill-opacity="0.9" />
+</svg>

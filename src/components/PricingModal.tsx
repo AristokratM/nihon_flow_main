@@ -237,7 +237,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             onClick={onClose}
             disabled={Boolean(loadingPlanId)}
             aria-label={t('pricingClose')}
-            className="p-2 rounded-xl text-[#5C6B63] hover:text-[#1F2924] hover:bg-white border border-transparent hover:border-[#E2E8E4] active:scale-[0.98] disabled:opacity-40 transition-all duration-150 cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-[#5C6B63] hover:text-[#1F2924] hover:bg-white border border-transparent hover:border-[#E2E8E4] active:scale-[0.98] disabled:opacity-40 transition-all duration-150 cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -262,7 +262,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
               <button
                 type="button"
                 onClick={onSignInWithGoogle}
-                className="px-3.5 py-2 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-xs font-medium active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                className="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-xs font-medium active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
               >
                 {t('btnSignInGoogle')}
               </button>
@@ -348,7 +348,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                   type="button"
                   disabled={isDisabled}
                   onClick={() => void handlePlanClick(plan.id, plan.name)}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
+                  className={`w-full min-h-[44px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer ${
                     plan.id === 'free'
                       ? 'bg-[#F4F7F5] text-[#5C6B63] hover:text-[#1F2924] border border-[#E2E8E4]'
                       : isPro

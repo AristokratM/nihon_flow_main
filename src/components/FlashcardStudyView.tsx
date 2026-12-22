@@ -522,7 +522,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
               <button
                 type="button"
                 onClick={handlePlayWordAudio}
-                className={`mt-5 px-3.5 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 active:scale-[0.98] transition-all duration-200 border cursor-pointer ${
+                className={`mt-5 min-h-[44px] sm:min-h-0 px-4 sm:px-3.5 py-2.5 sm:py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 active:scale-[0.98] transition-all duration-200 border cursor-pointer ${
                   isPlayingAudio
                     ? 'bg-[#E8F3EC] text-[#2D7A4E] border-[#C5DFD0]'
                     : 'bg-[#F4F7F5] text-[#1F2924] border-[#E2E8E4] hover:border-[#2D7A4E]/50 hover:text-[#2D7A4E]'
@@ -670,11 +670,11 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
             key={`rate-${currentCard.id}-${currentIndex}`}
             className="animate-fade-up-fast"
           >
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
               {/* Again Button (Coral Red #D94B3D) */}
               <button
                 onClick={() => handleRate('again')}
-                className="py-3 px-4 rounded-2xl border border-[#F2C9C4] bg-[#FDF2F0] hover:bg-[#FCE6E2] text-[#B5372B] font-semibold text-sm transition-all duration-200 active:scale-[0.98] flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
+                className="min-h-[56px] py-3 px-2.5 sm:px-4 rounded-2xl border border-[#F2C9C4] bg-[#FDF2F0] hover:bg-[#FCE6E2] text-[#B5372B] font-semibold text-sm transition-all duration-200 active:scale-[0.98] flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
               >
                 <div className="flex items-center gap-1.5">
                   <RotateCcw className="w-4 h-4 text-[#D94B3D] group-hover:-rotate-45 transition-transform duration-200" />
@@ -688,7 +688,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
               {/* Good Button (Teal #2D8A78) */}
               <button
                 onClick={() => handleRate('good')}
-                className="py-3 px-4 rounded-2xl border border-[#BEE2DA] bg-[#EDF7F5] hover:bg-[#DFF1ED] text-[#1F695B] font-semibold text-sm transition-all duration-200 active:scale-[0.98] flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
+                className="min-h-[56px] py-3 px-2.5 sm:px-4 rounded-2xl border border-[#BEE2DA] bg-[#EDF7F5] hover:bg-[#DFF1ED] text-[#1F695B] font-semibold text-sm transition-all duration-200 active:scale-[0.98] flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
               >
                 <div className="flex items-center gap-1.5">
                   <Check className="w-4 h-4 text-[#2D8A78] group-hover:scale-110 transition-transform duration-200" />
@@ -702,7 +702,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
               {/* Easy Button (Mint #42A86E) */}
               <button
                 onClick={() => handleRate('easy')}
-                className="py-3 px-4 rounded-2xl border border-[#BFE5CE] bg-[#EDF8F1] hover:bg-[#DCF2E4] text-[#236E44] font-semibold text-sm transition-all duration-200 active:scale-[0.98] flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
+                className="min-h-[56px] py-3 px-2.5 sm:px-4 rounded-2xl border border-[#BFE5CE] bg-[#EDF8F1] hover:bg-[#DCF2E4] text-[#236E44] font-semibold text-sm transition-all duration-200 active:scale-[0.98] flex flex-col items-center justify-center gap-0.5 group shadow-xs cursor-pointer"
               >
                 <div className="flex items-center gap-1.5">
                   <Zap className="w-4 h-4 text-[#42A86E] group-hover:scale-110 transition-transform duration-200" />
@@ -719,7 +719,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
         <div className="flex items-center justify-center">
           <button
             onClick={handleFlip}
-            className="w-full sm:w-auto px-8 py-3 bg-[#2D7A4E] hover:bg-[#23613D] text-white rounded-2xl font-medium text-sm transition-all duration-200 shadow-sm active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto min-h-[48px] px-8 py-3 bg-[#2D7A4E] hover:bg-[#23613D] text-white rounded-2xl font-medium text-sm transition-all duration-200 shadow-sm active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
           >
             <RotateCw className="w-4 h-4" />
             <span>{t('btnShowAnswer')}</span>

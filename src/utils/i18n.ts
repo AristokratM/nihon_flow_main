@@ -254,6 +254,14 @@ export const TRANSLATIONS = {
     supportFeedbackLabel: 'Підтримка / Ідеї',
     pricingQuestionsPrompt: 'Є питання щодо тарифів?',
     pricingContactSupport: 'Зв’язатися з підтримкою.',
+    pwaInstallLabel: 'Встановити на телефон',
+    pwaInstallModalTitle: 'Встановити Komorebi',
+    pwaInstallModalSubtitle: 'Додайте Komorebi на головний екран для швидкого доступу як окремий додаток.',
+    pwaInstallIosStep1: 'Натисніть «Поділитися» у нижній панелі Safari',
+    pwaInstallIosStep2: 'Оберіть «На екран «Домівка»» та натисніть «Додати»',
+    pwaInstallFallbackHint: 'Відкрийте меню браузера (⋮ або ⋯) та оберіть «Встановити додаток» або «Додати на головний екран».',
+    pwaInstallGotIt: 'Зрозуміло',
+    pwaInstalledToast: 'Komorebi встановлено на ваш пристрій!',
   },
   en: {
     // Top Bar
@@ -508,6 +516,14 @@ export const TRANSLATIONS = {
     supportFeedbackLabel: 'Support / Feedback',
     pricingQuestionsPrompt: 'Questions about plans?',
     pricingContactSupport: 'Contact support.',
+    pwaInstallLabel: 'Install app',
+    pwaInstallModalTitle: 'Install Komorebi',
+    pwaInstallModalSubtitle: 'Add Komorebi to your home screen for a calm, distraction-free app experience.',
+    pwaInstallIosStep1: 'Tap «Share» in Safari’s bottom toolbar',
+    pwaInstallIosStep2: 'Choose «Add to Home Screen» and tap «Add»',
+    pwaInstallFallbackHint: 'Open your browser menu (⋮ or ⋯) and select «Install app» or «Add to Home Screen».',
+    pwaInstallGotIt: 'Got it',
+    pwaInstalledToast: 'Komorebi has been installed!',
   },
 };
 

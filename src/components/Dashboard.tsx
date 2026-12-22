@@ -462,7 +462,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartStudy(activeDeck)}
-                  className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.98] shadow-sm hover:shadow cursor-pointer"
+                  className="group inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-2xl bg-[#2D7A4E] hover:bg-[#23613D] text-white text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.98] shadow-sm hover:shadow cursor-pointer"
                 >
                   <span>{hasStarted ? t('btnContinueLearning') : t('btnStartLearning')}</span>
                   <ArrowRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
@@ -472,7 +472,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <button
                     type="button"
                     onClick={onStartSrsReview}
-                    className="group inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#E2E8E4] bg-white hover:border-[#2D7A4E] text-[#1F2924] hover:text-[#2D7A4E] text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.98] shadow-xs hover:shadow-sm cursor-pointer"
+                    className="group inline-flex items-center justify-center gap-2 min-h-[46px] px-4 py-3 rounded-2xl border border-[#E2E8E4] bg-white hover:border-[#2D7A4E] text-[#1F2924] hover:text-[#2D7A4E] text-sm font-medium whitespace-nowrap transition-all duration-200 active:scale-[0.98] shadow-xs hover:shadow-sm cursor-pointer"
                   >
                     <RotateCw className="w-4 h-4 text-[#2D7A4E] shrink-0 transition-transform duration-300 group-hover:rotate-45" />
                     <span>{lang === 'uk' ? 'Повторити на сьогодні' : 'Review due today'}</span>
@@ -885,7 +885,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             type="button"
             onClick={onStartDifficultStudy}
             disabled={difficultCount === 0}
-            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 shrink-0 ${
+            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 shrink-0 ${
               difficultCount > 0
                 ? 'bg-[#D94B3D] hover:bg-[#BE3D30] active:scale-[0.98] text-white shadow-xs cursor-pointer'
                 : 'bg-[#F4F7F5] text-[#8A9991] border border-[#E2E8E4] cursor-not-allowed'

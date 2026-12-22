@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { LogOut, User as UserIcon, ChevronDown, MessageCircle } from 'lucide-react';
+import { LogOut, User as UserIcon, ChevronDown, MessageCircle, Smartphone } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { AppLanguage, NavigationTab } from '../types';
 import { useTranslation } from '../utils/i18n';
@@ -14,6 +14,8 @@ interface HeaderProps {
   lang: AppLanguage;
   onToggleLanguage: () => void;
   onOpenPricing: () => void;
+  showInstallAction?: boolean;
+  onInstallApp?: () => void;
   isPro: boolean;
   user: User | null;
   authLoading: boolean;
@@ -58,6 +60,8 @@ export const Header: React.FC<HeaderProps> = ({
   lang,
   onToggleLanguage,
   onOpenPricing,
+  showInstallAction = false,
+  onInstallApp,
   isPro,
   user,
   authLoading,
@@ -258,13 +262,27 @@ export const Header: React.FC<HeaderProps> = ({
                       )}
                     </div>
                     <div className="p-1 space-y-0.5">
+                      {showInstallAction && onInstallApp && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsProfileMenuOpen(false);
+                            onInstallApp();
+                          }}
+                          className="w-full min-h-[40px] flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#2D7A4E] hover:bg-[#E8F3EC]/70 active:scale-[0.98] rounded-xl transition-all duration-150 cursor-pointer"
+                        >
+                          <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                          <span>{t('pwaInstallLabel')}</span>
+                        </button>
+                      )}
                       <a
                         href={SUPPORT_FEEDBACK_URL}
                         target={isExternalSupportLink ? '_blank' : undefined}
                         rel={isExternalSupportLink ? 'noopener noreferrer' : undefined}
                         role="menuitem"
                         onClick={() => setIsProfileMenuOpen(false)}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] hover:bg-[#F4F7F5] active:scale-[0.98] rounded-xl transition-all duration-150 cursor-pointer"
+                        className="w-full min-h-[40px] flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] hover:bg-[#F4F7F5] active:scale-[0.98] rounded-xl transition-all duration-150 cursor-pointer"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
                         <span>{t('supportFeedbackLabel')}</span>
@@ -274,7 +292,7 @@ export const Header: React.FC<HeaderProps> = ({
                         role="menuitem"
                         onClick={handleSignOutClick}
                         disabled={authLoading}
-                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#D94B3D] hover:bg-[#FDF2F0] active:scale-[0.98] rounded-xl transition-all duration-150 disabled:opacity-50 cursor-pointer"
+                        className="w-full min-h-[40px] flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#D94B3D] hover:bg-[#FDF2F0] active:scale-[0.98] rounded-xl transition-all duration-150 disabled:opacity-50 cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>{t('btnSignOut')}</span>
@@ -311,7 +329,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Clean Mobile 4-Tab Bar (below md) */}
       <nav
-        className="md:hidden flex items-center justify-around border-t border-[#E2E8E4] bg-white px-2 py-2"
+        className="md:hidden flex items-center justify-around border-t border-[#E2E8E4] bg-white px-2 py-1"
         aria-label="Mobile navigation"
       >
         {navItems.map((item) => (
@@ -319,7 +337,7 @@ export const Header: React.FC<HeaderProps> = ({
             key={item.id}
             type="button"
             onClick={() => setCurrentTab(item.id)}
-            className={`relative px-2.5 py-1 text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
+            className={`relative min-h-[44px] flex-1 flex items-center justify-center px-2 py-2 text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
               item.active
                 ? 'text-[#2D7A4E] font-semibold'
                 : 'text-[#5C6B63] font-normal'
@@ -327,7 +345,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {item.label}
             {item.active && (
-              <span className="absolute inset-x-2 -bottom-2 h-0.5 bg-[#2D7A4E] rounded-full" />
+              <span className="absolute inset-x-3 bottom-0 h-0.5 bg-[#2D7A4E] rounded-full" />
             )}
           </button>
         ))}
