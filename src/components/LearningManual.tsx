@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Volume2,
   Sparkles,
@@ -7,6 +7,7 @@ import {
   Compass,
   Play,
   ChevronRight,
+  Lock,
 } from 'lucide-react';
 import { AppLanguage } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
@@ -19,6 +20,8 @@ import {
 
 interface LearningManualProps {
   lang: AppLanguage;
+  isPro: boolean;
+  onOpenPricing: () => void;
   completedChapters: number[];
   onToggleChapterComplete: (chapterId: number) => void;
   onOpenDeckStudy: (deckId: string) => void;
@@ -27,6 +30,8 @@ interface LearningManualProps {
 
 export const LearningManual: React.FC<LearningManualProps> = ({
   lang,
+  isPro,
+  onOpenPricing,
   completedChapters,
   onToggleChapterComplete,
   onOpenDeckStudy,
@@ -34,6 +39,12 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 }) => {
   const [activeChapter, setActiveChapter] = useState<number>(1);
   const [, setPlayingAudioId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isPro && activeChapter > 1) {
+      setActiveChapter(1);
+    }
+  }, [isPro, activeChapter]);
 
   // Chapter 3: Interactive Sentence Builder state
   const [subjectPart, setSubjectPart] = useState<'watashi' | 'anata' | 'tomodachi'>('watashi');
@@ -236,26 +247,44 @@ export const LearningManual: React.FC<LearningManualProps> = ({
 
           <div className="space-y-1.5 pt-2">
             {chapters.map((ch) => {
-              const isActive = activeChapter === ch.id;
+              const isLocked = !isPro && ch.id > 1;
+              const isActive = activeChapter === ch.id && !isLocked;
               const isCompleted = completedChapters.includes(ch.id);
               return (
                 <button
                   key={ch.id}
                   type="button"
-                  onClick={() => setActiveChapter(ch.id)}
+                  onClick={() => {
+                    if (isLocked) {
+                      onOpenPricing();
+                      return;
+                    }
+                    setActiveChapter(ch.id);
+                  }}
+                  title={
+                    isLocked
+                      ? lang === 'uk'
+                        ? 'Доступно в Komorebi Pro'
+                        : 'Available in Komorebi Pro'
+                      : undefined
+                  }
                   className={`w-full text-left p-3 rounded-xl transition-all duration-200 flex items-start gap-3 cursor-pointer ${
                     isActive
                       ? 'bg-[#E8F3EC] border border-[#C5DFD0] text-[#1F2924] shadow-2xs'
-                      : 'hover:bg-[#F4F7F5] text-[#5C6B63] border border-transparent'
+                      : isLocked
+                        ? 'hover:bg-[#F4F7F5] text-[#5C6B63]/80 border border-transparent opacity-80'
+                        : 'hover:bg-[#F4F7F5] text-[#5C6B63] border border-transparent'
                   }`}
                 >
                   <span
                     className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md shrink-0 ${
                       isActive
                         ? 'bg-[#2D7A4E] text-white'
-                        : isCompleted
-                          ? 'bg-[#EDF8F1] text-[#2D7A4E]'
-                          : 'bg-[#F4F7F5] text-[#5C6B63]'
+                        : isLocked
+                          ? 'bg-[#F4F7F5] text-[#8A9991]'
+                          : isCompleted
+                            ? 'bg-[#EDF8F1] text-[#2D7A4E]'
+                            : 'bg-[#F4F7F5] text-[#5C6B63]'
                     }`}
                   >
                     {ch.num}
@@ -264,14 +293,16 @@ export const LearningManual: React.FC<LearningManualProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`text-xs font-bold truncate ${
-                          isActive ? 'text-[#1F2924]' : 'text-[#1F2924]'
+                          isLocked ? 'text-[#5C6B63]' : 'text-[#1F2924]'
                         }`}
                       >
                         {lang === 'uk' ? ch.titleUk : ch.titleEn}
                       </span>
-                      {isCompleted && (
+                      {isLocked ? (
+                        <Lock className="w-3.5 h-3.5 text-[#92620A] shrink-0" />
+                      ) : isCompleted ? (
                         <Check className="w-3.5 h-3.5 text-[#2D7A4E] shrink-0" />
-                      )}
+                      ) : null}
                     </div>
                     <div className="text-[11px] text-[#5C6B63] truncate mt-0.5">
                       {ch.time} · {lang === 'uk' ? ch.descUk : ch.descEn}
@@ -1186,16 +1217,26 @@ export const LearningManual: React.FC<LearningManualProps> = ({
                     )}
                   </button>
 
-                  {hasNextChapter && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveChapter(activeChapter + 1)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C6B63] hover:text-[#2D7A4E] transition-colors cursor-pointer"
-                    >
-                      <span>{lang === 'uk' ? 'Наступний розділ' : 'Next chapter'}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                  {hasNextChapter && (() => {
+                    const isNextLocked = !isPro && activeChapter + 1 > 1;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isNextLocked) {
+                            onOpenPricing();
+                            return;
+                          }
+                          setActiveChapter(activeChapter + 1);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C6B63] hover:text-[#2D7A4E] transition-colors cursor-pointer"
+                      >
+                        {isNextLocked && <Lock className="w-3.5 h-3.5 text-[#92620A]" />}
+                        <span>{lang === 'uk' ? 'Наступний розділ' : 'Next chapter'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    );
+                  })()}
                 </div>
               );
             })()}

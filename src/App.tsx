@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import {
   AppLanguage,
   CharacterStudyMap,
@@ -44,6 +44,9 @@ import {
   MANUAL_TOTAL_CHAPTERS,
   loadLanguage,
   saveLanguage,
+  loadDailyNewCardsCount,
+  saveDailyNewCardsCount,
+  FREE_DAILY_NEW_CARDS_LIMIT,
   clearLocalProgress,
   getEffectiveUserStats,
   getTodayDateString,
@@ -62,9 +65,10 @@ import {
   seedInitialLocalDataToCloud,
   getWritingProgressKey,
   STANDARD_CARD_IDS,
+  STANDARD_DECK_IDS,
   type ProfileData,
 } from './utils/cloudProgress';
-import { useTranslation } from './utils/i18n';
+import { TRANSLATIONS, useTranslation } from './utils/i18n';
 
 import { Header } from './components/Header';
 import { Dashboard } from './components/Dashboard';
@@ -106,11 +110,54 @@ export default function App() {
   const [manualCompletedChapters, setManualCompletedChapters] = useState<number[]>(() =>
     loadManualProgress()
   );
+  const [dailyNewCardsStudied, setDailyNewCardsStudied] = useState<number>(() =>
+    loadDailyNewCardsCount()
+  );
 
-  // Supabase Auth State
+  // Supabase Auth & Pro Access State
   const [user, setUser] = useState<User | null>(null);
+  const [isPro, setIsPro] = useState<boolean>(false);
   const [authLoading, setAuthLoading] = useState<boolean>(Boolean(supabase));
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+
+  const toastTimerRef = useRef<number | null>(null);
+  const paymentSuccessPendingRef = useRef<boolean>(
+    typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('payment') === 'success'
+  );
+
+  const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ message, type });
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const fetchProAccess = useCallback(async (targetUserId: string): Promise<boolean> => {
+    if (!supabase) return false;
+    try {
+      const { data: proAccess, error } = await supabase.rpc('has_pro_access', {
+        target_user_id: targetUserId,
+      });
+      if (error) return false;
+      return Boolean(proAccess);
+    } catch {
+      return false;
+    }
+  }, []);
 
   // Cloud & Local Sync Coordination Refs
   const isHydratingCloudRef = useRef<boolean>(false);
@@ -220,6 +267,8 @@ export default function App() {
           setUserStats(INITIAL_USER_STATS);
           setWritingProgress({});
           setCharacterStudyProgress({});
+          setDailyNewCardsStudied(0);
+          setIsPro(false);
         }
       }
     });
@@ -229,6 +278,59 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  // Verify Pro access via Supabase RPC `has_pro_access` on auth/session load & handle `?payment=success`
+  useEffect(() => {
+    if (!supabase || !user) {
+      setIsPro(false);
+      return;
+    }
+
+    let cancelled = false;
+    let webhookRetryTimer: number | null = null;
+
+    const verifyPro = async () => {
+      const isPaymentReturn = paymentSuccessPendingRef.current;
+
+      if (isPaymentReturn) {
+        paymentSuccessPendingRef.current = false;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('payment');
+          const cleanUrl = `${url.pathname}${url.search}${url.hash}`;
+          window.history.replaceState({}, '', cleanUrl);
+        } catch {
+          // Ignore history errors
+        }
+      }
+
+      const hasAccess = await fetchProAccess(user.id);
+      if (cancelled) return;
+      setIsPro(hasAccess);
+
+      if (isPaymentReturn) {
+        const activeLang = latestLocalStateRef.current.profile.lang;
+        showToast(TRANSLATIONS[activeLang].pricingPaymentSuccessToast, 'success');
+        if (!hasAccess) {
+          webhookRetryTimer = window.setTimeout(async () => {
+            const retriedAccess = await fetchProAccess(user.id);
+            if (!cancelled && retriedAccess) {
+              setIsPro(true);
+            }
+          }, 2000);
+        }
+      }
+    };
+
+    void verifyPro();
+
+    return () => {
+      cancelled = true;
+      if (webhookRetryTimer !== null) {
+        window.clearTimeout(webhookRetryTimer);
+      }
+    };
+  }, [user?.id, fetchProAccess, showToast]);
 
   // Load & merge profiles, user_card_progress, custom_decks, and custom_cards upon sign-in
   useEffect(() => {
@@ -405,6 +507,8 @@ export default function App() {
         setUserStats(INITIAL_USER_STATS);
         setWritingProgress({});
         setCharacterStudyProgress({});
+        setDailyNewCardsStudied(0);
+        setIsPro(false);
         setUser(null);
       }
     } catch {
@@ -418,8 +522,17 @@ export default function App() {
   const handleUpdateCardMastery = useCallback(
     (cardId: string, newMastery: MasteryLevel, srs?: SrsScheduleUpdate) => {
       const existingCard = latestLocalStateRef.current.cards.find(c => c.id === cardId);
+      const wasNewCard = (existingCard?.reviewsCount ?? 0) === 0;
       const nextReviewsCount = (existingCard?.reviewsCount ?? 0) + 1;
       const nowIso = new Date().toISOString();
+
+      if (wasNewCard) {
+        setDailyNewCardsStudied((prev) => {
+          const next = prev + 1;
+          saveDailyNewCardsCount(next);
+          return next;
+        });
+      }
 
       const resolvedSrs: SrsScheduleUpdate = srs ?? {
         intervalDays: sanitizeIntervalDays(existingCard?.intervalDays, 0),
@@ -560,6 +673,11 @@ export default function App() {
 
   // Add Custom Card Handler (and optional new Custom Deck)
   const handleAddCard = useCallback((newCard: Flashcard, newDeckTitle?: string) => {
+    if (newDeckTitle && !isPro) {
+      setIsPricingOpen(true);
+      return;
+    }
+
     let createdDeck: Deck | null = null;
 
     if (newDeckTitle) {
@@ -588,7 +706,7 @@ export default function App() {
       };
       void persistCustomItems();
     }
-  }, [user]);
+  }, [user, isPro]);
 
   // Delete Card Handler
   const handleDeleteCard = useCallback((cardId: string) => {
@@ -600,11 +718,15 @@ export default function App() {
 
   // Create Custom Deck Handler
   const handleCreateDeck = useCallback((newDeck: Deck) => {
+    if (!isPro) {
+      setIsPricingOpen(true);
+      return;
+    }
     setDecks(prev => [...prev, newDeck]);
     if (user) {
       void upsertCustomDeck(user.id, newDeck);
     }
-  }, [user]);
+  }, [user, isPro]);
 
   // Browse specific deck cards
   const handleBrowseDeckCards = useCallback((deckId: string) => {
@@ -659,6 +781,7 @@ export default function App() {
         lang={lang}
         onToggleLanguage={toggleLanguage}
         onOpenPricing={() => setIsPricingOpen(true)}
+        isPro={isPro}
         user={user}
         authLoading={authLoading}
         onSignInWithGoogle={handleSignInWithGoogle}
@@ -687,6 +810,10 @@ export default function App() {
           <FlashcardStudyView
             deck={activeStudyDeck}
             allCards={cards}
+            isPro={isPro}
+            newCardsStudiedToday={dailyNewCardsStudied}
+            dailyNewCardLimit={FREE_DAILY_NEW_CARDS_LIMIT}
+            onOpenPricing={() => setIsPricingOpen(true)}
             onUpdateCardMastery={handleUpdateCardMastery}
             onExit={() => setActiveStudyDeck(null)}
             lang={lang}
@@ -712,7 +839,15 @@ export default function App() {
                 userStats={userStats}
                 writingProgress={writingProgress}
                 userName={userDisplayName}
-                onStartStudy={(deck) => setActiveStudyDeck(deck)}
+                isPro={isPro}
+                onOpenPricing={() => setIsPricingOpen(true)}
+                onStartStudy={(deck) => {
+                  if (!isPro && !STANDARD_DECK_IDS.has(deck.id)) {
+                    setIsPricingOpen(true);
+                    return;
+                  }
+                  setActiveStudyDeck(deck);
+                }}
                 onStartSrsReview={() => setActiveStudyDeck(createSrsDailyDeck())}
                 onStartDifficultStudy={() => setActiveStudyDeck(createDifficultWordsDeck())}
                 onPracticeWeakWriting={(weakEntries) => {
@@ -735,6 +870,8 @@ export default function App() {
             {currentTab === 'manual' && (
               <LearningManual
                 lang={lang}
+                isPro={isPro}
+                onOpenPricing={() => setIsPricingOpen(true)}
                 completedChapters={manualCompletedChapters}
                 onToggleChapterComplete={handleToggleManualChapter}
                 onOpenDeckStudy={(deckId) => {
@@ -764,7 +901,15 @@ export default function App() {
               <DecksView
                 decks={decks}
                 cards={cards}
-                onStartStudy={(deck) => setActiveStudyDeck(deck)}
+                isPro={isPro}
+                onOpenPricing={() => setIsPricingOpen(true)}
+                onStartStudy={(deck) => {
+                  if (!isPro && !STANDARD_DECK_IDS.has(deck.id)) {
+                    setIsPricingOpen(true);
+                    return;
+                  }
+                  setActiveStudyDeck(deck);
+                }}
                 onStartDifficultStudy={() => setActiveStudyDeck(createDifficultWordsDeck())}
                 onBrowseDeckCards={handleBrowseDeckCards}
                 onBrowseAllCards={handleBrowseAllCards}
@@ -807,6 +952,8 @@ export default function App() {
       <CardCreatorModal
         decks={decks}
         isOpen={isCardCreatorOpen}
+        isPro={isPro}
+        onOpenPricing={() => setIsPricingOpen(true)}
         onClose={() => setIsCardCreatorOpen(false)}
         onAddCard={handleAddCard}
         lang={lang}
@@ -817,6 +964,10 @@ export default function App() {
         isOpen={isPricingOpen}
         onClose={() => setIsPricingOpen(false)}
         onOpenLegal={(doc) => setActiveLegalDoc(doc)}
+        user={user}
+        isPro={isPro}
+        onSignInWithGoogle={handleSignInWithGoogle}
+        onShowToast={showToast}
         lang={lang}
       />
 
@@ -826,6 +977,34 @@ export default function App() {
         onClose={() => setActiveLegalDoc(null)}
         onSwitchDoc={(doc) => setActiveLegalDoc(doc)}
       />
+
+      {/* Floating Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-5 right-5 z-[60] max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-lg text-sm font-medium animate-fade-up-fast ${
+            toast.type === 'success'
+              ? 'bg-white border-[#C5DFD0] text-[#1F2924]'
+              : 'bg-[#FDF2F0] border-[#F2C9C4] text-[#B5372B]'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-[#2D7A4E] shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-[#D94B3D] shrink-0" />
+          )}
+          <span className="leading-snug">{toast.message}</span>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-lg text-[#5C6B63] hover:text-[#1F2924] transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Minimalist Kyoto Matcha Footer */}
       <footer className="relative z-10 border-t border-gray-200/70 bg-white/70 py-6 text-sm text-gray-500">

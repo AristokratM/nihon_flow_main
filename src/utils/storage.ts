@@ -23,7 +23,10 @@ const STORAGE_KEYS = {
   WRITING_PROGRESS_LEGACY: 'komorebi_writing_progress_v1',
   CHARACTER_STUDY: 'komorebi_character_study_v1',
   MANUAL_PROGRESS: 'nihonflow_manual_progress',
+  DAILY_NEW_CARDS: 'komorebi_daily_new_cards_v1',
 };
+
+export const FREE_DAILY_NEW_CARDS_LIMIT = 10;
 
 export const MANUAL_CHAPTER_IDS = [1, 2, 3, 4, 5, 6] as const;
 export const MANUAL_TOTAL_CHAPTERS = MANUAL_CHAPTER_IDS.length;
@@ -286,6 +289,32 @@ export function saveManualProgress(chapterIds: number[]): void {
   }
 }
 
+export function loadDailyNewCardsCount(): number {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.DAILY_NEW_CARDS);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as { date?: unknown; count?: unknown };
+    if (parsed && parsed.date === getTodayDateString() && typeof parsed.count === 'number' && Number.isFinite(parsed.count)) {
+      return Math.max(0, Math.floor(parsed.count));
+    }
+    return 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveDailyNewCardsCount(count: number): void {
+  try {
+    const safeCount = Math.max(0, Math.floor(count));
+    localStorage.setItem(
+      STORAGE_KEYS.DAILY_NEW_CARDS,
+      JSON.stringify({ date: getTodayDateString(), count: safeCount })
+    );
+  } catch (e) {
+    console.error('Error saving daily new cards count:', e);
+  }
+}
+
 export function clearLocalProgress(): void {
   try {
     localStorage.removeItem(STORAGE_KEYS.CARDS);
@@ -296,6 +325,7 @@ export function clearLocalProgress(): void {
     localStorage.removeItem(STORAGE_KEYS.WRITING_PROGRESS);
     localStorage.removeItem(STORAGE_KEYS.WRITING_PROGRESS_LEGACY);
     localStorage.removeItem(STORAGE_KEYS.CHARACTER_STUDY);
+    localStorage.removeItem(STORAGE_KEYS.DAILY_NEW_CARDS);
   } catch (e) {
     console.error('Error clearing local progress:', e);
   }

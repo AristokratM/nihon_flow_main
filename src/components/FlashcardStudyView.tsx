@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Zap,
   Keyboard,
+  Lock,
 } from 'lucide-react';
 import { AppLanguage, Deck, Flashcard, MasteryLevel, SrsRating, SrsScheduleUpdate } from '../types';
 import { playJapaneseSpeech } from '../utils/audio';
@@ -27,6 +28,10 @@ import {
 interface FlashcardStudyViewProps {
   deck: Deck;
   allCards: Flashcard[];
+  isPro: boolean;
+  newCardsStudiedToday: number;
+  dailyNewCardLimit: number;
+  onOpenPricing: () => void;
   onUpdateCardMastery: (
     cardId: string,
     newMastery: MasteryLevel,
@@ -39,6 +44,10 @@ interface FlashcardStudyViewProps {
 export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
   deck,
   allCards,
+  isPro,
+  newCardsStudiedToday,
+  dailyNewCardLimit,
+  onOpenPricing,
   onUpdateCardMastery,
   onExit,
   lang,
@@ -79,6 +88,12 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   const currentCard = studyCards[currentIndex];
+  const isNewCardLimitReached =
+    !isPro &&
+    !isCompleted &&
+    Boolean(currentCard) &&
+    currentCard.reviewsCount === 0 &&
+    newCardsStudiedToday >= dailyNewCardLimit;
 
   const handlePlayWordAudio = useCallback(async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -164,6 +179,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
   }, [currentCard, currentIndex, studyCards.length, onUpdateCardMastery]);
 
   useEffect(() => {
+    if (isNewCardLimitReached || isCompleted) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
         return;
@@ -185,7 +201,7 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleFlip, handleRate, handlePlayWordAudio, isFlipped]);
+  }, [handleFlip, handleRate, handlePlayWordAudio, isFlipped, isNewCardLimitReached, isCompleted]);
 
   const handleShuffle = () => {
     const shuffled = [...studyCards].sort(() => Math.random() - 0.5);
@@ -233,6 +249,49 @@ export const FlashcardStudyView: React.FC<FlashcardStudyViewProps> = ({
         >
           {t('btnBackToDecks')}
         </button>
+      </div>
+    );
+  }
+
+  if (isNewCardLimitReached) {
+    return (
+      <div className="max-w-xl mx-auto py-12 px-4 animate-fade-up">
+        <div className="bg-white border border-[#E2E8E4] rounded-2xl p-8 shadow-sm text-center space-y-6">
+          <div className="w-14 h-14 bg-[#F5E6C4]/80 text-[#92620A] border border-[#E8D4A4] rounded-2xl flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6" />
+          </div>
+
+          <div className="space-y-2">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-[#E8F3EC] text-[#2D7A4E] text-xs font-semibold tabular-nums">
+              {newCardsStudiedToday} / {dailyNewCardLimit}{' '}
+              {lang === 'uk' ? 'нових карток сьогодні' : 'new cards today'}
+            </span>
+            <h2 className="text-2xl font-semibold tracking-tight text-[#1F2924]">
+              {t('proDailyLimitTitle')}
+            </h2>
+            <p className="text-sm text-[#5C6B63] leading-relaxed max-w-md mx-auto">
+              {t('proDailyLimitBody')}
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onOpenPricing}
+              className="w-full sm:w-auto px-5 py-2.5 bg-[#2D7A4E] hover:bg-[#23613D] active:scale-[0.98] text-white rounded-xl text-sm font-medium transition-all duration-200 shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>{t('proUpgradeBtn')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onExit}
+              className="w-full sm:w-auto px-5 py-2.5 border border-[#E2E8E4] bg-white hover:bg-[#F4F7F5] active:scale-[0.98] text-[#1F2924] rounded-xl text-sm font-medium transition-all duration-200 cursor-pointer"
+            >
+              {t('btnBackToDecks')}
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

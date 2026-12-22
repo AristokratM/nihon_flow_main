@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Plus, Eye } from 'lucide-react';
+import { X, Plus, Eye, Lock } from 'lucide-react';
 import { AppLanguage, Deck, Flashcard, JLPTLevel, MasteryLevel } from '../types';
 import { useTranslation } from '../utils/i18n';
 import { generateEntityId } from '../utils/cloudProgress';
@@ -7,6 +7,8 @@ import { generateEntityId } from '../utils/cloudProgress';
 interface CardCreatorModalProps {
   decks: Deck[];
   isOpen: boolean;
+  isPro: boolean;
+  onOpenPricing: () => void;
   onClose: () => void;
   onAddCard: (card: Flashcard, newDeckTitle?: string) => void;
   lang: AppLanguage;
@@ -15,6 +17,8 @@ interface CardCreatorModalProps {
 export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
   decks,
   isOpen,
+  isPro,
+  onOpenPricing,
   onClose,
   onAddCard,
   lang,
@@ -138,10 +142,18 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 </label>
                 <button
                   type="button"
-                  onClick={() => setCreateNewDeck(!createNewDeck)}
-                  className="text-xs text-[#2D7A4E] hover:underline font-medium cursor-pointer"
+                  onClick={() => {
+                    if (!isPro && !createNewDeck) {
+                      onClose();
+                      onOpenPricing();
+                      return;
+                    }
+                    setCreateNewDeck(!createNewDeck);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs text-[#2D7A4E] hover:underline font-medium cursor-pointer"
                 >
-                  {createNewDeck ? t('fieldPickDeckOpt') : t('fieldCreateDeckOpt')}
+                  {!isPro && !createNewDeck && <Lock className="w-3 h-3 text-[#92620A]" />}
+                  <span>{createNewDeck ? t('fieldPickDeckOpt') : t('fieldCreateDeckOpt')}</span>
                 </button>
               </div>
 

@@ -13,6 +13,7 @@ interface HeaderProps {
   lang: AppLanguage;
   onToggleLanguage: () => void;
   onOpenPricing: () => void;
+  isPro: boolean;
   user: User | null;
   authLoading: boolean;
   onSignInWithGoogle: () => void;
@@ -56,6 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
   lang,
   onToggleLanguage,
   onOpenPricing,
+  isPro,
   user,
   authLoading,
   onSignInWithGoogle,
@@ -186,9 +188,13 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenPricing}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#2D7A4E] hover:bg-[#E8F3EC]/80 active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer"
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer ${
+              isPro
+                ? 'bg-[#E8F3EC] text-[#2D7A4E] border border-[#C5DFD0]'
+                : 'text-[#2D7A4E] hover:bg-[#E8F3EC]/80'
+            }`}
           >
-            {t('navPricing')}
+            {isPro ? 'Pro' : t('navPricing')}
           </button>
 
           <button
