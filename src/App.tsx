@@ -86,6 +86,7 @@ import { LegalModal, type LegalDocType } from './components/LegalModal';
 import { SUPPORT_EMAIL, SUPPORT_FEEDBACK_URL, isExternalSupportLink } from './config/support';
 import { usePWAInstall } from './hooks/usePWAInstall';
 import { jlptLevelToDifficulty } from './utils/difficulty';
+import { resolveDeckTopicId } from './data/topics';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
@@ -709,7 +710,7 @@ export default function App() {
     let createdDeck: Deck | null = null;
 
     if (newDeckTitle) {
-      createdDeck = {
+      const baseDeck: Deck = {
         id: newCard.deckId,
         title: newDeckTitle,
         titleJp: newDeckTitle,
@@ -720,6 +721,10 @@ export default function App() {
         difficulty: jlptLevelToDifficulty(newCard.jlpt),
         iconName: 'BookOpen',
         colorScheme: 'indigo',
+      };
+      createdDeck = {
+        ...baseDeck,
+        topicId: resolveDeckTopicId(baseDeck),
       };
       setDecks(prev => [createdDeck!, ...prev]);
     }
@@ -1134,14 +1139,10 @@ export default function App() {
       )}
 
       {/* Minimalist Kyoto Matcha Footer */}
-      <footer className="relative z-10 border-t border-gray-200/70 bg-white/70 py-6 text-sm text-gray-500">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[#5C6B63]">
-            <span>© 2026 Komorebi</span>
-          </div>
-
+      <footer className="relative z-10 w-full border-t border-gray-200/70 bg-white/70 py-6 text-sm text-gray-500">
+        <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 flex flex-col gap-3.5">
           <nav
-            aria-label="Legal and pricing"
+            aria-label={lang === 'uk' ? 'Тарифи та юридична інформація' : 'Legal and pricing'}
             className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[#5C6B63]"
           >
             <button
@@ -1149,28 +1150,28 @@ export default function App() {
               onClick={() => setIsPricingOpen(true)}
               className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
             >
-              Pricing
+              {t('footerPricing')}
             </button>
             <button
               type="button"
               onClick={() => setActiveLegalDoc('terms')}
               className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
             >
-              Terms of Service
+              {t('footerTerms')}
             </button>
             <button
               type="button"
               onClick={() => setActiveLegalDoc('privacy')}
               className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
             >
-              Privacy Policy
+              {t('footerPrivacy')}
             </button>
             <button
               type="button"
               onClick={() => setActiveLegalDoc('refund')}
               className="hover:text-[#2D7A4E] transition-colors duration-150 cursor-pointer"
             >
-              Refund Policy
+              {t('footerRefund')}
             </button>
             <a
               href={SUPPORT_FEEDBACK_URL}
@@ -1192,14 +1193,17 @@ export default function App() {
             )}
           </nav>
 
-          <div className="text-[#5C6B63]">
-            <span>Support: </span>
-            <a
-              href={`mailto:${SUPPORT_EMAIL}`}
-              className="hover:text-[#2D7A4E] underline-offset-2 hover:underline transition-colors duration-150"
-            >
-              {SUPPORT_EMAIL}
-            </a>
+          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-x-6 gap-y-1.5 pt-3 border-t border-[#E2E8E4]/70 text-xs text-[#5C6B63]">
+            <span className="shrink-0">© 2026 Komorebi</span>
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-1.5 min-w-0 max-w-full text-center sm:text-right">
+              <span>{t('footerSupportPrefix')}</span>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="hover:text-[#2D7A4E] underline-offset-2 hover:underline transition-colors duration-150 break-all sm:break-normal"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+            </div>
           </div>
         </div>
       </footer>

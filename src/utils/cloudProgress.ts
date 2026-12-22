@@ -13,6 +13,8 @@ import {
 } from '../types';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_USER_STATS } from '../data/initialData';
 import { DEFAULT_EASE_FACTOR, sanitizeEaseFactor, sanitizeIntervalDays } from './srs';
+import { getDeckDifficulty } from './difficulty';
+import { resolveDeckTopicId } from '../data/topics';
 
 export const STANDARD_DECK_IDS = new Set<string>(INITIAL_DECKS.map((d) => d.id));
 export const STANDARD_CARD_IDS = new Set<string>(INITIAL_CARDS.map((c) => c.id));
@@ -308,7 +310,7 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
           .map((d) => {
             const title = String(d.title);
             const description = typeof d.description === 'string' ? d.description : '';
-            return {
+            const baseDeck: Deck = {
               id: String(d.id),
               title,
               titleUk: title,
@@ -318,6 +320,11 @@ export async function loadAllCloudData(userId: string): Promise<LoadedCloudState
               level: sanitizeLevel(d.level),
               iconName: typeof d.icon_name === 'string' && d.icon_name ? d.icon_name : 'BookOpen',
               colorScheme: sanitizeColorScheme(d.color_scheme),
+            };
+            return {
+              ...baseDeck,
+              difficulty: getDeckDifficulty(baseDeck),
+              topicId: resolveDeckTopicId(baseDeck),
             };
           })
       : [];

@@ -266,6 +266,11 @@ export const TRANSLATIONS = {
     topicsTitle: 'Теми навчання',
     topicsDesc: 'Згруповані маршрути колод за змістом і рівнем JLPT — проходьте їх послідовно у власному темпі.',
     topicsViewAllDecks: 'Усі колоди',
+    footerPricing: 'Тарифи',
+    footerTerms: 'Умови використання',
+    footerPrivacy: 'Політика конфіденційності',
+    footerRefund: 'Повернення коштів',
+    footerSupportPrefix: 'Підтримка:',
   },
   en: {
     // Top Bar
@@ -331,7 +336,7 @@ export const TRANSLATIONS = {
     secViewAll: 'View All',
     secDailyKanji: 'Daily Kanji Focus',
     secKanjiLibrary: 'Library',
-    btnStudyDeck: 'Study Deck',
+    btnStudyDeck: 'Study deck',
     btnPracticeCanvas: 'Stroke Order & Drawing',
     btnListen: 'Listen',
     strokes: 'strokes',
@@ -416,7 +421,7 @@ export const TRANSLATIONS = {
     decksTitle: 'Study Decks',
     decksDesc: 'Pick a deck to begin your interactive 3D flashcard study session.',
     btnNewDeck: 'New Deck',
-    deckBrowseCards: 'Browse Cards',
+    deckBrowseCards: 'View cards',
     newDeckModalTitle: 'Create New Study Deck',
     newDeckModalDesc: 'Group vocabulary cards by topic, textbook chapter, or JLPT goal.',
     deckTitleField: 'Deck Title *',
@@ -532,6 +537,11 @@ export const TRANSLATIONS = {
     topicsTitle: 'Study Topics',
     topicsDesc: 'Curated themes grouping decks by idea and JLPT difficulty — follow each path step by step.',
     topicsViewAllDecks: 'All decks',
+    footerPricing: 'Pricing',
+    footerTerms: 'Terms of Service',
+    footerPrivacy: 'Privacy Policy',
+    footerRefund: 'Refund Policy',
+    footerSupportPrefix: 'Support:',
   },
 };
 

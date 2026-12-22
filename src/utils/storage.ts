@@ -10,6 +10,8 @@ import {
   WritingProgressMap,
 } from '../types';
 import { INITIAL_CARDS, INITIAL_DECKS, INITIAL_KANJI, INITIAL_USER_STATS } from '../data/initialData';
+import { getDeckDifficulty } from './difficulty';
+import { resolveDeckTopicId } from '../data/topics';
 
 const STORAGE_KEYS = {
   CARDS: 'komorebi_cards_v3',
@@ -122,7 +124,12 @@ export function loadDecks(): Deck[] {
     const standardById = new Map(INITIAL_DECKS.map((d) => [d.id, d]));
     return parsed.map((cached: Deck) => {
       const standard = standardById.get(cached.id);
-      return standard ? { ...cached, ...standard } : cached;
+      const merged = standard ? { ...cached, ...standard } : cached;
+      return {
+        ...merged,
+        difficulty: getDeckDifficulty(merged),
+        topicId: resolveDeckTopicId(merged),
+      };
     });
   } catch (e) {
     console.error('Error loading decks from storage:', e);
