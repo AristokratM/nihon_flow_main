@@ -142,18 +142,18 @@ export const Header: React.FC<HeaderProps> = ({
       : `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`;
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8E4] transition-all duration-200">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">
+    <header className="sticky top-0 z-30 w-full max-w-[100vw] bg-white/95 backdrop-blur-md border-b border-[#E2E8E4] transition-all duration-200">
+      <div className="max-w-5xl w-full mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6">
         {/* Zone 1: Clean single-line brand wordmark */}
         <button
           type="button"
           onClick={() => setCurrentTab('dashboard')}
-          className="flex items-center gap-2.5 text-left group shrink-0 whitespace-nowrap cursor-pointer active:scale-[0.98] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D7A4E]/40 rounded-lg"
+          className="flex items-center gap-2 sm:gap-2.5 text-left group shrink-0 whitespace-nowrap cursor-pointer active:scale-[0.98] transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D7A4E]/40 rounded-lg"
         >
-          <span className="w-7 h-7 rounded-lg bg-[#2D7A4E] text-white flex items-center justify-center font-bold text-sm font-jp shadow-xs transition-transform duration-200 group-hover:scale-[1.03]">
+          <span className="w-7 h-7 rounded-lg bg-[#2D7A4E] text-white flex items-center justify-center font-bold text-sm font-jp shadow-xs transition-transform duration-200 group-hover:scale-[1.03] shrink-0">
             木
           </span>
-          <span className="text-base font-semibold tracking-tight text-[#1F2924] font-jp">
+          <span className="hidden min-[360px]:inline text-[15px] sm:text-base font-semibold tracking-tight text-[#1F2924] font-jp">
             Komorebi
           </span>
         </button>
@@ -179,21 +179,22 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </nav>
 
-        {/* Zone 3: Streak Badge, Language & Auth Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* Zone 3: Compact Streak Badge, Pricing, Language & Auth Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
           {/* Warm Amber / Olive Streak Indicator with Botanical Bamboo Accent */}
           <div
-            title={t('statStreak')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F5E6C4]/85 text-[#92620A] border border-[#E8D4A4] text-xs font-semibold tabular-nums whitespace-nowrap shrink-0"
+            title={`${t('statStreak')}: ${streakLabel}`}
+            className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-xl bg-[#F5E6C4]/85 text-[#92620A] border border-[#E8D4A4] text-xs font-semibold tabular-nums whitespace-nowrap shrink-0"
           >
             <BambooSprigIcon className="w-3.5 h-3.5 shrink-0" />
-            <span>{streakLabel}</span>
+            <span className="sm:hidden">{streakDays}</span>
+            <span className="hidden sm:inline">{streakLabel}</span>
           </div>
 
           <button
             type="button"
             onClick={onOpenPricing}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer ${
+            className={`px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-medium active:scale-[0.98] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
               isPro
                 ? 'bg-[#E8F3EC] text-[#2D7A4E] border border-[#C5DFD0]'
                 : 'text-[#2D7A4E] hover:bg-[#E8F3EC]/80'
@@ -206,7 +207,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onToggleLanguage}
             title={lang === 'uk' ? 'Перемкнути на English' : 'Switch to Ukrainian'}
-            className="px-2 py-1.5 rounded-lg text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer"
+            className="px-1.5 sm:px-2 py-1.5 rounded-lg text-xs font-medium text-[#5C6B63] hover:text-[#1F2924] hover:bg-[#F4F7F5] active:scale-[0.98] transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
           >
             {lang === 'uk' ? 'УКР' : 'ENG'}
           </button>
@@ -318,37 +319,42 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onSignInWithGoogle}
               disabled={authLoading}
-              className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-[#1F2924] bg-white hover:bg-[#F4F7F5] border border-[#E2E8E4] active:scale-[0.98] rounded-xl transition-all duration-200 whitespace-nowrap disabled:opacity-50 shadow-xs cursor-pointer"
+              aria-label={t('btnSignInGoogle')}
+              title={t('btnSignInGoogle')}
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[#1F2924] bg-white hover:bg-[#F4F7F5] border border-[#E2E8E4] active:scale-[0.98] rounded-xl transition-all duration-200 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-xs cursor-pointer"
             >
               <GoogleIcon className="w-3.5 h-3.5 shrink-0" />
-              <span>{t('btnSignInGoogle')}</span>
+              <span className="sm:hidden">{lang === 'uk' ? 'Увійти' : 'Sign in'}</span>
+              <span className="hidden sm:inline">{t('btnSignInGoogle')}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Clean Mobile 4-Tab Bar (below md) */}
+      {/* Horizontally Scrollable Mobile 4-Tab Bar (below md) */}
       <nav
-        className="md:hidden flex items-center justify-around border-t border-[#E2E8E4] bg-white px-2 py-1"
+        className="md:hidden w-full max-w-full overflow-x-auto whitespace-nowrap no-scrollbar border-t border-[#E2E8E4] bg-white"
         aria-label="Mobile navigation"
       >
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setCurrentTab(item.id)}
-            className={`relative min-h-[44px] flex-1 flex items-center justify-center px-2 py-2 text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
-              item.active
-                ? 'text-[#2D7A4E] font-semibold'
-                : 'text-[#5C6B63] font-normal'
-            }`}
-          >
-            {item.label}
-            {item.active && (
-              <span className="absolute inset-x-3 bottom-0 h-0.5 bg-[#2D7A4E] rounded-full" />
-            )}
-          </button>
-        ))}
+        <div className="flex items-center sm:justify-around min-w-max sm:min-w-full px-2 py-1 gap-1">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setCurrentTab(item.id)}
+              className={`relative min-h-[44px] shrink-0 sm:flex-1 flex items-center justify-center px-3.5 py-2 text-xs transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                item.active
+                  ? 'text-[#2D7A4E] font-semibold'
+                  : 'text-[#5C6B63] font-normal'
+              }`}
+            >
+              {item.label}
+              {item.active && (
+                <span className="absolute inset-x-3 bottom-0 h-0.5 bg-[#2D7A4E] rounded-full" />
+              )}
+            </button>
+          ))}
+        </div>
       </nav>
     </header>
   );

@@ -794,7 +794,7 @@ export default function App() {
   const effectiveStats = getEffectiveUserStats(userStats);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F7F5] text-[#1F2924] transition-colors duration-200">
+    <div className="min-h-screen w-full max-w-[100vw] overflow-x-clip flex flex-col bg-[#F4F7F5] text-[#1F2924] transition-colors duration-200">
       {/* Top Navigation */}
       <Header
         currentTab={currentTab}
@@ -833,7 +833,7 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 pb-16">
+      <main className="flex-1 w-full max-w-[100vw] overflow-x-hidden pb-16">
         {activeStudyDeck ? (
           <FlashcardStudyView
             deck={activeStudyDeck}

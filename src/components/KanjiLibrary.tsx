@@ -93,37 +93,38 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
   });
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8 animate-in fade-in duration-200">
-      {/* Header section */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#E2E8E4]">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F2924]">
+    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-12 space-y-6 sm:space-y-8 animate-in fade-in duration-200">
+      {/* Header section: stacked cleanly on mobile with full-width controls */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5 pb-5 sm:pb-6 border-b border-[#E2E8E4]">
+        <div className="space-y-1.5 min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1F2924] break-words">
             {t('kanjiTitle')}
           </h1>
-          <p className="text-sm text-[#5C6B63] max-w-xl">
+          <p className="text-sm text-[#5C6B63] max-w-xl leading-relaxed">
             {t('kanjiDesc')}
           </p>
         </div>
 
         {/* Level filter tabs & Educational Stroke Count Button */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto">
           <button
             type="button"
             onClick={() => setShowGuideModal(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] transition-colors cursor-pointer self-start sm:self-auto"
           >
-            <HelpCircle className="w-3.5 h-3.5" />
+            <HelpCircle className="w-3.5 h-3.5 shrink-0" />
             <span>
               {lang === 'uk' ? 'Що означає кількість рисок?' : 'What does stroke count mean?'}
             </span>
           </button>
 
-          <div className="flex items-center gap-1 p-1 bg-[#E8EEEA] border border-[#E2E8E4] rounded-xl shrink-0">
+          <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-[#E8EEEA] border border-[#E2E8E4] rounded-xl shrink-0">
             {(['all', 'N5', 'N4'] as const).map((level) => (
               <button
                 key={level}
+                type="button"
                 onClick={() => setSelectedJlpt(level)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200 whitespace-nowrap cursor-pointer text-center ${
                   selectedJlpt === level
                     ? 'bg-white text-[#2D7A4E] shadow-xs font-semibold'
                     : 'text-[#5C6B63] hover:text-[#1F2924]'
@@ -137,27 +138,29 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
       </div>
 
       {/* Search Bar */}
-      <div className="relative max-w-md">
-        <Search className="w-4 h-4 text-[#5C6B63] absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className="relative w-full sm:max-w-md">
+        <Search className="w-4 h-4 text-[#5C6B63] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t('kanjiSearchPlaceholder')}
-          className="w-full pl-10 pr-8 py-2.5 rounded-xl border border-[#E2E8E4] bg-white text-sm text-[#1F2924] placeholder:text-[#8C9B93] focus:outline-none focus:ring-2 focus:ring-[#2D7A4E]/20 focus:border-[#2D7A4E] transition-all duration-200 shadow-xs"
+          className="w-full min-h-[44px] pl-10 pr-9 py-2.5 rounded-xl border border-[#E2E8E4] bg-white text-sm text-[#1F2924] placeholder:text-[#8C9B93] focus:outline-none focus:ring-2 focus:ring-[#2D7A4E]/20 focus:border-[#2D7A4E] transition-all duration-200 shadow-xs"
         />
         {searchQuery && (
           <button
+            type="button"
             onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C6B63] hover:text-[#1F2924] text-xs cursor-pointer"
+            aria-label={lang === 'uk' ? 'Очистити пошук' : 'Clear search'}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#5C6B63] hover:text-[#1F2924] text-xs cursor-pointer"
           >
             ✕
           </button>
         )}
       </div>
 
-      {/* Kanji Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 sm:gap-5">
+      {/* Kanji Grid: strict 2-column layout on mobile that never overflows */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-5 w-full">
         {filteredKanji.map((kanji) => {
           const displayMeaning =
             lang === 'uk' && kanji.meaningUk ? kanji.meaningUk : kanji.meaning;
@@ -167,35 +170,37 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
             <div
               key={kanji.character}
               onClick={() => setSelectedKanji(kanji)}
-              className="group cursor-pointer bg-white border border-[#E2E8E4] hover:border-[#2D7A4E]/50 rounded-2xl p-5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 shadow-sm hover:shadow flex flex-col items-center text-center select-none"
+              className="group min-w-0 w-full overflow-hidden cursor-pointer bg-white border border-[#E2E8E4] hover:border-[#2D7A4E]/50 rounded-2xl p-3.5 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 shadow-sm hover:shadow flex flex-col items-center text-center select-none"
             >
               {/* Quiet Metadata */}
-              <div className="w-full flex items-center justify-between text-[11px] text-[#5C6B63] mb-3">
-                <span className="font-mono font-semibold text-[#2D7A4E]">{kanji.jlpt}</span>
-                <span className="tabular-nums">
+              <div className="w-full min-w-0 flex items-center justify-between gap-1 text-[11px] text-[#5C6B63] mb-2.5 sm:mb-3">
+                <span className="font-mono font-semibold text-[#2D7A4E] shrink-0">
+                  {kanji.jlpt}
+                </span>
+                <span className="tabular-nums truncate">
                   {kanji.strokes} {t('strokes')}
                 </span>
               </div>
 
               {/* Kanji Character */}
-              <div className="text-5xl font-semibold font-jp text-[#1F2924] group-hover:text-[#2D7A4E] transition-colors my-2">
+              <div className="text-4xl sm:text-5xl font-semibold font-jp text-[#1F2924] group-hover:text-[#2D7A4E] transition-colors my-1.5 sm:my-2">
                 {kanji.character}
               </div>
 
               {/* Meaning */}
-              <div className="text-sm font-semibold text-[#1F2924] truncate w-full mt-2">
+              <div className="text-xs sm:text-sm font-semibold text-[#1F2924] truncate w-full mt-1.5 sm:mt-2">
                 {displayMeaning}
               </div>
 
               {/* Main Reading */}
-              <div className="text-xs text-[#5C6B63] font-jp truncate w-full mt-1">
+              <div className="text-[11px] sm:text-xs text-[#5C6B63] font-jp truncate w-full mt-0.5 sm:mt-1">
                 {kanji.kunyomi[0] || kanji.onyomi[0]}
               </div>
 
               {/* Compact Study & Writing Progress Row */}
-              <div className="w-full mt-4 pt-3 border-t border-[#EFF3F0] flex items-center justify-between gap-2 text-[11px] tabular-nums">
+              <div className="w-full min-w-0 mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-[#EFF3F0] flex items-center justify-between gap-1.5 text-[11px] tabular-nums">
                 <span
-                  className={`inline-flex items-center gap-1 ${
+                  className={`inline-flex items-center gap-1 min-w-0 ${
                     progress.studyPercent === 100
                       ? 'text-[#2D7A4E] font-semibold'
                       : progress.studyPercent > 0
@@ -205,10 +210,10 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
                   title={lang === 'uk' ? 'Прогрес вивчення' : 'Study progress'}
                 >
                   <BookOpen className="w-3 h-3 shrink-0" />
-                  <span>{progress.studyPercent}%</span>
+                  <span className="truncate">{progress.studyPercent}%</span>
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 ${
+                  className={`inline-flex items-center gap-1 min-w-0 ${
                     progress.writingPercent === 100
                       ? 'text-[#2D7A4E] font-semibold'
                       : progress.writingPercent > 0
@@ -218,7 +223,7 @@ export const KanjiLibrary: React.FC<KanjiLibraryProps> = ({
                   title={lang === 'uk' ? 'Прогрес написання' : 'Writing progress'}
                 >
                   <PenTool className="w-3 h-3 shrink-0" />
-                  <span>{progress.writingPercent}%</span>
+                  <span className="truncate">{progress.writingPercent}%</span>
                 </span>
               </div>
             </div>
@@ -322,16 +327,16 @@ const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1F2924]/45 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-[#1F2924]/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="bg-white border border-[#E2E8E4] rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-xl p-6 sm:p-8 animate-in zoom-in-95 duration-200"
+        className="bg-white border border-[#E2E8E4] rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden shadow-xl p-4 sm:p-8 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top bar with close button & Stroke Count Explainer trigger */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#E2E8E4]">
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#E2E8E4]">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
             <span className="font-mono text-xs font-bold text-[#2D7A4E]">
               {kanji.jlpt}
             </span>
@@ -359,16 +364,16 @@ const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-[#5C6B63] hover:text-[#1F2924] rounded-lg hover:bg-[#F4F7F5] transition-colors cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center p-1.5 text-[#5C6B63] hover:text-[#1F2924] rounded-lg hover:bg-[#F4F7F5] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Two-Column Layout: Kanji Info & Practice / Player View */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 sm:pt-6">
           {/* Column 1: Character & Readings */}
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             <div className="flex items-center gap-4">
               <div className="text-6xl sm:text-7xl font-bold font-jp text-[#1F2924]">
                 {kanji.character}
@@ -450,7 +455,7 @@ const KanjiDetailModal: React.FC<KanjiDetailModalProps> = ({
           </div>
 
           {/* Column 2: Interactive Stroke Player & Canvas Practice */}
-          <div className="flex flex-col items-center">
+          <div className="flex flex-col items-center min-w-0">
             {/* View Mode Switcher: Animated Stroke Order vs Practice Canvas */}
             <div className="flex items-center gap-1 p-1 bg-[#F4F7F5] border border-[#E2E8E4] rounded-xl mb-3 w-full">
               <button
