@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
+import { LogOut, User as UserIcon, ChevronDown, MessageCircle } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import { AppLanguage, NavigationTab } from '../types';
 import { useTranslation } from '../utils/i18n';
 import { getSafeAvatarUrl } from '../utils/cloudProgress';
+import { SUPPORT_FEEDBACK_URL, isExternalSupportLink } from '../config/support';
 import { BambooSprigIcon } from './BotanicalIcons';
 
 interface HeaderProps {
@@ -256,7 +257,18 @@ export const Header: React.FC<HeaderProps> = ({
                         </p>
                       )}
                     </div>
-                    <div className="p-1">
+                    <div className="p-1 space-y-0.5">
+                      <a
+                        href={SUPPORT_FEEDBACK_URL}
+                        target={isExternalSupportLink ? '_blank' : undefined}
+                        rel={isExternalSupportLink ? 'noopener noreferrer' : undefined}
+                        role="menuitem"
+                        onClick={() => setIsProfileMenuOpen(false)}
+                        className="w-full flex items-center gap-2 px-2.5 py-2 text-xs font-medium text-[#5C6B63] hover:text-[#2D7A4E] hover:bg-[#F4F7F5] active:scale-[0.98] rounded-xl transition-all duration-150 cursor-pointer"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>{t('supportFeedbackLabel')}</span>
+                      </a>
                       <button
                         type="button"
                         role="menuitem"

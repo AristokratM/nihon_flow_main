@@ -82,6 +82,7 @@ import { LearningManual } from './components/LearningManual';
 import { WeakWritingPracticeView } from './components/WeakWritingPracticeView';
 import { PricingModal } from './components/PricingModal';
 import { LegalModal, type LegalDocType } from './components/LegalModal';
+import { SUPPORT_EMAIL, SUPPORT_FEEDBACK_URL, isExternalSupportLink } from './config/support';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
@@ -840,6 +841,9 @@ export default function App() {
                 writingProgress={writingProgress}
                 userName={userDisplayName}
                 isPro={isPro}
+                isSignedIn={Boolean(user)}
+                authLoading={authLoading}
+                onSignInWithGoogle={handleSignInWithGoogle}
                 onOpenPricing={() => setIsPricingOpen(true)}
                 onStartStudy={(deck) => {
                   if (!isPro && !STANDARD_DECK_IDS.has(deck.id)) {
@@ -1045,15 +1049,23 @@ export default function App() {
             >
               Refund Policy
             </button>
+            <a
+              href={SUPPORT_FEEDBACK_URL}
+              target={isExternalSupportLink ? '_blank' : undefined}
+              rel={isExternalSupportLink ? 'noopener noreferrer' : undefined}
+              className="hover:text-[#2D7A4E] transition-colors duration-150"
+            >
+              {t('supportFeedbackLabel')}
+            </a>
           </nav>
 
           <div className="text-[#5C6B63]">
             <span>Support: </span>
             <a
-              href="mailto:olrpgaristokrat@gmail.com"
+              href={`mailto:${SUPPORT_EMAIL}`}
               className="hover:text-[#2D7A4E] underline-offset-2 hover:underline transition-colors duration-150"
             >
-              olrpgaristokrat@gmail.com
+              {SUPPORT_EMAIL}
             </a>
           </div>
         </div>

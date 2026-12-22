@@ -33,6 +33,7 @@ import {
   SumiEBambooBackdrop,
   SumiEBambooLeftAccent,
 } from './BotanicalIcons';
+import { LandingInteractivePreview } from './LandingInteractivePreview';
 
 const TOTAL_KANA_COUNT = HIRAGANA_DATA.length + KATAKANA_DATA.length;
 
@@ -77,6 +78,9 @@ interface DashboardProps {
   onBrowseAllCards: () => void;
   onUpdateDailyGoal: (newGoal: number) => void;
   isPro: boolean;
+  isSignedIn: boolean;
+  authLoading: boolean;
+  onSignInWithGoogle: () => void;
   onOpenPricing: () => void;
   lang: AppLanguage;
 }
@@ -103,6 +107,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onBrowseAllCards,
   onUpdateDailyGoal,
   isPro,
+  isSignedIn,
+  authLoading,
+  onSignInWithGoogle,
   onOpenPricing,
   lang,
 }) => {
@@ -621,6 +628,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Interactive No-Login Preview Card for first-time visitors */}
+      {!isSignedIn && (
+        <LandingInteractivePreview
+          lang={lang}
+          onSignInWithGoogle={onSignInWithGoogle}
+          authLoading={authLoading}
+        />
+      )}
 
       {/* Interactive Learning Roadmap: Unified White Container with Connected 4-Step Row */}
       <section className="relative z-10 overflow-hidden bg-white border border-[#E2E8E4] rounded-2xl shadow-sm p-6 sm:p-7 space-y-6 animate-fade-up anim-delay-150">

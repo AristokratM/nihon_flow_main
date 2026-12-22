@@ -4,6 +4,7 @@ import { Check, Loader2, LogIn, Sparkles, X } from 'lucide-react';
 import { AppLanguage } from '../types';
 import { useTranslation } from '../utils/i18n';
 import { supabase } from '../lib/supabase';
+import { SUPPORT_FEEDBACK_URL, isExternalSupportLink } from '../config/support';
 import type { LegalDocType } from './LegalModal';
 
 interface PricingModalProps {
@@ -376,43 +377,56 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           })}
         </div>
 
-        {/* Bottom Guarantee & Legal Links */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-[#E2E8E4] text-xs text-[#5C6B63]">
-          <p>{t('pricingFooterNote')}</p>
-          {onOpenLegal && (
-            <div className="flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenLegal('terms');
-                }}
-                className="hover:text-[#2D7A4E] transition-colors cursor-pointer"
-              >
-                Terms of Service
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenLegal('privacy');
-                }}
-                className="hover:text-[#2D7A4E] transition-colors cursor-pointer"
-              >
-                Privacy Policy
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenLegal('refund');
-                }}
-                className="hover:text-[#2D7A4E] transition-colors cursor-pointer"
-              >
-                Refund Policy
-              </button>
-            </div>
-          )}
+        {/* Bottom Guarantee, Support Trust Note & Legal Links */}
+        <div className="space-y-2.5 pt-2 border-t border-[#E2E8E4] text-xs text-[#5C6B63]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>{t('pricingFooterNote')}</p>
+            {onOpenLegal && (
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenLegal('terms');
+                  }}
+                  className="hover:text-[#2D7A4E] transition-colors cursor-pointer"
+                >
+                  Terms of Service
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenLegal('privacy');
+                  }}
+                  className="hover:text-[#2D7A4E] transition-colors cursor-pointer"
+                >
+                  Privacy Policy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenLegal('refund');
+                  }}
+                  className="hover:text-[#2D7A4E] transition-colors cursor-pointer"
+                >
+                  Refund Policy
+                </button>
+              </div>
+            )}
+          </div>
+          <p className="text-center sm:text-left text-[11px] text-[#5C6B63]">
+            <span>{t('pricingQuestionsPrompt')} </span>
+            <a
+              href={SUPPORT_FEEDBACK_URL}
+              target={isExternalSupportLink ? '_blank' : undefined}
+              rel={isExternalSupportLink ? 'noopener noreferrer' : undefined}
+              className="font-medium text-[#2D7A4E] hover:text-[#23613D] underline underline-offset-2 transition-colors"
+            >
+              {t('pricingContactSupport')}
+            </a>
+          </p>
         </div>
       </div>
     </div>

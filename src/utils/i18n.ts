@@ -251,6 +251,9 @@ export const TRANSLATIONS = {
     proDailyLimitTitle: 'Денний ліміт нових карток вичерпано',
     proDailyLimitBody: 'На безкоштовному плані доступно до 10 нових карток на день. Оновіться до Komorebi Pro для безлімітних нових карток або повторюйте вже вивчені.',
     proUpgradeBtn: 'Оновитися до Pro',
+    supportFeedbackLabel: 'Підтримка / Ідеї',
+    pricingQuestionsPrompt: 'Є питання щодо тарифів?',
+    pricingContactSupport: 'Зв’язатися з підтримкою.',
   },
   en: {
     // Top Bar
@@ -502,6 +505,9 @@ export const TRANSLATIONS = {
     proDailyLimitTitle: 'Daily new card limit reached',
     proDailyLimitBody: 'Free accounts include up to 10 new flashcards per day. Upgrade to Komorebi Pro for unlimited new cards, or review cards you have already studied.',
     proUpgradeBtn: 'Upgrade to Pro',
+    supportFeedbackLabel: 'Support / Feedback',
+    pricingQuestionsPrompt: 'Questions about plans?',
+    pricingContactSupport: 'Contact support.',
   },
 };
 
