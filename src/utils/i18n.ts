@@ -9,6 +9,7 @@ export const TRANSLATIONS = {
     navManual: 'Підручник',
     navKana: 'Абетка кана',
     navDecks: 'Колоди',
+    navTopics: 'Теми',
     navKanji: 'Кандзі',
     navCards: 'Усі картки',
     btnAddCard: 'Додати картку',
@@ -262,6 +263,9 @@ export const TRANSLATIONS = {
     pwaInstallFallbackHint: 'Відкрийте меню браузера (⋮ або ⋯) та оберіть «Встановити додаток» або «Додати на головний екран».',
     pwaInstallGotIt: 'Зрозуміло',
     pwaInstalledToast: 'Komorebi встановлено на ваш пристрій!',
+    topicsTitle: 'Теми навчання',
+    topicsDesc: 'Згруповані маршрути колод за змістом і рівнем JLPT — проходьте їх послідовно у власному темпі.',
+    topicsViewAllDecks: 'Усі колоди',
   },
   en: {
     // Top Bar
@@ -271,6 +275,7 @@ export const TRANSLATIONS = {
     navManual: 'Manual',
     navKana: 'Kana',
     navDecks: 'Decks',
+    navTopics: 'Topics',
     navKanji: 'Kanji',
     navCards: 'All Cards',
     btnAddCard: 'Add Card',
@@ -524,6 +529,9 @@ export const TRANSLATIONS = {
     pwaInstallFallbackHint: 'Open your browser menu (⋮ or ⋯) and select «Install app» or «Add to Home Screen».',
     pwaInstallGotIt: 'Got it',
     pwaInstalledToast: 'Komorebi has been installed!',
+    topicsTitle: 'Study Topics',
+    topicsDesc: 'Curated themes grouping decks by idea and JLPT difficulty — follow each path step by step.',
+    topicsViewAllDecks: 'All decks',
   },
 };
 

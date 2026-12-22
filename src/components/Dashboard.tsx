@@ -24,6 +24,7 @@ import { useTranslation } from '../utils/i18n';
 import { getEffectiveUserStats } from '../utils/storage';
 import { formatUkCardsCount, getDifficultCardIds, getDueCards } from '../utils/srs';
 import { STANDARD_DECK_IDS } from '../utils/cloudProgress';
+import { getDeckDifficulty, getDifficultyLabel } from '../utils/difficulty';
 import { HIRAGANA_DATA, KATAKANA_DATA } from '../data/kanaData';
 import {
   BambooCornerSilhouette,
@@ -34,6 +35,12 @@ import {
   SumiEBambooLeftAccent,
 } from './BotanicalIcons';
 import { LandingInteractivePreview } from './LandingInteractivePreview';
+import {
+  DifficultyBadge,
+  DifficultyEmptyState,
+  DifficultyFilterBar,
+  type DifficultyFilterValue,
+} from './DifficultyFilterBar';
 
 const TOTAL_KANA_COUNT = HIRAGANA_DATA.length + KATAKANA_DATA.length;
 
@@ -71,6 +78,7 @@ interface DashboardProps {
   onPracticeWeakWriting: (weakEntries: WritingProgressEntry[]) => void;
   onOpenCardCreator: () => void;
   onGoToDecks: () => void;
+  onGoToTopics?: () => void;
   onGoToKana: () => void;
   onGoToManual: () => void;
   onGoToKanji: () => void;
@@ -100,6 +108,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onPracticeWeakWriting,
   onOpenCardCreator,
   onGoToDecks,
+  onGoToTopics,
   onGoToKana,
   onGoToManual,
   onGoToKanji,
@@ -114,9 +123,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
   lang,
 }) => {
   const { t } = useTranslation(lang);
+  const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyFilterValue>('all');
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [goalDraft, setGoalDraft] = useState(String(userStats.dailyGoal));
   const goalPopoverRef = useRef<HTMLDivElement>(null);
+
+  const filteredDashboardDecks = useMemo(() => {
+    if (selectedDifficulty === 'all') return decks;
+    return decks.filter((deck) => getDeckDifficulty(deck) === selectedDifficulty);
+  }, [decks, selectedDifficulty]);
 
   const effectiveStats = getEffectiveUserStats(userStats);
 
@@ -310,10 +325,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const subtitle = hasStarted ? t('greetingSubReturning') : t('greetingSubNew');
 
-  const formatLevel = (level: Deck['level']) => {
-    if (level === 'Zero') return lang === 'uk' ? 'Рівень 0' : 'Level 0';
-    return level;
-  };
+  const formatDeckDifficulty = (deck: Deck) =>
+    getDifficultyLabel(getDeckDifficulty(deck), lang);
 
   const roadmapSteps = [
     {
@@ -481,7 +494,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </div>
 
               <p className="text-xs text-[#5C6B63]">
-                <span>{formatLevel(activeDeck.level)}</span>
+                <span>{formatDeckDifficulty(activeDeck)}</span>
                 <span className="mx-2 text-[#C8D4CD]" aria-hidden="true">·</span>
                 <span className="text-[#1F2924] font-medium">{activeDeckTitle}</span>
                 <span className="mx-2 text-[#C8D4CD]" aria-hidden="true">·</span>
@@ -805,7 +818,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-5 text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5 text-xs sm:text-sm">
+            {onGoToTopics && (
+              <button
+                type="button"
+                onClick={onGoToTopics}
+                className="text-[#5C6B63] hover:text-[#2D7A4E] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+              >
+                {t('navTopics')}
+              </button>
+            )}
             <button
               type="button"
               onClick={onBrowseAllCards}
@@ -896,92 +918,108 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </button>
         </div>
 
-        {/* Clean 3-Column Decks Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {decks.map((deck) => {
-            const deckCards = cards.filter((c) => c.deckId === deck.id);
-            const deckMastered = deckCards.filter((c) => c.mastery === 3).length;
-            const deckPercent =
-              deckCards.length > 0 ? Math.round((deckMastered / deckCards.length) * 100) : 0;
-            const displayTitle = lang === 'uk' && deck.titleUk ? deck.titleUk : deck.title;
-            const isCustomLocked = !isPro && !STANDARD_DECK_IDS.has(deck.id);
+        {/* JLPT Difficulty Filter Chips */}
+        <DifficultyFilterBar
+          decks={decks}
+          selected={selectedDifficulty}
+          onSelect={setSelectedDifficulty}
+          lang={lang}
+        />
 
-            return (
-              <div
-                key={deck.id}
-                onClick={() => {
-                  if (isCustomLocked) {
-                    onOpenPricing();
-                    return;
-                  }
-                  if (deckCards.length > 0) onStartStudy(deck);
-                }}
-                className={`group bg-white border rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 flex flex-col justify-between gap-6 cursor-pointer ${
-                  isCustomLocked
-                    ? 'border-[#E8D4A4]/80 hover:border-[#92620A]/45'
-                    : 'border-[#E2E8E4] hover:border-[#2D7A4E]/45'
-                }`}
-              >
-                <div className="space-y-2">
-                  <div className="text-xs text-[#5C6B63] flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <span>{formatLevel(deck.level)}</span>
-                      <span className="text-[#C8D4CD]" aria-hidden="true">·</span>
-                      <span className="tabular-nums">
-                        {deckCards.length} {t('statCards')}
-                      </span>
+        {/* Clean 3-Column Decks Grid or Calm Coming-Soon Empty State */}
+        {filteredDashboardDecks.length === 0 && selectedDifficulty !== 'all' ? (
+          <DifficultyEmptyState
+            difficulty={selectedDifficulty}
+            onReset={() => setSelectedDifficulty('all')}
+            lang={lang}
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredDashboardDecks.map((deck) => {
+              const deckCards = cards.filter((c) => c.deckId === deck.id);
+              const deckMastered = deckCards.filter((c) => c.mastery === 3).length;
+              const deckPercent =
+                deckCards.length > 0 ? Math.round((deckMastered / deckCards.length) * 100) : 0;
+              const displayTitle = lang === 'uk' && deck.titleUk ? deck.titleUk : deck.title;
+              const isCustomLocked = !isPro && !STANDARD_DECK_IDS.has(deck.id);
+              const difficulty = getDeckDifficulty(deck);
+
+              return (
+                <div
+                  key={deck.id}
+                  onClick={() => {
+                    if (isCustomLocked) {
+                      onOpenPricing();
+                      return;
+                    }
+                    if (deckCards.length > 0) onStartStudy(deck);
+                  }}
+                  className={`group bg-white border rounded-2xl p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-200 flex flex-col justify-between gap-6 cursor-pointer ${
+                    isCustomLocked
+                      ? 'border-[#E8D4A4]/80 hover:border-[#92620A]/45'
+                      : 'border-[#E2E8E4] hover:border-[#2D7A4E]/45'
+                  }`}
+                >
+                  <div className="space-y-2">
+                    <div className="text-xs text-[#5C6B63] flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <DifficultyBadge difficulty={difficulty} lang={lang} />
+                        <span className="tabular-nums truncate">
+                          {deckCards.length} {t('statCards')}
+                        </span>
+                      </div>
+                      {isCustomLocked && (
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F5E6C4]/80 text-[#92620A] text-[10px] font-semibold shrink-0">
+                          <Lock className="w-3 h-3" />
+                          <span>Pro</span>
+                        </span>
+                      )}
                     </div>
-                    {isCustomLocked && (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F5E6C4]/80 text-[#92620A] text-[10px] font-semibold">
-                        <Lock className="w-3 h-3" />
-                        <span>Pro</span>
+
+                    <h3 className="text-base font-semibold text-[#1F2924] group-hover:text-[#2D7A4E] transition-colors duration-200 leading-snug">
+                      {displayTitle}
+                    </h3>
+
+                    <p className="text-xs text-[#5C6B63] font-jp truncate">
+                      {deck.titleJp}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#2D7A4E] rounded-full transition-all duration-700 ease-out"
+                        style={{ width: `${deckPercent}%` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[#5C6B63] tabular-nums">
+                        {deckPercent}% {t('mastered')}
                       </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-base font-semibold text-[#1F2924] group-hover:text-[#2D7A4E] transition-colors duration-200 leading-snug">
-                    {displayTitle}
-                  </h3>
-
-                  <p className="text-xs text-[#5C6B63] font-jp truncate">
-                    {deck.titleJp}
-                  </p>
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="w-full h-1.5 bg-[#E2E8E4] rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#2D7A4E] rounded-full transition-all duration-700 ease-out"
-                      style={{ width: `${deckPercent}%` }}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#5C6B63] tabular-nums">
-                      {deckPercent}% {t('mastered')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (isCustomLocked) {
-                          onOpenPricing();
-                          return;
-                        }
-                        onBrowseDeckCards(deck.id);
-                      }}
-                      className="inline-flex items-center gap-1 text-[#5C6B63] hover:text-[#2D7A4E] active:scale-[0.98] font-medium transition-all duration-200 cursor-pointer"
-                    >
-                      {isCustomLocked && <Lock className="w-3 h-3 text-[#92620A]" />}
-                      <span>{lang === 'uk' ? 'Картки' : 'Cards'}</span>
-                      <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-1" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isCustomLocked) {
+                            onOpenPricing();
+                            return;
+                          }
+                          onBrowseDeckCards(deck.id);
+                        }}
+                        className="inline-flex items-center gap-1 text-[#5C6B63] hover:text-[#2D7A4E] active:scale-[0.98] font-medium transition-all duration-200 cursor-pointer"
+                      >
+                        {isCustomLocked && <Lock className="w-3 h-3 text-[#92620A]" />}
+                        <span>{lang === 'uk' ? 'Картки' : 'Cards'}</span>
+                        <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-1" />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
       </div>
     </div>

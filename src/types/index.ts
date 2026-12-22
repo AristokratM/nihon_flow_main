@@ -1,11 +1,13 @@
-export type JLPTLevel = 'Zero' | 'N5' | 'N4' | 'N3';
+export type JLPTLevel = 'Zero' | 'N5' | 'N4' | 'N3' | 'N2' | 'N1';
+
+export type DeckDifficulty = 'level_0' | 'n5' | 'n4' | 'n3' | 'n2' | 'n1';
 
 export type MasteryLevel = 0 | 1 | 2 | 3; 
 // 0: New, 1: Learning, 2: Reviewing, 3: Mastered
 
 export type AppLanguage = 'uk' | 'en';
 
-export type NavigationTab = 'dashboard' | 'manual' | 'kana' | 'decks' | 'kanji' | 'cards';
+export type NavigationTab = 'dashboard' | 'topics' | 'manual' | 'kana' | 'decks' | 'kanji' | 'cards';
 
 export interface Flashcard {
   id: string;
@@ -68,10 +70,25 @@ export interface Deck {
   description: string;
   descriptionUk?: string;
   level: JLPTLevel;
+  difficulty?: DeckDifficulty;
+  topicId?: string;
   iconName: string;
   colorScheme: 'indigo' | 'rose' | 'emerald' | 'amber' | 'slate' | 'sky';
   cardIds?: string[];
   isBeginnerRecommended?: boolean;
+}
+
+export interface Topic {
+  id: string;
+  titleUk: string;
+  titleEn: string;
+  descriptionUk: string;
+  descriptionEn: string;
+  difficultyRangeUk: string;
+  difficultyRangeEn: string;
+  primaryDifficulty: DeckDifficulty;
+  difficulties: DeckDifficulty[];
+  deckIds: string[];
 }
 
 export interface KanjiCompound {

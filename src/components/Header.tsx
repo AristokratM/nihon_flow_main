@@ -131,6 +131,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const navItems: { id: NavigationTab; label: string; active: boolean }[] = [
     { id: 'dashboard', label: t('navStudy'), active: isStudyActive },
+    { id: 'topics', label: t('navTopics'), active: currentTab === 'topics' },
     { id: 'kana', label: t('navKana'), active: currentTab === 'kana' },
     { id: 'manual', label: t('navManual'), active: currentTab === 'manual' },
     { id: 'kanji', label: t('navKanji'), active: currentTab === 'kanji' },
@@ -158,8 +159,8 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </button>
 
-        {/* Zone 2: 4 Clean Typographic Navigation Links with Matcha Underline */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary">
+        {/* Zone 2: Clean Typographic Navigation Links with Matcha Underline */}
+        <nav className="hidden md:flex items-center gap-6" aria-label="Primary">
           {navItems.map((item) => (
             <button
               key={item.id}

@@ -36,7 +36,7 @@ export function masteryToPercent(level?: MasteryLevel): number {
   }
 }
 
-const VALID_LEVELS = new Set<JLPTLevel>(['Zero', 'N5', 'N4', 'N3']);
+const VALID_LEVELS = new Set<JLPTLevel>(['Zero', 'N5', 'N4', 'N3', 'N2', 'N1']);
 const VALID_COLORS = new Set<Deck['colorScheme']>([
   'indigo',
   'rose',

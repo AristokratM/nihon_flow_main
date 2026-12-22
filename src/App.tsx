@@ -73,6 +73,7 @@ import { TRANSLATIONS, useTranslation } from './utils/i18n';
 import { Header } from './components/Header';
 import { Dashboard } from './components/Dashboard';
 import { DecksView } from './components/DecksView';
+import { TopicsView } from './components/TopicsView';
 import { KanjiLibrary } from './components/KanjiLibrary';
 import { AllCardsBrowser } from './components/AllCardsBrowser';
 import { FlashcardStudyView } from './components/FlashcardStudyView';
@@ -84,6 +85,7 @@ import { PricingModal } from './components/PricingModal';
 import { LegalModal, type LegalDocType } from './components/LegalModal';
 import { SUPPORT_EMAIL, SUPPORT_FEEDBACK_URL, isExternalSupportLink } from './config/support';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { jlptLevelToDifficulty } from './utils/difficulty';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');
@@ -715,6 +717,7 @@ export default function App() {
         description: 'Custom deck created with new flashcard.',
         descriptionUk: 'Користувацька колода, створена разом із новою карткою.',
         level: newCard.jlpt,
+        difficulty: jlptLevelToDifficulty(newCard.jlpt),
         iconName: 'BookOpen',
         colorScheme: 'indigo',
       };
@@ -888,12 +891,32 @@ export default function App() {
                 }}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}
                 onGoToDecks={() => setCurrentTab('decks')}
+                onGoToTopics={() => setCurrentTab('topics')}
                 onGoToKana={() => setCurrentTab('kana')}
                 onGoToManual={() => setCurrentTab('manual')}
                 onGoToKanji={() => setCurrentTab('kanji')}
                 onBrowseDeckCards={handleBrowseDeckCards}
                 onBrowseAllCards={handleBrowseAllCards}
                 onUpdateDailyGoal={handleUpdateDailyGoal}
+                lang={lang}
+              />
+            )}
+
+            {currentTab === 'topics' && (
+              <TopicsView
+                decks={decks}
+                cards={cards}
+                isPro={isPro}
+                onOpenPricing={() => setIsPricingOpen(true)}
+                onStartStudy={(deck) => {
+                  if (!isPro && !STANDARD_DECK_IDS.has(deck.id)) {
+                    setIsPricingOpen(true);
+                    return;
+                  }
+                  setActiveStudyDeck(deck);
+                }}
+                onBrowseDeckCards={handleBrowseDeckCards}
+                onGoToDecks={() => setCurrentTab('decks')}
                 lang={lang}
               />
             )}
@@ -944,6 +967,7 @@ export default function App() {
                 onStartDifficultStudy={() => setActiveStudyDeck(createDifficultWordsDeck())}
                 onBrowseDeckCards={handleBrowseDeckCards}
                 onBrowseAllCards={handleBrowseAllCards}
+                onGoToTopics={() => setCurrentTab('topics')}
                 onBackToStudy={() => setCurrentTab('dashboard')}
                 onCreateDeck={handleCreateDeck}
                 onOpenCardCreator={() => setIsCardCreatorOpen(true)}

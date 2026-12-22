@@ -299,19 +299,19 @@ export const CardCreatorModal: React.FC<CardCreatorModalProps> = ({
                 <label className="block text-xs font-semibold text-[#1F2924] mb-1">
                   {t('fieldJlpt')}
                 </label>
-                <div className="flex items-center gap-1.5">
-                  {(['Zero', 'N5', 'N4', 'N3'] as const).map((lvl) => (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(['Zero', 'N5', 'N4', 'N3', 'N2', 'N1'] as const).map((lvl) => (
                     <button
                       key={lvl}
                       type="button"
                       onClick={() => setJlpt(lvl)}
-                      className={`flex-1 py-2 text-xs font-semibold rounded-xl border transition-all duration-200 cursor-pointer ${
+                      className={`py-2 px-1 text-xs font-semibold rounded-xl border transition-all duration-200 cursor-pointer ${
                         jlpt === lvl
                           ? 'border-[#2D7A4E] bg-[#E8F3EC] text-[#2D7A4E]'
                           : 'border-[#E2E8E4] text-[#5C6B63] hover:bg-[#F4F7F5]'
                       }`}
                     >
-                      {lvl === 'Zero' ? 'Zero' : lvl}
+                      {lvl === 'Zero' ? (lang === 'uk' ? 'Рівень 0' : 'Level 0') : lvl}
                     </button>
                   ))}
                 </div>
