@@ -223,22 +223,72 @@ export const Dashboard: React.FC<DashboardProps> = ({
   );
 
   const activeDeck = React.useMemo(() => {
-    const reviewed = cards
-      .filter((c) => c.lastReviewed)
-      .sort((a, b) => (b.lastReviewed || '').localeCompare(a.lastReviewed || ''));
+    const eligibleDecks = decks.filter((deck) => {
+      if (!isPro && !STANDARD_DECK_IDS.has(deck.id)) return false;
+      return cards.some((c) => c.deckId === deck.id);
+    });
 
-    if (reviewed.length > 0) {
-      const lastDeck = decks.find((d) => d.id === reviewed[0].deckId);
-      if (lastDeck) return lastDeck;
+    if (eligibleDecks.length === 0) {
+      return decks[0] || null;
     }
 
-    return (
-      decks.find((d) => d.id === 'deck-zero-survival') ||
-      decks.find((d) => d.isBeginnerRecommended) ||
-      decks[0] ||
-      null
+    // 1. Deck with the most due SRS review cards today
+    if (dueCards.length > 0) {
+      const dueCountByDeck = new Map<string, number>();
+      for (const card of dueCards) {
+        dueCountByDeck.set(card.deckId, (dueCountByDeck.get(card.deckId) ?? 0) + 1);
+      }
+
+      let bestDueDeck: Deck | null = null;
+      let maxDueCount = 0;
+      for (const deck of eligibleDecks) {
+        const count = dueCountByDeck.get(deck.id) ?? 0;
+        if (count > maxDueCount) {
+          maxDueCount = count;
+          bestDueDeck = deck;
+        }
+      }
+
+      if (bestDueDeck && maxDueCount > 0) {
+        return bestDueDeck;
+      }
+    }
+
+    // Precompute per-deck mastery stats in list/roadmap order
+    const deckStats = eligibleDecks.map((deck) => {
+      const deckCards = cards.filter((c) => c.deckId === deck.id);
+      const masteredCount = deckCards.filter((c) => c.mastery === 3).length;
+      const masteredPercent =
+        deckCards.length > 0 ? Math.round((masteredCount / deckCards.length) * 100) : 0;
+      const hasStartedDeck = deckCards.some((c) => c.reviewsCount > 0 || c.mastery > 0);
+      return { deck, masteredPercent, hasStartedDeck };
+    });
+
+    // 2a. First deck in list order that is in progress (mastered > 0% and < 100%)
+    const inProgressByMastery = deckStats.find(
+      (item) => item.masteredPercent > 0 && item.masteredPercent < 100
     );
-  }, [cards, decks]);
+    if (inProgressByMastery) {
+      return inProgressByMastery.deck;
+    }
+
+    // 2b. First deck in list order that has started reviews/learning but is < 100% mastered
+    const inProgressByReviews = deckStats.find(
+      (item) => item.hasStartedDeck && item.masteredPercent < 100
+    );
+    if (inProgressByReviews) {
+      return inProgressByReviews.deck;
+    }
+
+    // 2c. First 0% (not 100% mastered) deck in list order
+    const firstUnmastered = deckStats.find((item) => item.masteredPercent < 100);
+    if (firstUnmastered) {
+      return firstUnmastered.deck;
+    }
+
+    // Fallback when every deck is 100% mastered
+    return eligibleDecks[0];
+  }, [cards, decks, dueCards, isPro]);
 
   const activeDeckTitle = activeDeck
     ? lang === 'uk' && activeDeck.titleUk
